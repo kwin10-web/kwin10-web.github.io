@@ -62,10 +62,10 @@ import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* Je eigen model (bv. je bril als .glb uit Blender): zet hier de naam van het bestand naast deze pagina.
-   Leeg = de bril hieronder (met code gemaakt). */
+   Leeg = de betonnen monolieten hieronder (met code gemaakt). */
 const MODEL = '';
 
-/* ---------- twee renderers: de echte bril (buiten de lens) en de scan-versie (in de lens) ---------- */
+/* ---------- twee renderers: het beton (buiten de lens) en de scan-versie (in de lens) ---------- */
 const lagen = ['a', 'b'].map(id => {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   r.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -77,101 +77,88 @@ lagen[0].toneMapping = THREE.ACESFilmicToneMapping; lagen[0].toneMappingExposure
 const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
 const A = new THREE.Scene(), B = new THREE.Scene();
 const grpA = new THREE.Group(), grpB = new THREE.Group(); A.add(grpA); B.add(grpB);
-// reflecties: een zachte studio-omgeving, zodat het acetaat en de glazen glanzen
+// reflecties: een zachte studio-omgeving
 A.environment = new THREE.PMREMGenerator(lagen[0]).fromScene(new RoomEnvironment(), .04).texture; A.environmentIntensity = .55;
 
 // licht: warm van linksboven, koel randlicht, binnen een lampje
-A.add(new THREE.HemisphereLight(0xe8eef5, 0x3a3027, .5));
+A.add(new THREE.HemisphereLight(0xdfe6ee, 0x1c2026, .35));
 const zon = new THREE.DirectionalLight(0xfff0dc, 2.4); zon.position.set(-6, 10, 8); zon.castShadow = true;
 zon.shadow.mapSize.set(2048, 2048); Object.assign(zon.shadow.camera, { left: -6, right: 6, top: 7, bottom: -3, near: 1, far: 30 }); zon.shadow.bias = -.0004; zon.shadow.radius = 4;
 A.add(zon);
 const rand = new THREE.DirectionalLight(0x9db7ff, .8); rand.position.set(7, 3, -5); A.add(rand);
 
-/* ---------- je bril: panto-vorm, schildpad-acetaat in groen/bruin, glazen, scharnieren en pootjes ---------- */
-// schildpadpatroon (zelf getekend, geen foto)
-function schildpad() {
+/* ---------- monolieten: een cluster donkere betonblokken en balken (brutalistisch) ---------- */
+let seed = 20261217; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function beton() {   // betontextuur: korrel, vlekken, bekistingsnaden en ankergaatjes (zelf getekend)
   const c = document.createElement('canvas'); c.width = c.height = 512; const k = c.getContext('2d');
-  k.fillStyle = '#74816f'; k.fillRect(0, 0, 512, 512);
-  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 160; i++) {
-    const x = r() * 512, y = r() * 512, rad = 18 + r() * 60, kl = r();
-    const g = k.createRadialGradient(x, y, 0, x, y, rad);
-    const c1 = kl < .35 ? 'rgba(104,70,42,' : kl < .5 ? 'rgba(52,44,35,' : kl < .85 ? 'rgba(150,163,140,' : 'rgba(176,128,72,';
-    g.addColorStop(0, c1 + (.25 + r() * .3) + ')'); g.addColorStop(1, c1 + '0)');
-    k.fillStyle = g; k.beginPath(); k.ellipse(x, y, rad * (1.5 + r() * 1.5), rad * .6, .4 + r() * .3, 0, 7); k.fill();
+  k.fillStyle = '#8b8b88'; k.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 90; i++) {   // wolkige vlekken
+    const x = rnd() * 512, y = rnd() * 512, r = 30 + rnd() * 120, d = rnd() < .6;
+    const g = k.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, d ? 'rgba(40,40,40,.1)' : 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    k.fillStyle = g; k.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.2, 2.2); t.colorSpace = THREE.SRGBColorSpace;
+  for (let i = 0; i < 14; i++) {   // uitgelopen strepen (regen)
+    const x = rnd() * 512, w = 2 + rnd() * 10, g = k.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, 'rgba(30,30,30,.14)'); g.addColorStop(1, 'rgba(30,30,30,0)'); k.fillStyle = g; k.fillRect(x, rnd() * 200, w, 300 + rnd() * 200);
+  }
+  const id = k.getImageData(0, 0, 512, 512), d = id.data;   // fijne korrel
+  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - .5) * 26; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  k.putImageData(id, 0, 0);
+  k.strokeStyle = 'rgba(30,30,30,.16)'; k.lineWidth = 1.2;   // bekistingsnaden
+  for (let x = 0; x <= 512; x += 256) { k.beginPath(); k.moveTo(x, 0); k.lineTo(x, 512); k.stroke(); }
+  for (let y = 0; y <= 512; y += 128) { k.beginPath(); k.moveTo(0, y); k.lineTo(512, y); k.stroke(); }
+  k.fillStyle = 'rgba(25,25,25,.22)';
+  for (let x = 64; x < 512; x += 128) for (let y = 32; y < 512; y += 64) { k.beginPath(); k.arc(x, y, 2.2, 0, 7); k.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
-const acetaat = new THREE.MeshPhysicalMaterial({ map: schildpad(), roughness: .28, clearcoat: 1, clearcoatRoughness: .05, transmission: .18, thickness: .4, attenuationColor: new THREE.Color(0x56664f), attenuationDistance: .6, sheen: .3, sheenColor: new THREE.Color(0x9fb39a) });
-const metaal = new THREE.MeshStandardMaterial({ color: 0xc9c4bb, roughness: .25, metalness: 1 });
-const glas = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .04, transmission: 1, thickness: .04, ior: 1.5, transparent: true, opacity: .55, clearcoat: 1 });
+const BETON = beton();
+const cluster = new THREE.Group();
+function blok(w, h, d, x, y, z, rx, ry, rz) {
+  // textuur per zijde op schaal, zodat grote blokken niet uitgerekt zijn
+  const mats = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]].map(([a, b]) => {
+    const t = BETON.clone(); t.needsUpdate = true; t.repeat.set(a / 1.6, b / 1.6); t.offset.set(rnd(), rnd());
+    return new THREE.MeshStandardMaterial({ map: t, roughness: .95, metalness: 0, color: 0x7d8288 });
+  });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; cluster.add(m); return m;
+}
+// een vallei: links en rechts hoge, scheve monolieten, een balk die erover ligt, en wat blokken laag in het midden
+blok(.7, 3.6, 1.2, -2.55, .45, -.6, .04, .35, .1);     // hoge schijf links
+blok(1.0, 2.4, 1.0, -1.65, -.15, -.15, -.06, -.45, -.08);
+blok(.95, .95, .95, -1.05, -.9, .75, .5, .7, .2);       // kubus laag links
+blok(.75, 4.0, 1.0, 2.45, .65, -.7, -.05, -.3, -.12);  // hoogste, rechts
+blok(1.1, 2.6, .9, 1.55, -.05, -.1, .05, .55, .07);
+blok(.8, .8, .8, 1.0, -.98, .9, -.35, .4, -.3);         // kubus laag rechts
+blok(6.4, .28, .5, .1, 1.35, -1.2, .05, .12, .12);     // balk die de vallei overspant
+blok(.3, .3, 4.2, -.4, 1.95, -1.6, .2, .4, .05);        // tweede balk, de diepte in
+blok(2.2, .2, 1.3, .1, -1.25, .4, 0, -.18, 0);          // lage plaat in het midden
+cluster.scale.setScalar(.6); cluster.position.y = -.55;
+grpA.add(cluster);
+// licht: hard en schuin, zoals zon in een betonnen gebouw; weinig omgevingslicht = donkere schaduwkanten
+A.environmentIntensity = .25;
+zon.position.set(-6, 8, 5); zon.intensity = 3.8; zon.shadow.camera.top = 4; zon.shadow.camera.bottom = -3; zon.shadow.camera.left = -5; zon.shadow.camera.right = 5;
+rand.intensity = 1.4; rand.position.set(6, 4, -6);
+const grond = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .45 }));
+grond.rotation.x = -Math.PI / 2; grond.position.y = -1.42; grond.receiveShadow = true; A.add(grond);
 
-// panto: een afgeronde, iets platte cirkel (superellips), onderaan wat breder
-function vorm(w, h, krimp = 0) {
-  const pts = [], n = 96, e = 2.25;
-  for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-    let x = Math.sign(c) * Math.pow(Math.abs(c), 2 / e) * (w / 2 - krimp), y = Math.sign(s) * Math.pow(Math.abs(s), 2 / e) * (h / 2 - krimp);
-    if (y > 0) x *= 1 - .07 * (y / (h / 2));   // panto: boven iets smaller
-    pts.push(new THREE.Vector2(x, y));
-  }
-  return pts;
-}
-const bril = new THREE.Group();
-const LW = 1.0, LH = .84, RAND = .085, BRUG = .36, DIEP = .09;
-for (const s of [-1, 1]) {
-  const cx = s * (LW / 2 + BRUG / 2 + RAND / 2);
-  const buiten = new THREE.Shape(vorm(LW + RAND * 2, LH + RAND * 2)), gat = new THREE.Path(vorm(LW, LH).reverse());
-  buiten.holes.push(gat);
-  const rand = new THREE.Mesh(new THREE.ExtrudeGeometry(buiten, { depth: DIEP, bevelEnabled: true, bevelThickness: .02, bevelSize: .016, bevelSegments: 4, curveSegments: 96 }), acetaat);
-  rand.position.set(cx, 0, -DIEP / 2); rand.castShadow = true; bril.add(rand);
-  const g = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(vorm(LW + .02, LH + .02))), glas); g.position.set(cx, 0, 0); g.renderOrder = 2; g.userData.glas = true; bril.add(g);
-  // scharnier (metaal) en pootje
-  const hx = s * (LW + BRUG / 2 + RAND * 1.5 + .02);
-  const sch = new THREE.Mesh(new THREE.BoxGeometry(.12, .16, .16), acetaat); sch.position.set(hx, .17, -.08); sch.castShadow = true; bril.add(sch);
-  const pin = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .2, 12), metaal); pin.position.set(hx + s * .02, .17, -.17); bril.add(pin);
-  const pad = new THREE.CatmullRomCurve3([new THREE.Vector3(hx, .17, -.18), new THREE.Vector3(hx + s * .03, .16, -1.2), new THREE.Vector3(hx + s * .02, .12, -2.1), new THREE.Vector3(hx - s * .02, -.08, -2.55), new THREE.Vector3(hx - s * .06, -.32, -2.72)]);
-  const poot = new THREE.Mesh(new THREE.TubeGeometry(pad, 80, .045, 10, false), acetaat); poot.scale.x = .55; poot.position.x = hx * .45; poot.castShadow = true; bril.add(poot);
-  // metalen kern zichtbaar in het pootje (zoals bij acetaat)
-  const kern = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pad.points.slice(0, 3)), 40, .012, 6, false), metaal); kern.scale.x = .55; kern.position.x = hx * .45; bril.add(kern);
-  // neuspad
-  const np = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), new THREE.MeshPhysicalMaterial({ color: 0xe6e1d6, transmission: .6, roughness: .3, transparent: true, opacity: .8 }));
-  np.scale.set(.5, 1, .35); np.position.set(s * (BRUG / 2 + .06), -.12, -.12); bril.add(np);
-}
-// brug: een boogje tussen de glazen, iets hoger dan het midden (keyhole)
-{
-  const x = BRUG / 2 + RAND * .6, c = new THREE.CatmullRomCurve3([new THREE.Vector3(-x - .02, .14, 0), new THREE.Vector3(-x * .45, .22, .02), new THREE.Vector3(0, .25, .03), new THREE.Vector3(x * .45, .22, .02), new THREE.Vector3(x + .02, .14, 0)]);
-  const b = new THREE.Mesh(new THREE.TubeGeometry(c, 40, .05, 14, false), acetaat); b.scale.z = .9; b.castShadow = true; bril.add(b);
-}
-const SCHAAL = 1.25; bril.scale.setScalar(SCHAAL); bril.rotation.x = .08; bril.position.y = -.05;
-grpA.add(bril);
-A.add(new THREE.PointLight(0xfff3e0, 6, 12, 1.5).translateX(-2).translateY(2.5).translateZ(3));
-const grond = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .28 }));
-grond.rotation.x = -Math.PI / 2; grond.position.y = -1.15; grond.receiveShadow = true; A.add(grond);
-zon.shadow.camera.top = 3; zon.shadow.camera.bottom = -3; zon.shadow.camera.left = -4; zon.shadow.camera.right = 4;
-
-/* ---------- de scan/technische versie: lijnen + puntenwolk + de maten van je montuur ---------- */
+/* ---------- de scan/BIM-versie: lijnen + puntenwolk + maten ---------- */
 const INKT = 0x17191c, BLAUW = 0x2563eb;
 function scanVan(bron) {
-  const lijn = new THREE.LineBasicMaterial({ color: INKT, transparent: true, opacity: .5 });
-  const pts = [], s = new THREE.Vector3(), tmp = new THREE.Vector3();
-  bron.updateMatrixWorld(true);
+  const lijn = new THREE.LineBasicMaterial({ color: INKT, transparent: true, opacity: .6 });
+  const pts = [], s = new THREE.Vector3();
+  grpA.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(grpA.matrixWorld).invert();
   bron.traverse(o => {
     if (!o.isMesh) return;
     const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
-    if (o.userData.glas) {   // glas: enkel de omtrek, gestippeld
-      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(vorm(LW + .02, LH + .02).map(p => new THREE.Vector3(p.x, p.y, 0))), new THREE.LineDashedMaterial({ color: BLAUW, dashSize: .04, gapSize: .03 }));
-      l.computeLineDistances(); l.matrixAutoUpdate = false; l.matrix.copy(m); grpB.add(l); return;
-    }
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), lijn); e.matrixAutoUpdate = false; e.matrix.copy(m); grpB.add(e);
     const smp = new MeshSurfaceSampler(o).build(); o.geometry.computeBoundingSphere();
-    const n = Math.min(4000, Math.ceil(o.geometry.boundingSphere.radius * SCHAAL * 2600));
-    for (let i = 0; i < n; i++) { smp.sample(s); s.applyMatrix4(m); pts.push(s.x + (Math.random() - .5) * .008, s.y + (Math.random() - .5) * .008, s.z + (Math.random() - .5) * .008); }
+    const n = Math.min(2600, Math.ceil(o.geometry.boundingSphere.radius * 1500));
+    for (let i = 0; i < n; i++) { smp.sample(s); s.applyMatrix4(m); pts.push(s.x + (Math.random() - .5) * .01, s.y + (Math.random() - .5) * .01, s.z + (Math.random() - .5) * .01); }
   });
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  grpB.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: BLAUW, size: .014, transparent: true, opacity: .8 })));
+  grpB.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: BLAUW, size: .014, transparent: true, opacity: .75 })));
 }
 function tekst(t, x, y, z, grootte = .13) {
   const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 256; c.height = 64;
@@ -179,34 +166,32 @@ function tekst(t, x, y, z, grootte = .13) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
   sp.scale.set(grootte * 4, grootte, 1); sp.position.set(x, y, z); grpB.add(sp);
 }
-function maatlijn(a, b, label, n, af = .16) {
+function maatlijn(a, b, label, n, af = .18) {
   const m = new THREE.LineBasicMaterial({ color: BLAUW, transparent: true, opacity: .85 }), q = n.clone().multiplyScalar(.05);
   grpB.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([a, b, a.clone().add(q), a.clone().sub(q), b.clone().add(q), b.clone().sub(q)]), m));
   const mid = a.clone().add(b).multiplyScalar(.5).add(n.clone().multiplyScalar(af)); tekst(label, mid.x, mid.y, mid.z);
 }
-function brilMaten() {   // zoals op de binnenkant van je pootje: glasbreedte □ brug, pootlengte (mm)
-  const k = SCHAAL, y = (LH / 2 + RAND + .2) * k + bril.position.y, cx = (LW / 2 + BRUG / 2 + RAND / 2) * k;
-  maatlijn(new THREE.Vector3(-cx - LW / 2 * k, y, .1), new THREE.Vector3(-cx + LW / 2 * k, y, .1), '49', new THREE.Vector3(0, 1, 0));
-  maatlijn(new THREE.Vector3(-BRUG / 2 * k - .02, y, .1), new THREE.Vector3(BRUG / 2 * k + .02, y, .1), '21', new THREE.Vector3(0, 1, 0));
-  const yh = -(LH / 2 + RAND + .22) * k + bril.position.y;
-  maatlijn(new THREE.Vector3(cx - LW / 2 * k, yh, .1), new THREE.Vector3(cx + LW / 2 * k, yh, .1), '49 □ 21  145', new THREE.Vector3(0, -1, 0), .2);
-  const hx = (LW + BRUG / 2 + RAND * 1.5 + .2) * k;
-  maatlijn(new THREE.Vector3(hx, -.1, -.2 * k), new THREE.Vector3(hx, -.1, -2.7 * k), '145', new THREE.Vector3(1, 0, 0), .25);
-  // middenas en optische centra (kruisjes)
-  const ax = new THREE.LineDashedMaterial({ color: BLAUW, dashSize: .06, gapSize: .05, transparent: true, opacity: .5 });
-  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -1.0, .1), new THREE.Vector3(0, 1.0, .1)]), ax); l.computeLineDistances(); grpB.add(l);
-  for (const s of [-1, 1]) { const x = s * cx, c = .08; grpB.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x - c, bril.position.y, .1), new THREE.Vector3(x + c, bril.position.y, .1), new THREE.Vector3(x, bril.position.y - c, .1), new THREE.Vector3(x, bril.position.y + c, .1)]), new THREE.LineBasicMaterial({ color: BLAUW }))); }
+function maten(obj) {   // totale breedte en hoogte, plus peilen
+  const bb = new THREE.Box3().setFromObject(obj), z = bb.max.z + .3;
+  const mm = v => Math.round(v / .6 * 1000).toLocaleString('nl-BE');   // in mm, alsof 1 eenheid = 1 m
+  maatlijn(new THREE.Vector3(bb.min.x, bb.min.y - .25, z), new THREE.Vector3(bb.max.x, bb.min.y - .25, z), mm(bb.max.x - bb.min.x), new THREE.Vector3(0, -1, 0));
+  maatlijn(new THREE.Vector3(bb.max.x + .3, bb.min.y, z), new THREE.Vector3(bb.max.x + .3, bb.max.y, z), mm(bb.max.y - bb.min.y), new THREE.Vector3(1, 0, 0), .45);
+  const pm = new THREE.LineDashedMaterial({ color: BLAUW, dashSize: .06, gapSize: .05, transparent: true, opacity: .5 });
+  for (const [y, t] of [[bb.min.y, '+0,00'], [bb.max.y, '+' + (Math.round((bb.max.y - bb.min.y) / .6 * 100) / 100).toFixed(2).replace('.', ',')]]) {
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(bb.min.x - .5, y, z), new THREE.Vector3(bb.max.x + .1, y, z)]), pm); l.computeLineDistances(); grpB.add(l);
+    tekst(t, bb.min.x - .8, y + .07, z, .1);
+  }
 }
 async function eigenModel(url) {   // later: je eigen .glb uit Blender
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const g = (await new GLTFLoader().loadAsync(url)).scene;
   const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
   const k = 3.4 / Math.max(sz.x, sz.y, sz.z); g.scale.setScalar(k); g.position.sub(c.multiplyScalar(k));
-  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  grpA.remove(bril); grpA.add(g); grpB.clear(); scanVan(g);
+  g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  grpA.remove(cluster); grpA.add(g); grpB.clear(); scanVan(g); maten(g);
 }
-const vloer = new THREE.GridHelper(12, 48, BLAUW, BLAUW); vloer.material.transparent = true; vloer.material.opacity = .1; vloer.position.y = grond.position.y; B.add(vloer);
-scanVan(bril); brilMaten();
+const vloer = new THREE.GridHelper(14, 56, BLAUW, BLAUW); vloer.material.transparent = true; vloer.material.opacity = .1; vloer.position.y = grond.position.y; B.add(vloer);
+scanVan(cluster); maten(cluster);
 if (MODEL) eigenModel(MODEL).catch(() => {});
 
 /* ---------- muis / touch ---------- */
@@ -220,8 +205,8 @@ function maat() {
   cam.aspect = W / H;
   // de steen past op elk scherm: op een smal scherm de camera wat verder
   const staand = W / H < .8;
-  cam.position.set(0, staand ? 2.1 : 1.3, staand ? 14 : 9.5);
-  cam.lookAt(0, staand ? 1.3 : .05, 0);   // op een gsm: bril onderaan, naam erboven
+  cam.position.set(0, staand ? 2.4 : 1.6, staand ? 15 : 10);
+  cam.lookAt(0, staand ? 1.6 : .35, 0);   // op een gsm: beton onderaan, naam erboven
   cam.updateProjectionMatrix();
 }
 addEventListener('resize', maat); maat();
@@ -239,9 +224,9 @@ function frame() {
   s.setProperty('--x', lens.x + 'px'); s.setProperty('--y', lens.y + 'px');
   s.setProperty('--px', lens.x + 'px'); s.setProperty('--py', lens.y + 'px');
   // de steen draait een beetje mee met waar je bent
-  const ty = (lens.x / W - .5) * 1.1 + (rustig ? 0 : Math.sin(t * .25) * .15) - .3, tx = (lens.y / H - .5) * .3 + .04;
+  const ty = (lens.x / W - .5) * 1.1 + (rustig ? 0 : Math.sin(t * .2) * .2), tx = (lens.y / H - .5) * .25;
   rot.y += (ty - rot.y) * .05; rot.x += (tx - rot.x) * .05;
-  for (const g of [grpA, grpB]) { g.rotation.y = rot.y; g.rotation.x = rot.x; g.position.y = rustig ? 0 : Math.sin(t * .7) * .04; }
+  for (const g of [grpA, grpB]) { g.rotation.y = rot.y; g.rotation.x = rot.x; g.position.y = 0; }
   lagen[0].render(A, cam);
   lagen[1].render(B, cam);
   requestAnimationFrame(frame);
