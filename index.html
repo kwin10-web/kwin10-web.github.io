@@ -2,35 +2,251 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kwinten Diddens</title>
-<meta name="description" content="Kwinten Diddens — 3D-ontwikkelaar en BIM-tekenaar.">
+<meta name="description" content="Kwinten Diddens">
+<meta name="theme-color" content="#2c333b">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500-italic.css">
 <style>
-  :root { --ink: #1d1b18; --muted: #6f675c; --paper: #f3efe8; --accent: #b5532d; }
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--paper); color: var(--ink);
-    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px 20px; }
-  main { width: min(560px, 100%); }
-  h1 { font: 700 clamp(36px, 8vw, 56px)/1.05 Georgia, "Times New Roman", serif; margin: 0 0 10px; letter-spacing: -.01em; }
-  p { margin: 0 0 28px; color: var(--muted); }
-  nav { display: grid; gap: 12px; }
-  a.card { display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: var(--ink);
-    background: #fffdf9; border-radius: 16px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(0,0,0,.06); transition: transform .15s, box-shadow .15s; }
-  a.card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px -10px rgba(0,0,0,.25); }
-  a.card b { font: 600 19px/1.2 system-ui, sans-serif; }
-  a.card span { color: var(--muted); font-size: 14px; }
-  a.card i { font-style: normal; color: var(--accent); font-size: 22px; }
-  footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
+  :root { --dark: #2c333b; --dark2: #1c2127; --light: #ece8e1; --ink: #17191c; --blue: #2563eb; --r: 150px; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--dark); font-family: "Bodoni Moda", Georgia, "Times New Roman", serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  #stage { position: fixed; inset: 0; touch-action: none; cursor: none; }
+  .layer { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+  #a { z-index: 1; } #b { z-index: 2; }
+  .layer canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* buiten de lens: de echte steen, donker */
+  #a { background: radial-gradient(120% 90% at 50% 55%, #3a434d 0%, var(--dark) 45%, var(--dark2) 100%); }
+  /* binnen de lens: de scan (punten + wireframe), licht */
+  #b { background: radial-gradient(80% 80% at 50% 50%, #f7f5f1, var(--light)); clip-path: circle(var(--r) at var(--x, 50%) var(--y, 50%)); will-change: clip-path; }
+  #b::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(37,99,235,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,.07) 1px, transparent 1px);
+    background-size: 28px 28px; background-position: center; }
+  .name { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .82; letter-spacing: -.035em; font-weight: 500; font-size: clamp(64px, 17.5vw, 330px); text-align: center; pointer-events: none; }
+  .name span { display: block; }
+  .name span:last-child { font-style: italic; margin-left: .55em; }
+  #a .name { background: linear-gradient(180deg, #d9d2c6 0%, #b8afa2 38%, #1f2328 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #b .name { color: var(--ink); }
+  #b .name span:last-child { color: var(--blue); }
+  .layer canvas { z-index: 2; }
+  .name { z-index: 1; }
+  /* de ring rond de lens */
+  #ring { position: fixed; left: 0; top: 0; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border-radius: 50%; border: 1.5px solid rgba(23,25,28,.85); box-shadow: 0 0 0 1px rgba(236,232,225,.25), 0 18px 50px rgba(0,0,0,.35); pointer-events: none; z-index: 5; transform: translate(var(--px, 50vw), var(--py, 50vh)); }
+  #dot { position: fixed; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); z-index: 6; pointer-events: none; transform: translate(var(--cx, -20px), var(--cy, -20px)); }
+  .lbl { position: fixed; z-index: 6; pointer-events: none; font: 600 10px/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); transform: translate(calc(var(--px, 50vw) - 50%), calc(var(--py, 50vh) + var(--r) - 22px)); left: 0; top: 0; opacity: .8; }
+  .hint { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7; font: 500 11px system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: rgba(236,232,225,.55); transition: opacity 1s; pointer-events: none; }
+  .hint.weg { opacity: 0; }
+  .grain { position: fixed; inset: -50%; z-index: 8; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  @media (hover: none) { #stage { cursor: auto; } #dot { display: none; } }
+  @media (max-aspect-ratio: 4/5) { :root { --r: 105px; } .name { justify-content: flex-start; padding-top: 20vh; font-size: 27vw; line-height: .86; } .name span:last-child { margin-left: .15em; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Kwinten Diddens</h1>
-  <p>3D-ontwikkelaar en BIM-tekenaar.</p>
-  <nav>
-    <a class="card" href="/portfolio/"><div><b>CV</b><br><span>Werk, opleiding en software · portfolio volgt</span></div><i>→</i></a>
-  </nav>
-  <footer>© Kwinten Diddens</footer>
-</main>
+<div id="stage">
+  <div class="layer" id="a"><div class="name" aria-label="Kwinten Diddens"><span>Kwinten</span><span>Diddens</span></div></div>
+  <div class="layer" id="b" aria-hidden="true"><div class="name"><span>Kwinten</span><span>Diddens</span></div></div>
+</div>
+<div id="ring"></div>
+<div class="lbl" id="lbl">scan</div>
+<div id="dot"></div>
+<div class="hint" id="hint">beweeg</div>
+<div class="grain"></div>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* Je eigen model (bv. je bril als .glb uit Blender): zet hier de naam van het bestand naast deze pagina.
+   Leeg = de bril hieronder (met code gemaakt). */
+const MODEL = '';
+
+/* ---------- twee renderers: de echte bril (buiten de lens) en de scan-versie (in de lens) ---------- */
+const lagen = ['a', 'b'].map(id => {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  document.getElementById(id).append(r.domElement);
+  return r;
+});
+lagen[0].shadowMap.enabled = true; lagen[0].shadowMap.type = THREE.PCFSoftShadowMap;
+lagen[0].toneMapping = THREE.ACESFilmicToneMapping; lagen[0].toneMappingExposure = 1.05;
+const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+const A = new THREE.Scene(), B = new THREE.Scene();
+const grpA = new THREE.Group(), grpB = new THREE.Group(); A.add(grpA); B.add(grpB);
+// reflecties: een zachte studio-omgeving, zodat het acetaat en de glazen glanzen
+A.environment = new THREE.PMREMGenerator(lagen[0]).fromScene(new RoomEnvironment(), .04).texture; A.environmentIntensity = .55;
+
+// licht: warm van linksboven, koel randlicht, binnen een lampje
+A.add(new THREE.HemisphereLight(0xe8eef5, 0x3a3027, .5));
+const zon = new THREE.DirectionalLight(0xfff0dc, 2.4); zon.position.set(-6, 10, 8); zon.castShadow = true;
+zon.shadow.mapSize.set(2048, 2048); Object.assign(zon.shadow.camera, { left: -6, right: 6, top: 7, bottom: -3, near: 1, far: 30 }); zon.shadow.bias = -.0004; zon.shadow.radius = 4;
+A.add(zon);
+const rand = new THREE.DirectionalLight(0x9db7ff, .8); rand.position.set(7, 3, -5); A.add(rand);
+
+/* ---------- je bril: panto-vorm, schildpad-acetaat in groen/bruin, glazen, scharnieren en pootjes ---------- */
+// schildpadpatroon (zelf getekend, geen foto)
+function schildpad() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const k = c.getContext('2d');
+  k.fillStyle = '#74816f'; k.fillRect(0, 0, 512, 512);
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 160; i++) {
+    const x = r() * 512, y = r() * 512, rad = 18 + r() * 60, kl = r();
+    const g = k.createRadialGradient(x, y, 0, x, y, rad);
+    const c1 = kl < .35 ? 'rgba(104,70,42,' : kl < .5 ? 'rgba(52,44,35,' : kl < .85 ? 'rgba(150,163,140,' : 'rgba(176,128,72,';
+    g.addColorStop(0, c1 + (.25 + r() * .3) + ')'); g.addColorStop(1, c1 + '0)');
+    k.fillStyle = g; k.beginPath(); k.ellipse(x, y, rad * (1.5 + r() * 1.5), rad * .6, .4 + r() * .3, 0, 7); k.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.2, 2.2); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const acetaat = new THREE.MeshPhysicalMaterial({ map: schildpad(), roughness: .28, clearcoat: 1, clearcoatRoughness: .05, transmission: .18, thickness: .4, attenuationColor: new THREE.Color(0x56664f), attenuationDistance: .6, sheen: .3, sheenColor: new THREE.Color(0x9fb39a) });
+const metaal = new THREE.MeshStandardMaterial({ color: 0xc9c4bb, roughness: .25, metalness: 1 });
+const glas = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .04, transmission: 1, thickness: .04, ior: 1.5, transparent: true, opacity: .55, clearcoat: 1 });
+
+// panto: een afgeronde, iets platte cirkel (superellips), onderaan wat breder
+function vorm(w, h, krimp = 0) {
+  const pts = [], n = 96, e = 2.25;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+    let x = Math.sign(c) * Math.pow(Math.abs(c), 2 / e) * (w / 2 - krimp), y = Math.sign(s) * Math.pow(Math.abs(s), 2 / e) * (h / 2 - krimp);
+    if (y > 0) x *= 1 - .07 * (y / (h / 2));   // panto: boven iets smaller
+    pts.push(new THREE.Vector2(x, y));
+  }
+  return pts;
+}
+const bril = new THREE.Group();
+const LW = 1.0, LH = .84, RAND = .085, BRUG = .36, DIEP = .09;
+for (const s of [-1, 1]) {
+  const cx = s * (LW / 2 + BRUG / 2 + RAND / 2);
+  const buiten = new THREE.Shape(vorm(LW + RAND * 2, LH + RAND * 2)), gat = new THREE.Path(vorm(LW, LH).reverse());
+  buiten.holes.push(gat);
+  const rand = new THREE.Mesh(new THREE.ExtrudeGeometry(buiten, { depth: DIEP, bevelEnabled: true, bevelThickness: .02, bevelSize: .016, bevelSegments: 4, curveSegments: 96 }), acetaat);
+  rand.position.set(cx, 0, -DIEP / 2); rand.castShadow = true; bril.add(rand);
+  const g = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(vorm(LW + .02, LH + .02))), glas); g.position.set(cx, 0, 0); g.renderOrder = 2; g.userData.glas = true; bril.add(g);
+  // scharnier (metaal) en pootje
+  const hx = s * (LW + BRUG / 2 + RAND * 1.5 + .02);
+  const sch = new THREE.Mesh(new THREE.BoxGeometry(.12, .16, .16), acetaat); sch.position.set(hx, .17, -.08); sch.castShadow = true; bril.add(sch);
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .2, 12), metaal); pin.position.set(hx + s * .02, .17, -.17); bril.add(pin);
+  const pad = new THREE.CatmullRomCurve3([new THREE.Vector3(hx, .17, -.18), new THREE.Vector3(hx + s * .03, .16, -1.2), new THREE.Vector3(hx + s * .02, .12, -2.1), new THREE.Vector3(hx - s * .02, -.08, -2.55), new THREE.Vector3(hx - s * .06, -.32, -2.72)]);
+  const poot = new THREE.Mesh(new THREE.TubeGeometry(pad, 80, .045, 10, false), acetaat); poot.scale.x = .55; poot.position.x = hx * .45; poot.castShadow = true; bril.add(poot);
+  // metalen kern zichtbaar in het pootje (zoals bij acetaat)
+  const kern = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pad.points.slice(0, 3)), 40, .012, 6, false), metaal); kern.scale.x = .55; kern.position.x = hx * .45; bril.add(kern);
+  // neuspad
+  const np = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), new THREE.MeshPhysicalMaterial({ color: 0xe6e1d6, transmission: .6, roughness: .3, transparent: true, opacity: .8 }));
+  np.scale.set(.5, 1, .35); np.position.set(s * (BRUG / 2 + .06), -.12, -.12); bril.add(np);
+}
+// brug: een boogje tussen de glazen, iets hoger dan het midden (keyhole)
+{
+  const x = BRUG / 2 + RAND * .6, c = new THREE.CatmullRomCurve3([new THREE.Vector3(-x - .02, .14, 0), new THREE.Vector3(-x * .45, .22, .02), new THREE.Vector3(0, .25, .03), new THREE.Vector3(x * .45, .22, .02), new THREE.Vector3(x + .02, .14, 0)]);
+  const b = new THREE.Mesh(new THREE.TubeGeometry(c, 40, .05, 14, false), acetaat); b.scale.z = .9; b.castShadow = true; bril.add(b);
+}
+const SCHAAL = 1.25; bril.scale.setScalar(SCHAAL); bril.rotation.x = .08; bril.position.y = -.05;
+grpA.add(bril);
+A.add(new THREE.PointLight(0xfff3e0, 6, 12, 1.5).translateX(-2).translateY(2.5).translateZ(3));
+const grond = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .28 }));
+grond.rotation.x = -Math.PI / 2; grond.position.y = -1.15; grond.receiveShadow = true; A.add(grond);
+zon.shadow.camera.top = 3; zon.shadow.camera.bottom = -3; zon.shadow.camera.left = -4; zon.shadow.camera.right = 4;
+
+/* ---------- de scan/technische versie: lijnen + puntenwolk + de maten van je montuur ---------- */
+const INKT = 0x17191c, BLAUW = 0x2563eb;
+function scanVan(bron) {
+  const lijn = new THREE.LineBasicMaterial({ color: INKT, transparent: true, opacity: .5 });
+  const pts = [], s = new THREE.Vector3(), tmp = new THREE.Vector3();
+  bron.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(grpA.matrixWorld).invert();
+  bron.traverse(o => {
+    if (!o.isMesh) return;
+    const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+    if (o.userData.glas) {   // glas: enkel de omtrek, gestippeld
+      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(vorm(LW + .02, LH + .02).map(p => new THREE.Vector3(p.x, p.y, 0))), new THREE.LineDashedMaterial({ color: BLAUW, dashSize: .04, gapSize: .03 }));
+      l.computeLineDistances(); l.matrixAutoUpdate = false; l.matrix.copy(m); grpB.add(l); return;
+    }
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), lijn); e.matrixAutoUpdate = false; e.matrix.copy(m); grpB.add(e);
+    const smp = new MeshSurfaceSampler(o).build(); o.geometry.computeBoundingSphere();
+    const n = Math.min(4000, Math.ceil(o.geometry.boundingSphere.radius * SCHAAL * 2600));
+    for (let i = 0; i < n; i++) { smp.sample(s); s.applyMatrix4(m); pts.push(s.x + (Math.random() - .5) * .008, s.y + (Math.random() - .5) * .008, s.z + (Math.random() - .5) * .008); }
+  });
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  grpB.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: BLAUW, size: .014, transparent: true, opacity: .8 })));
+}
+function tekst(t, x, y, z, grootte = .13) {
+  const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 256; c.height = 64;
+  k.font = '600 36px system-ui, sans-serif'; k.fillStyle = '#2563eb'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(t, 128, 32);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+  sp.scale.set(grootte * 4, grootte, 1); sp.position.set(x, y, z); grpB.add(sp);
+}
+function maatlijn(a, b, label, n, af = .16) {
+  const m = new THREE.LineBasicMaterial({ color: BLAUW, transparent: true, opacity: .85 }), q = n.clone().multiplyScalar(.05);
+  grpB.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([a, b, a.clone().add(q), a.clone().sub(q), b.clone().add(q), b.clone().sub(q)]), m));
+  const mid = a.clone().add(b).multiplyScalar(.5).add(n.clone().multiplyScalar(af)); tekst(label, mid.x, mid.y, mid.z);
+}
+function brilMaten() {   // zoals op de binnenkant van je pootje: glasbreedte □ brug, pootlengte (mm)
+  const k = SCHAAL, y = (LH / 2 + RAND + .2) * k + bril.position.y, cx = (LW / 2 + BRUG / 2 + RAND / 2) * k;
+  maatlijn(new THREE.Vector3(-cx - LW / 2 * k, y, .1), new THREE.Vector3(-cx + LW / 2 * k, y, .1), '49', new THREE.Vector3(0, 1, 0));
+  maatlijn(new THREE.Vector3(-BRUG / 2 * k - .02, y, .1), new THREE.Vector3(BRUG / 2 * k + .02, y, .1), '21', new THREE.Vector3(0, 1, 0));
+  const yh = -(LH / 2 + RAND + .22) * k + bril.position.y;
+  maatlijn(new THREE.Vector3(cx - LW / 2 * k, yh, .1), new THREE.Vector3(cx + LW / 2 * k, yh, .1), '49 □ 21  145', new THREE.Vector3(0, -1, 0), .2);
+  const hx = (LW + BRUG / 2 + RAND * 1.5 + .2) * k;
+  maatlijn(new THREE.Vector3(hx, -.1, -.2 * k), new THREE.Vector3(hx, -.1, -2.7 * k), '145', new THREE.Vector3(1, 0, 0), .25);
+  // middenas en optische centra (kruisjes)
+  const ax = new THREE.LineDashedMaterial({ color: BLAUW, dashSize: .06, gapSize: .05, transparent: true, opacity: .5 });
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -1.0, .1), new THREE.Vector3(0, 1.0, .1)]), ax); l.computeLineDistances(); grpB.add(l);
+  for (const s of [-1, 1]) { const x = s * cx, c = .08; grpB.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x - c, bril.position.y, .1), new THREE.Vector3(x + c, bril.position.y, .1), new THREE.Vector3(x, bril.position.y - c, .1), new THREE.Vector3(x, bril.position.y + c, .1)]), new THREE.LineBasicMaterial({ color: BLAUW }))); }
+}
+async function eigenModel(url) {   // later: je eigen .glb uit Blender
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const g = (await new GLTFLoader().loadAsync(url)).scene;
+  const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  const k = 3.4 / Math.max(sz.x, sz.y, sz.z); g.scale.setScalar(k); g.position.sub(c.multiplyScalar(k));
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  grpA.remove(bril); grpA.add(g); grpB.clear(); scanVan(g);
+}
+const vloer = new THREE.GridHelper(12, 48, BLAUW, BLAUW); vloer.material.transparent = true; vloer.material.opacity = .1; vloer.position.y = grond.position.y; B.add(vloer);
+scanVan(bril); brilMaten();
+if (MODEL) eigenModel(MODEL).catch(() => {});
+
+/* ---------- muis / touch ---------- */
+const st = document.getElementById('stage'), lb = document.getElementById('b'), ring = document.getElementById('ring'), lbl = document.getElementById('lbl'), dot = document.getElementById('dot'), hint = document.getElementById('hint');
+let W = innerWidth, H = innerHeight;
+const doel = { x: W * .62, y: H * .46 }, lens = { ...doel }, rot = { x: 0, y: 0 };
+let laatste = 0, bewogen = false;
+function maat() {
+  W = innerWidth; H = innerHeight;
+  lagen.forEach(r => r.setSize(W, H, false));
+  cam.aspect = W / H;
+  // de steen past op elk scherm: op een smal scherm de camera wat verder
+  const staand = W / H < .8;
+  cam.position.set(0, staand ? 2.1 : 1.3, staand ? 14 : 9.5);
+  cam.lookAt(0, staand ? 1.3 : .05, 0);   // op een gsm: bril onderaan, naam erboven
+  cam.updateProjectionMatrix();
+}
+addEventListener('resize', maat); maat();
+st.addEventListener('pointermove', e => { doel.x = e.clientX; doel.y = e.clientY; laatste = performance.now(); if (!bewogen) { bewogen = true; hint.classList.add('weg'); } document.documentElement.style.setProperty('--cx', e.clientX + 'px'); document.documentElement.style.setProperty('--cy', e.clientY + 'px'); });
+st.addEventListener('pointerdown', e => { doel.x = e.clientX; doel.y = e.clientY; laatste = performance.now(); });
+const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const klok = new THREE.Clock();
+function frame() {
+  const t = klok.getElapsedTime(), nu = performance.now();
+  // geen muis/vinger: de lens zwerft vanzelf rond (op een gsm meteen te zien wat er gebeurt)
+  if (nu - laatste > 3500) { doel.x = W * (.5 + .26 * Math.sin(t * .35)); doel.y = H * (.5 + .16 * Math.sin(t * .53 + 1)); }
+  const k = rustig ? 1 : .14;
+  lens.x += (doel.x - lens.x) * k; lens.y += (doel.y - lens.y) * k;
+  const s = document.documentElement.style;
+  s.setProperty('--x', lens.x + 'px'); s.setProperty('--y', lens.y + 'px');
+  s.setProperty('--px', lens.x + 'px'); s.setProperty('--py', lens.y + 'px');
+  // de steen draait een beetje mee met waar je bent
+  const ty = (lens.x / W - .5) * 1.1 + (rustig ? 0 : Math.sin(t * .25) * .15) - .3, tx = (lens.y / H - .5) * .3 + .04;
+  rot.y += (ty - rot.y) * .05; rot.x += (tx - rot.x) * .05;
+  for (const g of [grpA, grpB]) { g.rotation.y = rot.y; g.rotation.x = rot.x; g.position.y = rustig ? 0 : Math.sin(t * .7) * .04; }
+  lagen[0].render(A, cam);
+  lagen[1].render(B, cam);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
 </body>
 </html>
