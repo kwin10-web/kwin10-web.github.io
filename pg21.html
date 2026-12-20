@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PG21 Projectmanagement · Kwinten Diddens</title>
+<!-- og -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kwinten Diddens">
+<meta property="og:title" content="PG21 Projectmanagement · Kwinten Diddens">
+<meta property="og:description" content="Het postgraduaat PG21 aan Thomas More Mechelen: echte projecten met maatschappelijke impact, van ontwerp tot realisatie.">
+<meta property="og:url" content="https://kwintendiddens.be/pg21.html">
+<meta property="og:image" content="https://kwintendiddens.be/img/og-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323282d'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' text-anchor='middle' fill='%23ece8e1'%3EK%3C/text%3E%3Ccircle cx='47' cy='20' r='6' fill='none' stroke='%23ff8a5b' stroke-width='3'/%3E%3C/svg%3E">
+<!-- /og -->
+<meta name="description" content="PG21 Projectmanagement: het postgraduaat aan Thomas More Mechelen waarin Kwinten Diddens met een team echte projecten met maatschappelijke impact ontwierp en realiseerde.">
+<meta name="theme-color" content="#23282d">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<style>
+  :root { --acc: #ff8a5b; --bg: #23282d; --txt: #ece8e1; --mut: #b9bfc5; --lijn: rgba(255,255,255,.13); }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--txt); font: 300 16px/1.65 "Montserrat", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: -50%; pointer-events: none; opacity: .06; z-index: 50;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  em { font-family: "Bodoni Moda", Georgia, serif; font-style: italic; font-weight: 500; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  .mono { font: 600 11px/1 "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffb08f; }
+  .wrap { width: min(1180px, 100% - 48px); margin: 0 auto; }
+
+  /* balk */
+  .balk { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; padding-top: max(14px, env(safe-area-inset-top));
+          background: linear-gradient(rgba(35,40,45,.92), rgba(35,40,45,0)); }
+  .terug { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 13px;
+           background: rgba(28,32,36,.55); border: 1px solid var(--lijn); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: border-color .2s; }
+  .terug:hover { border-color: var(--acc); }
+  .merk { font: 500 20px "Bodoni Moda", serif; letter-spacing: -.02em; text-decoration: none; }
+  .merk em { margin-left: .15em; }
+
+  /* hero */
+  .hero { min-height: 100svh; display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px, 5vw, 80px); align-items: center; padding: 110px 0 60px; }
+  .school { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--lijn); background: rgba(255,255,255,.04); margin-bottom: 28px; }
+  .school b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--txt); color: var(--bg); font: 600 10px "Montserrat"; letter-spacing: .02em; }
+  .school span { font: 600 11px "Montserrat"; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+  h1 { font: 500 clamp(52px, 8.4vw, 124px)/.86 "Bodoni Moda", Georgia, serif; letter-spacing: -.04em; }
+  h1 em { display: block; margin-left: .5em; color: #9fb4c7; }
+  .lead { margin-top: 30px; max-width: 34em; font-size: 18px; color: #dfe3e6; }
+  .hero figure { position: relative; justify-self: end; width: min(100%, 470px); }
+  .hero figure img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 22px; border: 1px solid var(--lijn); box-shadow: 0 40px 90px rgba(0,0,0,.45); }
+  .hero figcaption { position: absolute; left: -22px; bottom: 34px; max-width: 220px; padding: 14px 16px; border-radius: 16px; font-size: 13px; line-height: 1.45;
+                     background: rgba(28,32,36,.7); border: 1px solid var(--lijn); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+  /* feiten */
+  .feiten { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--lijn); border-bottom: 1px solid var(--lijn); }
+  .feiten div { padding: 22px 18px 24px 0; }
+  .feiten div + div { padding-left: 18px; border-left: 1px solid var(--lijn); }
+  .feiten dt { margin-bottom: 8px; } .feiten dd { margin: 0; font-size: 14px; line-height: 1.5; }
+
+  section { padding: clamp(80px, 12vw, 150px) 0 0; }
+  h2 { font: 500 clamp(34px, 4.6vw, 62px)/1 "Bodoni Moda", Georgia, serif; letter-spacing: -.03em; margin: 14px 0 22px; }
+  .kol { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .kol p + p { margin-top: 1em; }
+  .tekst { max-width: 36em; color: #d9dde1; }
+
+  /* thema's */
+  .themas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 46px; counter-reset: t; }
+  .thema { position: relative; padding: 26px 22px 24px; border-radius: 20px; background: rgba(255,255,255,.035); border: 1px solid var(--lijn); min-height: 230px; }
+  .thema::before { counter-increment: t; content: '0' counter(t); display: block; margin-bottom: 30px; font: 600 11px "Montserrat"; letter-spacing: .18em; color: var(--acc); }
+  .thema h3 { font: 500 25px/1.05 "Bodoni Moda", serif; letter-spacing: -.02em; margin-bottom: 12px; }
+  .thema p { font-size: 14px; line-height: 1.55; color: var(--mut); }
+  .thema i { position: absolute; left: 22px; right: 22px; top: 50px; height: 1.5px; background: linear-gradient(90deg, var(--acc), transparent); opacity: .6; }
+
+  /* schetsen */
+  .schetsen { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-top: 46px; }
+  .vel { position: relative; border-radius: 20px; border: 1px solid var(--lijn); background: #1e2226; padding: clamp(18px, 3vw, 36px); cursor: zoom-in; overflow: hidden; }
+  .vel img { width: 100%; height: 100%; object-fit: contain; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .vel:hover img { transform: scale(1.03); }
+  .vel figcaption, .foto figcaption { margin-top: 12px; font-size: 13px; color: var(--mut); }
+  .vel figcaption { position: absolute; left: 20px; bottom: 16px; margin: 0; }
+  .schetsen { grid-template-columns: repeat(3, 1fr) !important; }
+  .s1, .s2, .s3 { grid-column: auto; aspect-ratio: 1/1; padding: 18px 18px 44px !important; }
+  .vel figcaption { font-size: 12px; left: 18px; bottom: 14px; }
+  .lamot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .lamot .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); aspect-ratio: 3/4; }
+  .lamot .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .lamot .foto:hover img { transform: scale(1.03); }
+  .foto { cursor: zoom-in; }
+  .foto img { width: 100%; border-radius: 20px; border: 1px solid var(--lijn); }
+
+  /* van maquette naar blikvanger */
+  .duo { display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(14px, 3vw, 40px); align-items: center; margin-top: 46px; }
+  .duo .foto img { aspect-ratio: 3/4; object-fit: cover; }
+  .pijl { display: grid; justify-items: center; gap: 10px; color: var(--acc); }
+  .pijl svg { width: 70px; height: 24px; }
+
+  /* cijfers */
+  .cijfers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .cijfers div { padding: 28px 24px; border-radius: 20px; border: 1px solid var(--lijn); background: rgba(255,255,255,.035); }
+  .cijfers strong { display: block; font: 500 clamp(46px, 5vw, 70px)/1 "Bodoni Moda", serif; letter-spacing: -.03em; margin-bottom: 12px; }
+  .cijfers strong small { font-size: .45em; letter-spacing: 0; }
+  .cijfers span { font-size: 14px; color: var(--mut); }
+
+  .detail { display: grid; grid-template-columns: .8fr 1.2fr; gap: 18px; margin-top: 46px; align-items: end; }
+
+  /* afsluiter */
+  .credits { margin-top: clamp(80px, 12vw, 150px); padding: 34px 0 60px; border-top: 1px solid var(--lijn); display: flex; flex-wrap: wrap; gap: 24px 60px; justify-content: space-between; font-size: 13px; color: var(--mut); }
+  .credits p { max-width: 46em; }
+  .volgende { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #edeff1; color: #1b2026; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+  /* lightbox */
+  #lb { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 4vmin; background: rgba(18,21,24,.94); opacity: 0; pointer-events: none; transition: opacity .3s; cursor: zoom-out; }
+  #lb.open { opacity: 1; pointer-events: auto; }
+  #lb img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+
+  /* verschijnen */
+  .in { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .in.zie { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .in { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 96px; min-height: 0; }
+    .hero figure { justify-self: center; width: min(100%, 420px); }
+    .hero figcaption { left: 12px; bottom: 12px; }
+    .feiten { grid-template-columns: 1fr 1fr; }
+    .feiten div, .feiten div + div { padding: 18px 12px 18px 0; border-left: 0; }
+    .feiten div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--lijn); }
+    .feiten div:nth-child(n+3) { border-top: 1px solid var(--lijn); }
+    .kol, .detail { grid-template-columns: 1fr; }
+    .themas { grid-template-columns: 1fr 1fr; }
+    .schetsen, .lamot { grid-template-columns: 1fr 1fr !important; } .s3 { grid-column: span 2 !important; aspect-ratio: 2/1 !important; }
+    .duo { grid-template-columns: 1fr; } .pijl svg { transform: rotate(90deg); }
+    .cijfers { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) { .themas { grid-template-columns: 1fr; } .thema { min-height: 0; } .merk { display: none; } .lead { font-size: 16px; } }
+
+  /* hero: overzichtsbeeld met titel */
+  .kop { position: relative; height: min(78svh, 62vw); min-height: 420px; margin-top: 0; overflow: hidden; }
+  .kop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .kop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(35,40,45,.55), rgba(35,40,45,0) 22%, rgba(35,40,45,0) 45%, rgba(35,40,45,.92) 88%, var(--bg)); }
+  .kop .wrap { position: absolute; left: 0; right: 0; bottom: clamp(20px, 4vw, 48px); z-index: 2; }
+  .kop .school { margin-bottom: 20px; background: rgba(28,32,36,.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .samen { max-width: 40em; margin-top: 26px; font-size: 18px; color: #dfe3e6; }
+  .fotos { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; margin-top: 46px; height: min(640px, 52vw); }
+  .fotos .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); }
+  .fotos .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .fotos .foto:hover img { transform: scale(1.03); }
+  .fotos .groot { grid-row: span 2; }
+  .feiten { margin-top: 46px; grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px) {
+    .kop { height: 64svh; min-height: 360px; }
+    .fotos { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; height: auto; }
+    .fotos .groot { grid-column: span 2; grid-row: auto; aspect-ratio: 3/2; }
+    .fotos .foto:not(.groot) { aspect-ratio: 3/4; }
+    .feiten { grid-template-columns: 1fr 1fr; }
+    .samen { font-size: 16px; }
+  }
+  a.school { text-decoration: none; transition: border-color .2s, background .2s; }
+  a.school:hover { border-color: var(--acc); }
+  .school b.pg { background: #1e22d0; overflow: hidden; display: grid; place-items: center; }
+  .school b.pg img, .kop .school b.pg img { position: static; inset: auto; width: 11px; height: 19px; object-fit: contain; display: block; }
+  .school .pijltje { color: var(--acc); font: 600 12px Montserrat; margin-left: -2px; }
+  .pgkop { min-height: 88svh; display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(30px, 6vw, 90px); align-items: center; padding: 120px 0 40px; }
+  .pgkop .logo { justify-self: center; width: min(100%, 300px); }
+  .pgkop .logo img { width: 100%; filter: drop-shadow(0 30px 60px rgba(30,34,208,.35)); }
+  .pgkop .blauw { position: relative; padding: clamp(28px, 4vw, 48px); border-radius: 26px; background: linear-gradient(140deg, #1e22d0, #1a1d9e); color: #fff; box-shadow: 0 40px 90px rgba(0,0,0,.35); }
+  .pgkop .blauw .mono { color: #c9cbff; }
+  .pgkop h1 { margin: 14px 0 20px; font-size: clamp(40px, 6.2vw, 96px); overflow-wrap: anywhere; }
+  .pgkop .blauw { min-width: 0; } .pgkop > * { min-width: 0; }
+  .pgkop h1 em { color: #c9cbff; }
+  .pgkop .blauw p { font-size: 17px; line-height: 1.6; color: #eef0ff; }
+  .knop { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 22px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 14px; margin-top: 24px; background: #fff; color: #1a1d9e; }
+  .knop:hover { background: #eef0ff; }
+  .stappen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 46px; counter-reset: t; }
+  .projecten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 46px; }
+  .projkaart { display: block; text-decoration: none; color: inherit; border-radius: 20px; overflow: hidden; border: 1px solid var(--lijn); background: rgba(255,255,255,.035); transition: border-color .3s, transform .5s cubic-bezier(.2,.8,.2,1); }
+  .projkaart:hover { border-color: rgba(255,138,91,.6); transform: translateY(-3px); }
+  .projkaart img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+  .projkaart div { padding: 18px 20px 22px; display: grid; gap: 8px; }
+  .projkaart b { font: 500 26px/1.05 "Bodoni Moda", serif; letter-spacing: -.02em; } .projkaart b em { color: #9fb4c7; }
+  .projkaart span { font-size: 13px; color: var(--mut); }
+  @media (max-width: 900px) { .pgkop { grid-template-columns: 1fr; padding-top: 100px; min-height: 0; } .pgkop .logo { width: 150px; } .stappen { grid-template-columns: 1fr 1fr; } .projecten { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .stappen { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="balk">
+  <a class="terug" href="index.html#werk"><span aria-hidden="true">←</span> Alle projecten</a>
+  <a class="merk" href="index.html">Kwinten<em>Diddens</em></a>
+</header>
+
+<main class="wrap">
+  <div class="pgkop">
+    <div class="logo in"><img src="img/pg21-logo-wit.png" alt="Logo van PG21" width="359" height="613"></div>
+    <div class="blauw in">
+      <span class="mono">Postgraduaat · Thomas More Mechelen</span>
+      <h1>PG21 <em>Projectmanagement</em></h1>
+      <p>Een eenjarig excellentietraject voor jong afgestudeerde creatievelingen. In teamverband realiseer je echte projecten met maatschappelijke impact, binnen vooropgestelde voorwaarden, budgetten en deadlines. Niet alleen denken, ook doen.</p>
+      <a class="knop" href="https://ideamechelen.be/opleidingen/pg21/" target="_blank" rel="noopener">Meer over PG21 bij IDEA Mechelen ↗</a>
+    </div>
+  </div>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">Mijn jaar</span>
+        <h2>Het eerste <em>PG21-team</em></h2>
+      </div>
+      <div class="tekst in">
+        <p>Na mijn bachelor interieurvormgeving aan Thomas More stapte ik in 2021 mee in het allereerste jaar van PG21. Met een klein team van pas afgestudeerde interieurvormgevers en toegepaste architecten werkten we vanuit een co-workingruimte op de campus in Mechelen.</p>
+        <p>In plaats van schoolopdrachten kregen we echte klanten: een stad, een vereniging en een ziekenhuis. We deden het volledige traject zelf, van de eerste gesprekken tot de oplevering.</p>
+      </div>
+    </div>
+    <div class="stappen"><article class="thema in"><i></i><h3>Briefing</h3><p>Een echte opdrachtgever met een echte vraag, een budget en een deadline.</p></article><article class="thema in"><i></i><h3>Ontwerp</h3><p>Van briefing naar een haalbaar, gedetailleerd en circulair ontwerp, vaak in co-creatie met de gebruikers.</p></article><article class="thema in"><i></i><h3>Uitwerking</h3><p>Meetstaten, uitvoeringstekeningen en prototypes, en onderhandelen met klanten en leveranciers.</p></article><article class="thema in"><i></i><h3>Realisatie</h3><p>De uitvoering opvolgen, en waar het kan zelf mee de handen uit de mouwen steken in het werkhuis.</p></article></div>
+  </section>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">Projecten</span>
+        <h2>Wat we <em>maakten</em></h2>
+      </div>
+      <p class="tekst in">Drie projecten uit mijn PG21-jaar, elk voor een andere opdrachtgever en met een ander resultaat.</p>
+    </div>
+    <div class="projecten"><a class="projkaart in" href="azsintmaarten.html"><img src="img/azsintmaarten/berg.webp" alt="" loading="lazy"><div><b>AZ Sint-Maarten <em>gangkunst</em></b><span>Wandprints voor de ziekenhuisgangen</span></div></a><a class="projkaart in" href="rebelle.html"><img src="img/rebelle/overzicht.webp" alt="" loading="lazy"><div><b>Rebelle <em>gaat bloot</em></b><span>Circulaire, reizende tentoonstelling</span></div></a><a class="projkaart in" href="monument.html"><img src="img/monument/overzicht.webp" alt="" loading="lazy"><div><b>'t moNUment <em>inloophuis</em></b><span>Interieur voor mensen met jongdementie</span></div></a></div>
+  </section>
+
+  <footer class="credits">
+    <p>PG21 Projectmanagement is een postgraduaat van Thomas More · Interieur, Design &amp; Architectuur, campus Lucas Faydherbe, Mechelen.</p>
+    <a class="volgende" href="https://ideamechelen.be/opleidingen/pg21/" target="_blank" rel="noopener">Naar de opleidingspagina ↗</a>
+  </footer>
+</main>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Afbeelding vergroot"><img alt=""></div>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('zie'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.in').forEach(el => io.observe(el));
+  const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
+  document.querySelectorAll('[data-groot]').forEach(f => {
+    f.tabIndex = 0;
+    const open = () => { lbImg.src = f.dataset.groot; lbImg.alt = f.querySelector('img').alt; lb.classList.add('open'); };
+    f.addEventListener('click', open);
+    f.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>

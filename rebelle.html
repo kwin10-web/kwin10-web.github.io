@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rebelle gaat bloot · Kwinten Diddens</title>
+<!-- og -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kwinten Diddens">
+<meta property="og:title" content="Rebelle gaat bloot · Kwinten Diddens">
+<meta property="og:description" content="Honderd jaar vrouwenvereniging in een circulaire, reizende tentoonstelling die in één bestelwagen past. Gecureerd, ontworpen en zelf gebouwd met PG21.">
+<meta property="og:url" content="https://kwintendiddens.be/rebelle.html">
+<meta property="og:image" content="https://kwintendiddens.be/img/p2.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323282d'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' text-anchor='middle' fill='%23ece8e1'%3EK%3C/text%3E%3Ccircle cx='47' cy='20' r='6' fill='none' stroke='%23ff8a5b' stroke-width='3'/%3E%3C/svg%3E">
+<!-- /og -->
 <meta name="description" content="Circulaire, reizende overzichtstentoonstelling voor 100 jaar Rebelle (voorheen Viva-SVV), ontworpen en gebouwd met het postgraduaat PG21 aan Thomas More.">
 <meta name="theme-color" content="#23282d">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
@@ -150,18 +162,23 @@
     .feiten { grid-template-columns: 1fr 1fr; }
     .samen { font-size: 16px; }
   }
+  a.school { text-decoration: none; transition: border-color .2s, background .2s; }
+  a.school:hover { border-color: var(--acc); }
+  .school b.pg { background: #1e22d0; overflow: hidden; display: grid; place-items: center; }
+  .school b.pg img, .kop .school b.pg img { position: static; inset: auto; width: 11px; height: 19px; object-fit: contain; display: block; }
+  .school .pijltje { color: var(--acc); font: 600 12px Montserrat; margin-left: -2px; }
 </style>
 </head>
 <body>
 <header class="balk">
-  <a class="terug" href="index.html#werk"><span aria-hidden="true">←</span> Alle projecten</a>
+  <a class="terug" href="index.html#werk-rebelle.html"><span aria-hidden="true">←</span> Alle projecten</a>
   <a class="merk" href="index.html">Kwinten<em>Diddens</em></a>
 </header>
 
 <div class="kop">
   <img src="img/rebelle/overzicht.webp" alt="Overzicht van de tentoonstelling Rebelle gaat bloot in de hal van Lamot, Mechelen" width="953" height="635">
   <div class="wrap">
-    <div class="school in"><b>TM</b><span>Thomas More · PG21</span></div>
+    <a class="school in" href="pg21.html" title="Meer over PG21"><b class="pg"><img src="img/pg21-logo-wit.png" alt="PG21"></b><span>Thomas More · PG21</span><span class="pijltje" aria-hidden="true">→</span></a>
     <h1 class="in">Rebelle <em>gaat bloot</em></h1>
   </div>
 </div>
@@ -227,7 +244,7 @@
 
   <footer class="credits">
     <p>Ontwerp en realisatie: postgraduaat PG21, Thomas More Mechelen, in opdracht van Rebelle. Foto's van de tentoonstelling: Thomas More · IDEA Mechelen.</p>
-    <a class="volgende" href="index.html#werk">Terug naar alle projecten →</a>
+    <a class="volgende" href="index.html#werk-rebelle.html">Terug naar alle projecten →</a>
   </footer>
 </main>
 

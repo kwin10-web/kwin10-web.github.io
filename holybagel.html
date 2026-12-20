@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Holy Bagel · bachelorproef · Kwinten Diddens</title>
+<!-- og -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kwinten Diddens">
+<meta property="og:title" content="Holy Bagel · Kwinten Diddens">
+<meta property="og:description" content="Mijn bachelorproef: een bagelbar met winkel naast de Sint-Romboutskathedraal, met bagels genoemd naar de apostelen en een vide tot aan de open dakconstructie.">
+<meta property="og:url" content="https://kwintendiddens.be/holybagel.html">
+<meta property="og:image" content="https://kwintendiddens.be/img/p5.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323282d'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' text-anchor='middle' fill='%23ece8e1'%3EK%3C/text%3E%3Ccircle cx='47' cy='20' r='6' fill='none' stroke='%23ff8a5b' stroke-width='3'/%3E%3C/svg%3E">
+<!-- /og -->
+<meta name="description" content="Holy Bagel: bachelorproef interieurvormgeving van Kwinten Diddens. Een bagelbar met winkel in een smal historisch pand naast de Sint-Romboutskathedraal in Mechelen.">
+<meta name="theme-color" content="#23282d">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<style>
+  :root { --acc: #ff8a5b; --bg: #23282d; --txt: #ece8e1; --mut: #b9bfc5; --lijn: rgba(255,255,255,.13); }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--txt); font: 300 16px/1.65 "Montserrat", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: -50%; pointer-events: none; opacity: .06; z-index: 50;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  em { font-family: "Bodoni Moda", Georgia, serif; font-style: italic; font-weight: 500; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  .mono { font: 600 11px/1 "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffb08f; }
+  .wrap { width: min(1180px, 100% - 48px); margin: 0 auto; }
+
+  /* balk */
+  .balk { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; padding-top: max(14px, env(safe-area-inset-top));
+          background: linear-gradient(rgba(35,40,45,.92), rgba(35,40,45,0)); }
+  .terug { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 13px;
+           background: rgba(28,32,36,.55); border: 1px solid var(--lijn); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: border-color .2s; }
+  .terug:hover { border-color: var(--acc); }
+  .merk { font: 500 20px "Bodoni Moda", serif; letter-spacing: -.02em; text-decoration: none; }
+  .merk em { margin-left: .15em; }
+
+  /* hero */
+  .hero { min-height: 100svh; display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px, 5vw, 80px); align-items: center; padding: 110px 0 60px; }
+  .school { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--lijn); background: rgba(255,255,255,.04); margin-bottom: 28px; }
+  .school b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--txt); color: var(--bg); font: 600 10px "Montserrat"; letter-spacing: .02em; }
+  .school span { font: 600 11px "Montserrat"; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+  h1 { font: 500 clamp(52px, 8.4vw, 124px)/.86 "Bodoni Moda", Georgia, serif; letter-spacing: -.04em; }
+  h1 em { display: block; margin-left: .5em; color: #9fb4c7; }
+  .lead { margin-top: 30px; max-width: 34em; font-size: 18px; color: #dfe3e6; }
+  .hero figure { position: relative; justify-self: end; width: min(100%, 470px); }
+  .hero figure img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 22px; border: 1px solid var(--lijn); box-shadow: 0 40px 90px rgba(0,0,0,.45); }
+  .hero figcaption { position: absolute; left: -22px; bottom: 34px; max-width: 220px; padding: 14px 16px; border-radius: 16px; font-size: 13px; line-height: 1.45;
+                     background: rgba(28,32,36,.7); border: 1px solid var(--lijn); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+  /* feiten */
+  .feiten { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--lijn); border-bottom: 1px solid var(--lijn); }
+  .feiten div { padding: 22px 18px 24px 0; }
+  .feiten div + div { padding-left: 18px; border-left: 1px solid var(--lijn); }
+  .feiten dt { margin-bottom: 8px; } .feiten dd { margin: 0; font-size: 14px; line-height: 1.5; }
+
+  section { padding: clamp(80px, 12vw, 150px) 0 0; }
+  h2 { font: 500 clamp(34px, 4.6vw, 62px)/1 "Bodoni Moda", Georgia, serif; letter-spacing: -.03em; margin: 14px 0 22px; }
+  .kol { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .kol p + p { margin-top: 1em; }
+  .tekst { max-width: 36em; color: #d9dde1; }
+
+  /* thema's */
+  .themas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 46px; counter-reset: t; }
+  .thema { position: relative; padding: 26px 22px 24px; border-radius: 20px; background: rgba(255,255,255,.035); border: 1px solid var(--lijn); min-height: 230px; }
+  .thema::before { counter-increment: t; content: '0' counter(t); display: block; margin-bottom: 30px; font: 600 11px "Montserrat"; letter-spacing: .18em; color: var(--acc); }
+  .thema h3 { font: 500 25px/1.05 "Bodoni Moda", serif; letter-spacing: -.02em; margin-bottom: 12px; }
+  .thema p { font-size: 14px; line-height: 1.55; color: var(--mut); }
+  .thema i { position: absolute; left: 22px; right: 22px; top: 50px; height: 1.5px; background: linear-gradient(90deg, var(--acc), transparent); opacity: .6; }
+
+  /* schetsen */
+  .schetsen { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-top: 46px; }
+  .vel { position: relative; border-radius: 20px; border: 1px solid var(--lijn); background: #1e2226; padding: clamp(18px, 3vw, 36px); cursor: zoom-in; overflow: hidden; }
+  .vel img { width: 100%; height: 100%; object-fit: contain; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .vel:hover img { transform: scale(1.03); }
+  .vel figcaption, .foto figcaption { margin-top: 12px; font-size: 13px; color: var(--mut); }
+  .vel figcaption { position: absolute; left: 20px; bottom: 16px; margin: 0; }
+  .schetsen { grid-template-columns: repeat(3, 1fr) !important; }
+  .s1, .s2, .s3 { grid-column: auto; aspect-ratio: 1/1; padding: 18px 18px 44px !important; }
+  .vel figcaption { font-size: 12px; left: 18px; bottom: 14px; }
+  .lamot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .lamot .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); aspect-ratio: 3/4; }
+  .lamot .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .lamot .foto:hover img { transform: scale(1.03); }
+  .foto { cursor: zoom-in; }
+  .foto img { width: 100%; border-radius: 20px; border: 1px solid var(--lijn); }
+
+  /* van maquette naar blikvanger */
+  .duo { display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(14px, 3vw, 40px); align-items: center; margin-top: 46px; }
+  .duo .foto img { aspect-ratio: 3/4; object-fit: cover; }
+  .pijl { display: grid; justify-items: center; gap: 10px; color: var(--acc); }
+  .pijl svg { width: 70px; height: 24px; }
+
+  /* cijfers */
+  .cijfers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .cijfers div { padding: 28px 24px; border-radius: 20px; border: 1px solid var(--lijn); background: rgba(255,255,255,.035); }
+  .cijfers strong { display: block; font: 500 clamp(46px, 5vw, 70px)/1 "Bodoni Moda", serif; letter-spacing: -.03em; margin-bottom: 12px; }
+  .cijfers strong small { font-size: .45em; letter-spacing: 0; }
+  .cijfers span { font-size: 14px; color: var(--mut); }
+
+  .detail { display: grid; grid-template-columns: .8fr 1.2fr; gap: 18px; margin-top: 46px; align-items: end; }
+
+  /* afsluiter */
+  .credits { margin-top: clamp(80px, 12vw, 150px); padding: 34px 0 60px; border-top: 1px solid var(--lijn); display: flex; flex-wrap: wrap; gap: 24px 60px; justify-content: space-between; font-size: 13px; color: var(--mut); }
+  .credits p { max-width: 46em; }
+  .volgende { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #edeff1; color: #1b2026; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+  /* lightbox */
+  #lb { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 4vmin; background: rgba(18,21,24,.94); opacity: 0; pointer-events: none; transition: opacity .3s; cursor: zoom-out; }
+  #lb.open { opacity: 1; pointer-events: auto; }
+  #lb img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+
+  /* verschijnen */
+  .in { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .in.zie { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .in { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 96px; min-height: 0; }
+    .hero figure { justify-self: center; width: min(100%, 420px); }
+    .hero figcaption { left: 12px; bottom: 12px; }
+    .feiten { grid-template-columns: 1fr 1fr; }
+    .feiten div, .feiten div + div { padding: 18px 12px 18px 0; border-left: 0; }
+    .feiten div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--lijn); }
+    .feiten div:nth-child(n+3) { border-top: 1px solid var(--lijn); }
+    .kol, .detail { grid-template-columns: 1fr; }
+    .themas { grid-template-columns: 1fr 1fr; }
+    .schetsen, .lamot { grid-template-columns: 1fr 1fr !important; } .s3 { grid-column: span 2 !important; aspect-ratio: 2/1 !important; }
+    .duo { grid-template-columns: 1fr; } .pijl svg { transform: rotate(90deg); }
+    .cijfers { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) { .themas { grid-template-columns: 1fr; } .thema { min-height: 0; } .merk { display: none; } .lead { font-size: 16px; } }
+
+  /* hero: overzichtsbeeld met titel */
+  .kop { position: relative; height: min(78svh, 62vw); min-height: 420px; margin-top: 0; overflow: hidden; }
+  .kop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .kop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(35,40,45,.55), rgba(35,40,45,0) 22%, rgba(35,40,45,0) 45%, rgba(35,40,45,.92) 88%, var(--bg)); }
+  .kop .wrap { position: absolute; left: 0; right: 0; bottom: clamp(20px, 4vw, 48px); z-index: 2; }
+  .kop .school { margin-bottom: 20px; background: rgba(28,32,36,.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .samen { max-width: 40em; margin-top: 26px; font-size: 18px; color: #dfe3e6; }
+  .fotos { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; margin-top: 46px; height: min(640px, 52vw); }
+  .fotos .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); }
+  .fotos .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .fotos .foto:hover img { transform: scale(1.03); }
+  .fotos .groot { grid-row: span 2; }
+  .feiten { margin-top: 46px; grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px) {
+    .kop { height: 64svh; min-height: 360px; }
+    .fotos { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; height: auto; }
+    .fotos .groot { grid-column: span 2; grid-row: auto; aspect-ratio: 3/2; }
+    .fotos .foto:not(.groot) { aspect-ratio: 3/4; }
+    .feiten { grid-template-columns: 1fr 1fr; }
+    .samen { font-size: 16px; }
+  }
+  a.school { text-decoration: none; transition: border-color .2s, background .2s; }
+  a.school:hover { border-color: var(--acc); }
+  .school b.pg { background: #1e22d0; overflow: hidden; display: grid; place-items: center; }
+  .school b.pg img, .kop .school b.pg img { position: static; inset: auto; width: 11px; height: 19px; object-fit: contain; display: block; }
+  .school .pijltje { color: var(--acc); font: 600 12px Montserrat; margin-left: -2px; }
+  .kop h1 em { display: block; margin-left: .5em; font-size: .56em; }
+  .projectnaam { display: block; margin-bottom: 14px; font: 600 12px Montserrat; letter-spacing: .22em; text-transform: uppercase; color: #ffb08f; }
+  .papier { background: #fff; border-radius: 20px; border: 1px solid var(--lijn); padding: clamp(14px, 3vw, 34px); cursor: zoom-in; }
+  .papier img { width: 100%; height: auto; border: 0 !important; border-radius: 0 !important; }
+  .papier figcaption { color: #5c6167 !important; margin-top: 10px; }
+  .plannen { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 46px; }
+  .duo2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; align-items: start; }
+  .drie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .drie .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); aspect-ratio: 1/1; }
+  .drie .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; }
+  .drie.twee { grid-template-columns: 1fr 1fr; }
+  .schets4 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 46px; }
+  .schets4 .vel { aspect-ratio: 3/2; padding: 18px 18px 44px; }
+  .schets4 .tekening { margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--lijn); aspect-ratio: 3/2; cursor: zoom-in; position: relative; }
+  .schets4 .tekening img { width: 100%; height: 100%; object-fit: cover; }
+  .schets4 figcaption { position: absolute; left: 18px; bottom: 14px; font-size: 12px; color: var(--mut); }
+  .schets4 .tekening figcaption { color: #5c6167; }
+  .ligging { margin-top: 46px; } .ligging img { aspect-ratio: 21/9; object-fit: cover; object-position: 50% 45%; }
+  .menu { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(24px, 4vw, 60px); align-items: center; margin-top: 46px; }
+  .menu blockquote { margin: 0; font: 500 clamp(26px, 2.6vw, 36px)/1.25 "Bodoni Moda", serif; letter-spacing: -.01em; }
+  .menu blockquote em { color: #9fb4c7; }
+  .menu ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; color: #d9dde1; }
+  .menu li b { display: block; font: 600 11px Montserrat; letter-spacing: .16em; text-transform: uppercase; color: #ffb08f; margin-bottom: 3px; }
+  /* 360 */
+  .pano-wrap { position: relative; margin-top: 46px; border-radius: 22px; overflow: hidden; border: 1px solid var(--lijn); height: min(70svh, 620px); background: #15181b; }
+  #pano { position: absolute; inset: 0; }
+  .pano-badge { position: absolute; left: 18px; top: 18px; z-index: 5; display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 999px; background: rgba(20,24,28,.7); border: 1px solid var(--lijn); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font: 600 12px Montserrat; letter-spacing: .08em; pointer-events: none; transition: opacity .4s; }
+  .pano-badge svg { width: 34px; height: 34px; }
+  .pano-wrap.bewogen .pano-badge { opacity: .55; }
+  .pano-hand { position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%,-50%); pointer-events: none; display: grid; justify-items: center; gap: 8px; font: 600 12px Montserrat; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 2px 12px rgba(0,0,0,.8); transition: opacity .5s; }
+  .pano-hand span { animation: zwaai 2.4s ease-in-out infinite; font-size: 28px; }
+  @keyframes zwaai { 0%,100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
+  .pano-wrap.bewogen .pano-hand { opacity: 0; }
+  .pnlm-load-box, .pnlm-about-msg { display: none !important; }
+  @media (max-width: 900px) { .duo2, .menu, .drie, .schets4 { grid-template-columns: 1fr; } .pano-wrap { height: 62svh; } }
+  .school b.tm, .kop .school b.tm { width: auto; height: 28px; padding: 0 6px 0 8px; background: none; border-radius: 0; display: grid; place-items: center; }
+  .school b.tm img, .kop .school b.tm img { position: static; inset: auto; width: auto; height: 20px; object-fit: contain; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+</head>
+<body>
+<header class="balk">
+  <a class="terug" href="index.html#werk-holybagel.html"><span aria-hidden="true">←</span> Alle projecten</a>
+  <a class="merk" href="index.html">Kwinten<em>Diddens</em></a>
+</header>
+
+<div class="kop">
+  <img src="img/holybagel/onthaal.webp" alt="Render van het onthaal van Holy Bagel: zwarte trap, ronde toog met bagels en het HB-logo op de bakstenen wand">
+  <div class="wrap">
+    <div class="school in"><b class="tm"><img src="img/tm-logo-wit.png" alt="Thomas More" width="366" height="156"></b><span>Interieurvormgeving</span></div>
+    <h1 class="in">Bachelorproef <em>Holy Bagel</em></h1>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="samen in">Holy Bagel is een bagelbar met eetruimte en een kleine winkel, in een smal, diep pand in de schaduw van de Sint-Romboutskathedraal in Mechelen. De kerk naast de deur werd het verhaal: van de kaart tot de manier waarop je betaalt.</p>
+
+  <div class="fotos">
+    <figure class="foto groot in" data-groot="img/holybagel/vide.webp"><img src="img/holybagel/vide.webp" alt="Zicht omhoog door de vide naar de open dakconstructie, met hanglampen aan kettingen" loading="lazy"></figure>
+    <figure class="foto in" data-groot="img/holybagel/kratten.webp"><img src="img/holybagel/kratten.webp" alt="Wand met verlichte nissen vol houten kratten met verse groenten en fruit" loading="lazy"></figure>
+    <figure class="foto in" data-groot="img/holybagel/raambank.webp"><img src="img/holybagel/raambank.webp" alt="Zitbank aan het raam met barkrukken en industriële wandlampen" loading="lazy"></figure>
+  </div>
+
+  <dl class="feiten in">
+    <div><dt class="mono">Jaar</dt><dd>2021</dd></div>
+    <div><dt class="mono">Opleiding</dt><dd>Bachelor Interieurvormgeving, 3de jaar · Thomas More Mechelen</dd></div>
+    <div><dt class="mono">Plaats</dt><dd>Mechelen, naast de Sint-Romboutskathedraal</dd></div>
+    <div><dt class="mono">Programma</dt><dd>Bagelbar, eetruimte, winkel en keuken</dd></div>
+  </dl>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">De plek</span>
+        <h2>In de schaduw <em>van Sint-Rombout</em></h2>
+      </div>
+      <div class="tekst in">
+        <p>Het pand ligt op een paar stappen van de kathedraal. Het is smal aan de straat en loopt diep het bouwblok in, met een knik halverwege. Licht valt enkel binnen langs de voorgevel en van boven.</p>
+        <p>Die ligging gaf de naam en het concept. Een bagel is rond, net als een aureool: zo werd het <em>Holy Bagel</em>.</p>
+      </div>
+    </div>
+    <figure class="foto in ligging" data-groot="img/holybagel/ligging.webp"><img src="img/holybagel/ligging.webp" alt="Luchtfoto van het centrum van Mechelen met het pand in het blauw naast de kathedraal" loading="lazy"><figcaption>Het pand, in het blauw, vlak naast de Sint-Romboutskathedraal.</figcaption></figure>
+  </section>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">Het concept</span>
+        <h2>Een kerk <em>als menukaart</em></h2>
+      </div>
+      <div class="tekst in">
+        <p>Het religieuze thema loopt door de hele zaak, maar met een knipoog. De bagels dragen de namen van de apostelen, van <em>Andreas</em> tot <em>Thomas</em>. Wie zelf wil kiezen, stelt zijn bagel samen onder <em>Uit den biecht</em>.</p>
+        <p>En net als bij de collecte in de kerk zijn de prijzen op de kaart maar richtprijzen: je betaalt wat je zelf wil geven.</p>
+      </div>
+    </div>
+    <div class="menu">
+      <figure class="foto in" data-groot="img/holybagel/menukaart.webp"><img src="img/holybagel/menukaart.webp" alt="Menukaart van Holy Bagel met het HB-logo, de bagels genoemd naar de apostelen en de rubriek Uit den biecht" loading="lazy"></figure>
+      <div class="in">
+        <blockquote>“De prijzen op de kaart zijn <em>slechts richtprijzen.</em>”</blockquote>
+        <ul>
+          <li><b>Bagels</b>Twaalf apostelen en een <em>Paternoster</em>, elk met een eigen vulling.</li>
+          <li><b>Uit den biecht</b>Stel zelf je bagel samen uit de ingrediënten in de koeltoog.</li>
+          <li><b>Logo</b>De letters H en B, met een ring eromheen als aureool.</li>
+        </ul>
+      </div>
+    </div>
+    <figure class="foto in" style="margin-top:18px" data-groot="img/holybagel/mockup.webp"><img src="img/holybagel/mockup.webp" alt="Mockup van de huisstijl van Holy Bagel: koffiebeker, menukaart, visitekaartje, doos, T-shirt, placemat met bagel en papieren zak met het HB-logo" loading="lazy"><figcaption>De huisstijl: van koffiebeker en menukaart tot T-shirt, doos en papieren zak.</figcaption></figure>
+  </section>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">Ruimte</span>
+        <h2>Licht van <em>boven</em></h2>
+      </div>
+      <div class="tekst in">
+        <p>Omdat het pand zo diep is, snijdt een vide door alle verdiepingen tot aan de open dakconstructie. Zo komt het daglicht tot beneden, en kijk je vanaf de toog helemaal naar boven.</p>
+        <p>In die vide staat de trap als één volume, ingepakt in roestbruin geperforeerd staal. Het staal laat licht en zicht door, maar houdt de trap samen als een sculptuur in de ruimte. De rest van het interieur blijft donker en warm: zwart hout, oude baksteen, een visgraatvloer en hanglampen met een koperen binnenkant.</p>
+      </div>
+    </div>
+    <div class="themas">
+      <article class="thema in"><i></i><h3>Vide</h3><p>Een opening over alle verdiepingen, tot aan de open dakconstructie.</p></article>
+      <article class="thema in"><i></i><h3>Trapvolume</h3><p>Roestbruin geperforeerd staal rond de trap: licht, maar één geheel.</p></article>
+      <article class="thema in"><i></i><h3>Toog</h3><p>Een ronde toog met de bagels in het zicht, waar de wandeling door het pand begint.</p></article>
+      <article class="thema in"><i></i><h3>Winkel</h3><p>Verse ingrediënten in houten kratten om mee te nemen naar huis.</p></article>
+    </div>
+    <div class="drie twee">
+      <figure class="foto in" data-groot="img/holybagel/bovenverdieping.webp"><img src="img/holybagel/bovenverdieping.webp" alt="Bovenverdieping met lange houten tafel en het trapvolume in roestbruin staal" loading="lazy"></figure>
+      <figure class="foto in" data-groot="img/holybagel/logo-wand.webp"><img src="img/holybagel/logo-wand.webp" alt="Geperforeerde stalen wand met het uitgespaarde HB-logo" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">Plannen</span>
+        <h2>Grondplannen <em>en snede</em></h2>
+      </div>
+      <p class="tekst in">Voor de deur een terras, binnen eerst de toog met de trap, daarachter de eetruimte met de zitbanken en de winkelwand. Op de eerste verdieping staat een lange tafel voor groepen. De snede toont hoe de trap en de vide door alle verdiepingen tot in de open dakconstructie lopen.</p>
+    </div>
+    <div class="plannen">
+      <figure class="papier in" data-groot="img/holybagel/grondplannen.webp"><img src="img/holybagel/grondplannen.webp" alt="Grondplannen van het gelijkvloers, de eerste en de tweede verdieping, met het terras vooraan" loading="lazy"><figcaption>Grondplannen: gelijkvloers, verdieping +1 en +2</figcaption></figure>
+      <figure class="papier in" data-groot="img/holybagel/doorsnede.webp"><img src="img/holybagel/doorsnede.webp" alt="Langssnede AA door het pand met de vide, het trapvolume en de open dakconstructie" loading="lazy"><figcaption>Snede AA</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">Proces</span>
+        <h2>Eerst <em>schetsen</em></h2>
+      </div>
+      <p class="tekst in">Van de eerste perspectieven tot het trapvolume in roestbruin: elke ruimte zocht ik eerst uit met de hand.</p>
+    </div>
+    <div class="schets4">
+      <figure class="vel in" data-groot="img/holybagel/schets-toog.webp"><img src="img/holybagel/schets-toog.webp" alt="Lijnschets van de ronde toog met de trap erachter" loading="lazy"><figcaption>De ronde toog</figcaption></figure>
+      <figure class="vel in" data-groot="img/holybagel/schets-vide.webp"><img src="img/holybagel/schets-vide.webp" alt="Lijnschets omhoog door de vide naar het dak" loading="lazy"><figcaption>Omhoog door de vide</figcaption></figure>
+      <figure class="tekening in" data-groot="img/holybagel/schets-trapvolume.webp"><img src="img/holybagel/schets-trapvolume.webp" alt="Ingekleurde schets van het roestbruine trapvolume achter de toog" loading="lazy"><figcaption>Het trapvolume</figcaption></figure>
+      <figure class="tekening in" data-groot="img/holybagel/schets-eetzaal.webp"><img src="img/holybagel/schets-eetzaal.webp" alt="Ingekleurde schets vanuit de eetruimte naar de toog en de trap" loading="lazy"><figcaption>Vanuit de eetruimte</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="rondkijken" hidden>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">360°</span>
+        <h2>Kijk <em>zelf rond</em></h2>
+      </div>
+      <p class="tekst in">Sleep in het beeld om rond te kijken, of draai met je gsm.</p>
+    </div>
+    <div class="pano-wrap in" id="panowrap">
+      <div id="pano"></div>
+      <div class="pano-badge"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="24" cy="26" rx="19" ry="7"/><path d="M36 31.5l4.5-1-2-4"/><circle cx="24" cy="14" r="4"/></svg>360° · sleep om rond te kijken</div>
+      <div class="pano-hand"><span>☝</span>Sleep</div>
+    </div>
+  </section>
+
+  <footer class="credits">
+    <p>Bachelorproef Interieurvormgeving, Thomas More Mechelen, 2021. Concept, ontwerp, plannen, schetsen, branding en renders: Kwinten Diddens.</p>
+    <a class="volgende" href="index.html#werk-holybagel.html">Terug naar alle projecten →</a>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script>
+  /* 360-beeld: de sectie verschijnt pas als img/holybagel/360.jpg bestaat */
+  (function () {
+    const src = 'img/holybagel/360.jpg', test = new Image();
+    test.onload = () => {
+      const sec = document.getElementById('rondkijken'), wrap = document.getElementById('panowrap'); sec.hidden = false;
+      const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect();
+        const v = pannellum.viewer('pano', { type: 'equirectangular', panorama: src, autoLoad: true, showControls: false, mouseZoom: false, hfov: 100, autoRotate: -2, autoRotateInactivityDelay: 4000, compass: false, orientationOnByDefault: false });
+        const stil = () => wrap.classList.add('bewogen'); v.on('mousedown', stil); v.on('touchstart', stil);
+      }, { rootMargin: '200px' });
+      io.observe(wrap);
+      document.querySelectorAll('#rondkijken .in').forEach(el => el.classList.add('zie'));
+    };
+    test.src = src;
+  })();
+</script>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Afbeelding vergroot"><img alt=""></div>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('zie'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.in').forEach(el => io.observe(el));
+  const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
+  document.querySelectorAll('[data-groot]').forEach(f => {
+    f.tabIndex = 0;
+    const open = () => { lbImg.src = f.dataset.groot; lbImg.alt = f.querySelector('img').alt; lb.classList.add('open'); };
+    f.addEventListener('click', open);
+    f.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>
