@@ -564,7 +564,7 @@ const INKT = 'vec3(.09, .10, .11)', BLAUW = 'vec3(.145, .388, .922)';
 
 /* ---------- een laag: vlak dat met de dieptekaart in de ruimte geduwd wordt ---------- */
 function laag(kanaal, voor, tex) {
-  const g = new THREE.PlaneGeometry(1, 1, 300, 170);
+  const g = new THREE.PlaneGeometry(1, 1, 480, 270);
   const m = new THREE.ShaderMaterial({
     transparent: voor, depthTest: false, depthWrite: false,
     uniforms: { uFoto: { value: tex.foto }, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
