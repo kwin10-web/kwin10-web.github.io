@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kwinten Diddens · 3D artist en interieurvormgever</title>
 <meta name="description" content="Kwinten Diddens, 3D artist en interieurvormgever uit Mechelen.">
-<meta name="claude:search" content="Full scroll-driven portfolio for Kwinten Diddens. A portfolio start screen set in a brutalist concrete stair hall rebuilt in 3D from a photo: a foreground layer of parapets and ceiling and a filled-in background layer, with the name Kwinten Diddens floating between them. The camera moves gently with the mouse so the parapet slides in front of the name, which casts a soft shadow on the stairs. A magnifying lens shows the hall as an architect's pen sketch, x-ray style, with the full name in ink and blue. Scrolling flies into the hall until the lens fills the screen.">
 <meta name="theme-color" content="#2c333b">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
@@ -21,7 +20,7 @@
   * { box-sizing: border-box; margin: 0; }
   html, body { background: #23282d; color: #ece8e1; -webkit-font-smoothing: antialiased; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  #flow { height: 360vh; position: relative; }
+  #flow { height: 1330vh; position: relative; }
   #stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; cursor: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   #lqip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.62); transform: scale(1.06); transition: opacity 1s; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
@@ -70,7 +69,8 @@
   .kaart li { font: 600 12px "Montserrat", system-ui, sans-serif; padding: 7px 13px; border-radius: 99px; border: 1px solid rgba(255,255,255,.14); color: #e6e2da; background: rgba(255,255,255,.07); }
   @media (max-width: 760px) {
     .over .me { right: 50%; bottom: auto; top: calc(92px + env(safe-area-inset-top)); height: min(30vh, 72vw); -webkit-mask-image: linear-gradient(#000 55%, transparent 97%); mask-image: linear-gradient(#000 55%, transparent 97%); filter: none; transform: translate(50%, 30%); }
-    .over .kaart { left: 4vw; right: 4vw; width: auto; top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateY(20px); padding: 22px; }
+    .over .kaart { left: 4vw; right: 4vw; width: auto; top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateY(20px); padding: 22px;
+                  max-height: calc(100svh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .kaart h2 { font-size: 40px; } .kaart p { font-size: 14px; }
   }
 
@@ -172,13 +172,12 @@
     .over .kaart { padding: 28px 32px 26px; } .kaart h2 { font-size: 40px; margin-bottom: 14px; } .kaart p { font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
     .kernwoorden { margin-top: 12px; padding-top: 12px; gap: 6px; } .kernwoorden span { display: none; } .kernwoorden b { font-size: 18px; } .acties { margin-top: 16px !important; }
   }
-  @media (max-width: 760px) and (max-height: 760px) { .over .kaart p:nth-of-type(3) { display: none; } }
   .acties { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
   .knop { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #edeff1; cursor: pointer; font: 600 14px "Montserrat", system-ui, sans-serif; }
   .knop:hover { background: rgba(255,255,255,.16); }
   .knop.licht { background: #edeff1; color: #1b2026; border-color: #edeff1; }
   .knop.licht:hover { background: #fff; }
-  @media (max-width: 760px) { .feiten div { grid-template-columns: 92px 1fr; font-size: 13px; } .acties { margin-top: 16px; } .over .kaart p:nth-of-type(4), .kernwoorden span { display: none; } .over .kaart p { font-size: 13px; line-height: 1.55; margin-bottom: 11px; } .over .kaart h2 { font-size: 34px; margin-bottom: 12px; } .kernwoorden { margin-top: 14px; padding-top: 12px; gap: 4px; } .kernwoorden b { font-size: 17px; } .kernwoorden li::before { padding-top: 3px; } }
+  @media (max-width: 760px) { .feiten div { grid-template-columns: 92px 1fr; font-size: 13px; } .acties { margin-top: 16px; } .kernwoorden span { display: none; } .over .kaart p { font-size: 13px; line-height: 1.55; margin-bottom: 11px; } .over .kaart h2 { font-size: 34px; margin-bottom: 12px; } .kernwoorden { margin-top: 14px; padding-top: 12px; gap: 4px; } .kernwoorden b { font-size: 17px; } .kernwoorden li::before { padding-top: 3px; } }
 
   /* cv: glazen paneel dat van rechts inschuift */
   #cv { position: fixed; inset: 0; z-index: 80; display: flex; justify-content: flex-end; visibility: hidden; pointer-events: none; }
@@ -288,35 +287,6 @@
     #cv .handtekening svg { width: 3.6mm; height: 3.6mm; color: #b5532d; }
     #cv .handtekening a, #cv .handtekening span { color: #1b1d20; }
   }
-  #werk { position: relative; z-index: 12; background: #23282d; padding: clamp(80px, 11vw, 140px) 6vw clamp(60px, 8vw, 100px); font-family: "Montserrat", system-ui, sans-serif; color: #ece8e1; }
-  .werk-kop { max-width: 1180px; margin: 0 auto 36px; }
-  .werk-kop .label { font: 600 11px "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffb08f; }
-  .werk-kop h2 { margin: 12px 0 0; font: 500 clamp(40px, 5vw, 68px)/1 "Bodoni Moda", Georgia, serif; letter-spacing: -.03em; }
-  .werk-lijst { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
-  .werk-kaart { display: grid; grid-template-columns: 1.35fr 1fr; border-radius: 24px; overflow: hidden; text-decoration: none; color: inherit;
-                background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.13); transition: border-color .3s, transform .5s cubic-bezier(.2,.8,.2,1); }
-  .werk-kaart:hover { border-color: rgba(255,138,91,.6); transform: translateY(-3px); }
-  .werk-beeld { display: block; overflow: hidden; min-height: 320px; }
-  .werk-beeld img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.2,.8,.2,1); }
-  .werk-kaart:hover .werk-beeld img { transform: scale(1.04); }
-  .werk-tekst { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: clamp(24px, 3.4vw, 44px); }
-  .werk-mono { font: 600 11px "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffb08f; }
-  .werk-titel { font: 500 clamp(34px, 3.6vw, 50px)/1 "Bodoni Moda", Georgia, serif; letter-spacing: -.03em; }
-  .werk-titel em { font-style: italic; color: #9fb4c7; }
-  .werk-samen { font-weight: 300; font-size: 15px; line-height: 1.6; color: #d9dde1; }
-  .werk-meta { font-size: 13px; color: #b9bfc5; }
-  .werk-knop { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #edeff1; color: #1b2026; font-weight: 600; font-size: 14px; margin-top: 6px; }
-  @media (max-width: 760px) { .werk-kaart { grid-template-columns: 1fr; } .werk-beeld { min-height: 0; aspect-ratio: 3/2; } #werk { padding: 124px 4vw 64px; } }
-  #over-mobiel { display: none; }
-  @media (max-width: 760px) {
-    #over-mobiel { display: block; position: relative; z-index: 12; margin-top: -60svh; padding: 0 4vw 56px; }
-    #over-mobiel .kaart { position: relative; color: #f1ede6; padding: 26px 22px 24px; border-radius: 22px; background: rgba(28,32,36,.55); border: 1px solid rgba(255,255,255,.13);
-                          backdrop-filter: blur(20px) saturate(1.15); -webkit-backdrop-filter: blur(20px) saturate(1.15); box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08); }
-    #over-mobiel .kaart h2 { font-size: 40px; } #over-mobiel .kaart p { font-size: 15px; line-height: 1.65; margin-bottom: 14px; }
-    .over .me { top: calc(76px + env(safe-area-inset-top)) !important; height: min(52svh, 104vw) !important;
-                -webkit-mask-image: linear-gradient(#000 55%, transparent 97%); mask-image: linear-gradient(#000 55%, transparent 97%); filter: none !important; }
-    #contact { position: relative; z-index: 12; }
-  }
   .next { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 64px 24px; background: #f4f2ee; color: #5b636b; font: 15px "Montserrat", system-ui, sans-serif; text-align: center; }
   @media (hover: none) { #stage { cursor: auto; } #dot { display: none; } }
   @media (max-aspect-ratio: 4/5) { :root { --r: 82px; } .naam { font-size: 24vw; } .naam span:last-child { margin-left: .15em; } }
@@ -337,6 +307,21 @@
   <section id="stage" aria-label="Kwinten Diddens">
     <img id="lqip" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCholopijnE8QuRyscke5c9q6J576809RJIllIrfO+A2APQ9q524vzBZo9omxkYFjgdPp3HqKrahdT6iY8Sf6OeGhTqh+n8Q9DUFGqujpdTSGW689v+egOc5rndQtHs7l4ZfvL3HQjsa0Tqa6TZC106A7jy0r+vrisKfz7pmnlMkrN1cg4pAbUXMMuecdKyYeYOecZ/nRRTYIeoHl9O1bikmxjyf4BRRQgZ/9k=" alt="" aria-hidden="true">
     <canvas id="gl" aria-hidden="true"></canvas>
+    <div id="amb" aria-hidden="true"></div><div id="donker"></div>
+    <div class="persp" id="persp">
+      <div id="plane">
+        <div class="gl h" id="glh"></div>
+        <div id="thumbs"></div>
+        <div class="rimpel"></div><div class="rimpel"></div><div class="rimpel"></div>
+        <div id="midden"></div>
+        <div class="gl v" id="glv"></div>
+      </div>
+    </div>
+    <div class="vig" id="vig"></div>
+    <div id="heroes"></div>
+    <div id="info" class="glass tint"></div>
+    <nav id="dock" class="glass tint" aria-label="Spring naar project"></nav>
+    <div id="druppel" aria-hidden="true"></div>
     <h1 class="naam"><span>Kwinten</span><span>Diddens</span></h1>
     <div id="ring"></div><div id="dot"></div>
     <div class="grain"></div>
@@ -356,7 +341,6 @@
   </section>
 </div>
 
-<section id="over-mobiel" aria-label="Over mij"></section>
 </main>
 
 <aside id="cv" aria-hidden="true" aria-label="Curriculum vitae">
@@ -454,24 +438,6 @@
   for (const id of ['cv-print', 'cv-print2']) document.getElementById(id).addEventListener('click', () => print());
 }
 </script>
-<section id="werk" aria-labelledby="werk-titel">
-  <div class="werk-kop">
-    <span class="label">Werk</span>
-    <h2 id="werk-titel">Projecten</h2>
-  </div>
-  <div class="werk-lijst">
-    <a class="werk-kaart" href="rebelle.html">
-      <span class="werk-beeld"><img src="img/rebelle/overzicht.webp" alt="Overzicht van de tentoonstelling Rebelle gaat bloot in Lamot, Mechelen" width="953" height="635" loading="lazy" decoding="async"></span>
-      <span class="werk-tekst">
-        <span class="werk-mono">01 · Tentoonstelling · 2022</span>
-        <span class="werk-titel">Rebelle <em>gaat bloot</em></span>
-        <span class="werk-samen">Een circulaire, reizende tentoonstelling voor honderd jaar Rebelle, gecureerd, ontworpen en zelf gebouwd met het postgraduaat PG21.</span>
-        <span class="werk-meta">PG21 · Thomas More Mechelen</span>
-        <span class="werk-knop">Bekijk het project →</span>
-      </span>
-    </a>
-  </div>
-</section>
 <footer id="contact">
   <div>
     <span class="label">Contact</span>
@@ -769,7 +735,7 @@ renderer.setAnimationLoop(() => {
   /* fase 2: over mij, na het volle scherm papier */
   const o = Math.max(0, Math.min(1, (scrollY - innerHeight * 1.6) / (innerHeight * .9)));
   const e1 = 1 - (1 - Math.max(0, Math.min(1, (o - .3) / .5))) ** 3, e2 = 1 - (1 - Math.max(0, Math.min(1, (o - .45) / .55))) ** 3;
-  const x = 0;   // over mij blijft staan tot het contactblok   // over mij verlaat het beeld
+  const x = Math.max(0, Math.min(1, (scrollY - innerHeight * 3.0) / (innerHeight * .45)));   // over mij verlaat het beeld
   over.classList.toggle('aan', o > 0 && x < 1);
   st.style.cursor = o > 0 ? 'auto' : ''; document.getElementById('dot').style.opacity = o > 0 ? 0 : 1;
   me.style.opacity = Math.min(1, e1 * 1.4) * (1 - Math.min(1, x * 2.2));
@@ -810,21 +776,152 @@ start().catch(e => console.warn(e));
 </script>
 <script>
 {
-/* startscherm en over mij: balk, navigatie, en op gsm de kaart onder het portret */
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, OVER = 2.55, gsm = matchMedia('(max-width: 760px)');
-const top_ = document.getElementById('top'), kaart = document.getElementById('kaart'), thuis = kaart.parentNode, mob = document.getElementById('over-mobiel');
-function plaats() { (gsm.matches ? mob : thuis).append(kaart); }
-gsm.addEventListener('change', plaats); plaats();
-const goU = u => scrollTo({ top: u * innerHeight, behavior: RM ? 'auto' : 'smooth' });
-function naarOver() { if (gsm.matches) scrollTo({ top: mob.getBoundingClientRect().top + scrollY - innerHeight * .42, behavior: RM ? 'auto' : 'smooth' }); else goU(OVER); }
-document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); const g = b.dataset.go;
-  if (g === 'about') naarOver(); else if (g === 'work') document.getElementById('werk').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); else if (g === 'contact') scrollTo({ top: document.getElementById('contact').offsetTop, behavior: RM ? 'auto' : 'smooth' }); else goU(0); }));
-document.getElementById('cta').addEventListener('click', naarOver);
-window.kdOverDoel = () => gsm.matches ? mob.getBoundingClientRect().top + scrollY - innerHeight * .42 : OVER * innerHeight;
-function balk() { const t = Math.max(0, Math.min(1, (scrollY / innerHeight - 1.9) / .4)); top_.style.opacity = t; top_.style.transform = `translateY(${(1 - t) * -14}px)`; top_.classList.toggle('on', t > .5); }
-addEventListener('scroll', balk, { passive: true }); balk();
+/* ================= tijdlijn (in schermhoogtes) =================
+   0 – 1,5   trappenhal in 3D, lens groeit tot papier
+   1,6 – 2,5 lens sluit, donkere hal, over mij (glas + portret)
+   3 – 3,45  over mij verdwijnt; je hoofd blijft over als een ronde druppel
+   3,15 – 4  fijn raster verschijnt en kantelt in perspectief
+   3,75 – 4,45 de druppel springt op en valt in het raster
+   4,45 – 5,8 rimpels; vanuit het midden poppen de projecten op
+   6 →       projecten één voor één (6 × 1 scherm), daarna contact            */
+const P = [
+  { no: '01', cat: 'Tentoonstelling', title: 'Rebelle <em>gaat bloot</em>', desc: 'Honderd jaar vrouwenbeweging in een circulaire, reizende tentoonstelling die in één bestelwagen past. Gecureerd, ontworpen en zelf gebouwd met PG21.', alt: 'Overzicht van de tentoonstelling in Lamot', meta: '2022 · PG21 · Thomas More', href: 'rebelle.html' }
+];
+/* zolang er maar één project is, vullen de beelden van dat project het hele raster */
+const TH = Array.from({ length: 14 }, (_, i) => `img/rebelle/t${String(i + 1).padStart(2, '0')}.webp`);
+const N = P.length, PS = 6.0, OVER = 2.75;
+if (P.length < 2) document.getElementById('dock').style.display = 'none';
+document.getElementById('flow').style.height = ((PS + N + 1.3) * 100) + 'vh';
+const cl = v => Math.max(0, Math.min(1, v)), sm = x => x * x * (3 - 2 * x), lerp = (a, b, k) => a + (b - a) * k;
+const eo = x => 1 - (1 - x) * (1 - x), back = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const top_ = $('#top'), persp = $('#persp'), plane = $('#plane'), glh = $('#glh'), glv = $('#glv'), rings = [...document.querySelectorAll('.rimpel')], vig = $('#vig');
+const heroesEl = $('#heroes'), info = $('#info'), dock = $('#dock'), amb = $('#amb'), donker = $('#donker'), druppel = $('#druppel'), midden = $('#midden'), me = $('#me');
+
+/* het vlak: masonry in 6 kolommen, even hoog zodat het naadloos herhaalt */
+const CW = 230, G = 18, COLS = [[300,200,260,240],[220,280,240,260],[260,240,300,200],[240,300,200,260],[280,220,260,240],[200,260,240,300]];
+const BH = 1000 + 4 * G, PW = COLS.length * (CW + G), CX = PW / 2, CY = BH;
+plane.style.width = PW + 'px'; plane.style.height = BH * 2 + 'px'; plane.style.marginTop = -BH + 'px';
+for (const g of [glh, glv]) Object.assign(g.style, { left: CX - 2400 + 'px', top: CY - 2400 + 'px', width: '4800px', height: '4800px' });
+midden.style.left = CX + 'px'; midden.style.top = CY + 'px';
+rings.forEach(r => { r.style.left = CX + 'px'; r.style.top = CY + 'px'; });
+const thumbsEl = $('#thumbs'), thumbs = [];
+COLS.forEach((col, c) => { let y0 = 0; col.forEach((h, r) => {
+  const p = (5 * c + r) % N;
+  for (let j = 0; j < 3; j++) {
+    const b = document.createElement('button'); b.className = 'thumb'; b.tabIndex = -1;
+    b.setAttribute('aria-label', 'Project ' + P[p].no + ' openen');
+    b.style.width = CW + 'px'; b.style.height = h + 'px';
+    b.innerHTML = `<img src="${N === 1 ? TH[(7 * c + 3 * r) % TH.length] : `img/p${p + 1}-t.webp`}" alt="" loading="lazy" decoding="async">`;
+    b.addEventListener('click', () => goU(PS + p + .15));
+    thumbsEl.append(b); thumbs.push({ el: b, x: c * (CW + G), y0: y0 + c * 37, h, j, p });
+  }
+  y0 += h + G; }); });
+const heroes = P.map((x, i) => { const d = document.createElement('div'); d.className = 'hero';
+  d.innerHTML = `<img alt="${x.alt}" decoding="async" data-src="img/p${i + 1}.jpg"><div class="sheen"></div><span class="tag">${x.no} · ${x.cat}</span>`; heroesEl.append(d); return d; });
+const ambs = P.map((x, i) => { const im = new Image(); im.dataset.src = `img/p${i + 1}-a.jpg`; im.alt = ''; amb.append(im); return im; });
+const projs = P.map(x => { const d = document.createElement('article'); d.className = 'proj';
+  d.innerHTML = `<span class="mono">${x.no} — ${x.cat}</span><h3>${x.title}</h3><p>${x.desc}</p><span class="meta">${x.meta || '[JAAR] · [ROL] · [SOFTWARE]'}</span><a class="btn" href="${x.href || '#'}">Bekijk het project →</a>`; info.append(d); return d; });
+const jumps = P.map((x, i) => { const b = document.createElement('button'); b.className = 'jump'; b.innerHTML = `<small>${x.no}</small><span>${x.cat}</span>`; b.addEventListener('click', () => goU(PS + i + .15)); dock.append(b); return b; });
+
+/* navigatie */
+function goU(u) { scrollTo({ top: u * innerHeight, behavior: RM ? 'auto' : 'smooth' }); }
 /* terug van een projectpagina: meteen naar de projecten */
-if (location.hash === '#werk') { history.replaceState(null, '', location.pathname); requestAnimationFrame(() => document.getElementById('werk').scrollIntoView()); }
+if (location.hash === '#werk') { history.replaceState(null, '', location.pathname); requestAnimationFrame(() => scrollTo({ top: (PS + .15) * innerHeight, behavior: 'auto' })); }
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); const g = b.dataset.go;
+  if (g === 'about') goU(OVER); else if (g === 'work') goU(PS + .15); else if (g === 'contact') scrollTo({ top: $('#contact').offsetTop, behavior: RM ? 'auto' : 'smooth' }); else goU(0); }));
+$('#cta').addEventListener('click', () => goU(OVER));
+window.kdOverDoel = () => OVER * innerHeight;
+
+let W = innerWidth, H = innerHeight, mx = 0, my = 0, dirty = true;
+addEventListener('pointermove', e => { mx = RM ? 0 : e.clientX / innerWidth * 2 - 1; my = RM ? 0 : e.clientY / innerHeight * 2 - 1; if (scrollY > innerHeight * 3) dirty = true; });
+addEventListener('resize', () => { W = innerWidth; H = innerHeight; dirty = true; });
+addEventListener('scroll', () => dirty = true, { passive: true });
+
+let act = -1, focusOn = null, poppedAll = false, hoofd = null;
+function lus() { const uu = scrollY / H; if (uu > 2.3 && uu < 4.6) dirty = true; if (dirty) { dirty = false; update(scrollY / H); } requestAnimationFrame(lus); }
+function update(u) {
+  /* --- glazen balk */
+  const t1 = cl((u - 1.9) / .4); top_.style.opacity = t1.toFixed(3); top_.style.transform = `translateY(${((1 - t1) * -14).toFixed(1)}px)`; top_.classList.toggle('on', t1 > .5);
+
+  /* --- raster verschijnt en kantelt */
+  const gridIn = cl((u - 3.15) / .5), tilt = sm(cl((u - 3.35) / .65));
+  const sc = Math.min(1, W / 1000);
+  plane.style.left = `calc(${lerp(50, 58, tilt).toFixed(2)}% - ${CX}px)`;
+  plane.style.transform = `scale(${lerp(sc, 1, tilt).toFixed(3)}) rotateX(${(tilt * 52 - my * 3 * tilt).toFixed(2)}deg) rotateZ(${(tilt * -10 + mx * 2 * tilt).toFixed(2)}deg)`;
+  glh.style.opacity = glv.style.opacity = (gridIn * (1 - cl((u - 5.5) / .8) * .6)).toFixed(3);
+  vig.style.opacity = cl((u - 3.4) / .8).toFixed(3);
+  donker.style.opacity = (cl((u - 3.2) / .6) * .9).toFixed(3);
+  persp.style.pointerEvents = u > 5.3 ? 'auto' : 'none';
+
+  /* --- de druppel: je hoofd uit het portret springt op en valt in het raster */
+  if (u > 2.35 && u < 3.02 && me) { const r = me.getBoundingClientRect(); hoofd = { x: r.left + r.width * .485, y: r.top + r.height * .381, d: r.width * .9 }; }
+  const go = cl((u - 3.0) / .15), naar = sm(cl((u - 3.05) / .55)), up = cl((u - 3.45) / .4), val = cl((u - 3.75) / .65), hit = cl((u - 4.38) / .06);   // in één beweging: krimpen, opspringen, vallen
+  if (go > 0 && hit < 1 && hoofd) {
+    const m = midden.getBoundingClientRect(), mx0 = m.left, my0 = m.top;
+    const sx = lerp(hoofd.x, W * .56, naar), sy = lerp(hoofd.y, H * .42, naar);
+    const x = lerp(sx, mx0, val * val), y = lerp(sy, my0, val * val) - Math.sin(up * Math.PI * .5) * 70 * (1 - val);
+    const d0 = hoofd.d / 200, d1 = Math.min(240, W * .45) / 200;
+    const s = lerp(d0, d1, naar) * (1 + .3 * eo(up) * (1 - val)) * lerp(1, .32, val * val);
+    const plat = lerp(1, .5, val * val * tilt);
+    druppel.style.opacity = (go * (1 - hit)).toFixed(3);
+    druppel.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(3)}, ${(s * plat).toFixed(3)})`;
+  } else druppel.style.opacity = 0;
+
+  /* --- rimpels vanuit het midden */
+  rings.forEach((r, i) => { const l = u - 4.43 - i * .16;
+    if (l <= 0 || l > 1.3) { r.style.opacity = 0; return; }
+    r.style.opacity = ((1 - l / 1.3) * .85).toFixed(3); const k = Math.max(.02, l * 1.25); r.style.transform = `translateZ(2px) scale(${k.toFixed(3)})`; r.style.borderWidth = Math.min(40, 3 / k).toFixed(1) + 'px'; });
+
+  /* --- raster: opduiken vanuit het midden, daarna mee scrollen */
+  const pop = u - 4.5, off = -Math.max(0, u - 5.25) * 230, mod = (x, m) => ((x % m) + m) % m;
+  const allIn = pop > 1.3;
+  for (const t of thumbs) {
+    const yy = mod(t.y0 + off, BH) - BH + t.j * BH;
+    let s = 1, o = 1;
+    if (!allIn) { const d = Math.min(1, Math.hypot(t.x + CW / 2 - CX, yy + t.h / 2 - CY) / 1300); const a = cl((pop - d * .9) / .32); s = a <= 0 ? .2 : lerp(.2, 1, back(a)); o = cl(a * 2.5); }
+    if (allIn !== poppedAll || !allIn || u > 5.1) t.el.style.transform = `translate3d(${t.x}px,${yy.toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+    t.el.style.opacity = o.toFixed(3);
+  }
+  poppedAll = allIn;
+
+  /* --- projecten */
+  const pu = cl((u - 5.55) / .4);
+  const v = Math.max(0, Math.min(N - .0001, u - PS)), a = Math.floor(v), loc = v - a;
+  const ce = Math.min(N - 1, a + sm(cl((loc - .5) / .5)));
+  const nAct = Math.min(N - 1, Math.round(ce));
+  const f = pu > .5; if (f !== focusOn) { focusOn = f; plane.classList.toggle('focus', f); thumbs.forEach(t => t.el.tabIndex = f ? 0 : -1); }
+  if (nAct !== act) { act = nAct; thumbs.forEach(t => t.el.classList.toggle('on', N > 1 && t.p === act)); jumps.forEach((b, i) => b.classList.toggle('on', i === act)); }
+  const mob = W <= 820, HW = mob ? W * .88 : Math.min(660, W * .46), HH = HW * .625;
+  const TX = mob ? W / 2 : W * .62, TY = mob ? H * .34 : H * .5;
+  heroesEl.style.setProperty('--hw', HW + 'px');
+  heroes.forEach((d, i) => {
+    const dist = Math.abs(ce - i), k = sm(cl(1 - dist * 1.3)) * pu;
+    const im = d.firstChild; if (u > 5 && dist < 1.6 && !im.getAttribute('src')) im.src = im.dataset.src;
+    if (u > 5 && dist < 1.6 && !ambs[i].getAttribute('src')) ambs[i].src = ambs[i].dataset.src;
+    if (k <= .01) { if (d.style.display !== 'none') d.style.display = 'none'; d._src = null; return; }
+    if (!d._src) {
+      let best = null, bd = 1e9;
+      for (const t of thumbs) if (t.p === i) { const r = t.el.getBoundingClientRect(); const dd = Math.hypot(r.left + r.width / 2 - TX, r.top + r.height / 2 - TY); if (r.width > 20 && dd < bd) { bd = dd; best = t; } }
+      d._src = best;
+    }
+    let sx = TX, sy = TY + 240, sw = HW * .3;
+    if (d._src) { const r = d._src.el.getBoundingClientRect(); sx = r.left + r.width / 2; sy = r.top + r.height / 2; sw = r.width * .85; d._src.hide = k; }
+    const arc = Math.sin(k * Math.PI) * 70;
+    d.style.display = 'block'; d.style.opacity = cl(k * 5).toFixed(3);
+    d.style.transform = `translate(${(lerp(sx, TX, k) - HW / 2).toFixed(1)}px,${(lerp(sy, TY, k) - HH / 2 - arc).toFixed(1)}px) translateZ(${lerp(0, 40, k).toFixed(1)}px) rotateX(${lerp(50, 0, k).toFixed(2)}deg) rotateZ(${lerp(-10, 0, k).toFixed(2)}deg) rotateY(${(-6 * k + mx * 6 * k).toFixed(2)}deg) scale(${lerp(sw / HW, 1, k).toFixed(4)})`;
+    d.querySelector('.sheen').style.backgroundPosition = `${(110 - (ce - i + .5) * 120).toFixed(1)}% 0`;
+    d.style.pointerEvents = k > .9 ? 'auto' : 'none';
+  });
+  for (const t of thumbs) { if (t.hide > .02) t.el.style.opacity = (1 - cl(t.hide * 4)).toFixed(3); t.hide = 0; }
+  ambs.forEach((im, i) => { im.style.opacity = (cl(1 - Math.abs(i - ce)) * pu * .55).toFixed(3); });
+  projs.forEach((d, i) => { const dd = i - ce; d.style.opacity = cl(1 - Math.abs(dd) * 2.2).toFixed(3); d.style.transform = `translateY(${(dd * 40).toFixed(1)}px)`; d.style.pointerEvents = i === act ? 'auto' : 'none'; });
+  info.style.opacity = pu.toFixed(3); info.classList.toggle('on', pu > .5);
+  if (W > 820) info.style.transform = `translateY(calc(-50% + ${((1 - pu) * 40).toFixed(1)}px))`;
+  dock.style.opacity = pu.toFixed(3); dock.style.transform = `translateX(-50%) translateY(${((1 - pu) * 30).toFixed(1)}px)`; dock.classList.toggle('on', pu > .5);
+}
+requestAnimationFrame(lus);
 }
 </script>
 </body>
