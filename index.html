@@ -22,7 +22,7 @@
   html, body { background: #23282d; color: #ece8e1; -webkit-font-smoothing: antialiased; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   #flow { height: 360vh; position: relative; }
-  #stage { position: sticky; top: 0; height: 100vh; min-height: 480px; overflow: hidden; cursor: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  #stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; cursor: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   #lqip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.62); transform: scale(1.06); transition: opacity 1s; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
   #stage.on #gl { opacity: 1; }
@@ -166,7 +166,7 @@
   .knop:hover { background: rgba(255,255,255,.16); }
   .knop.licht { background: #edeff1; color: #1b2026; border-color: #edeff1; }
   .knop.licht:hover { background: #fff; }
-  @media (max-width: 760px) { .feiten div { grid-template-columns: 92px 1fr; font-size: 13px; } .acties { margin-top: 16px; } .over .kaart p:nth-of-type(4), .kernwoorden span { display: none; } .over .kaart p { font-size: 13px; line-height: 1.5; margin-bottom: 7px; } .over .kaart h2 { font-size: 34px; margin-bottom: 12px; } .kernwoorden { margin-top: 14px; padding-top: 12px; gap: 4px; } .kernwoorden b { font-size: 17px; } .kernwoorden li::before { padding-top: 3px; } }
+  @media (max-width: 760px) { .feiten div { grid-template-columns: 92px 1fr; font-size: 13px; } .acties { margin-top: 16px; } .over .kaart p:nth-of-type(4), .kernwoorden span { display: none; } .over .kaart p { font-size: 13px; line-height: 1.55; margin-bottom: 11px; } .over .kaart h2 { font-size: 34px; margin-bottom: 12px; } .kernwoorden { margin-top: 14px; padding-top: 12px; gap: 4px; } .kernwoorden b { font-size: 17px; } .kernwoorden li::before { padding-top: 3px; } }
 
   /* cv: glazen paneel dat van rechts inschuift */
   #cv { position: fixed; inset: 0; z-index: 80; display: flex; justify-content: flex-end; visibility: hidden; pointer-events: none; }
@@ -276,6 +276,15 @@
     #cv .handtekening svg { width: 3.6mm; height: 3.6mm; color: #b5532d; }
     #cv .handtekening a, #cv .handtekening span { color: #1b1d20; }
   }
+  #over-mobiel { display: none; }
+  @media (max-width: 760px) {
+    #over-mobiel { display: block; position: relative; z-index: 12; margin-top: -60svh; padding: 0 4vw 56px; }
+    #over-mobiel .kaart { position: relative; color: #f1ede6; padding: 26px 22px 24px; border-radius: 22px; background: rgba(28,32,36,.55); border: 1px solid rgba(255,255,255,.13);
+                          backdrop-filter: blur(20px) saturate(1.15); -webkit-backdrop-filter: blur(20px) saturate(1.15); box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08); }
+    #over-mobiel .kaart h2 { font-size: 40px; } #over-mobiel .kaart p { font-size: 15px; line-height: 1.65; margin-bottom: 14px; }
+    .over .me { top: calc(76px + env(safe-area-inset-top)) !important; height: min(52svh, 104vw) !important; }
+    #contact { position: relative; z-index: 12; }
+  }
   .next { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 64px 24px; background: #f4f2ee; color: #5b636b; font: 15px "Montserrat", system-ui, sans-serif; text-align: center; }
   @media (hover: none) { #stage { cursor: auto; } #dot { display: none; } }
   @media (max-aspect-ratio: 4/5) { :root { --r: 105px; } .naam { font-size: 24vw; } .naam span:last-child { margin-left: .15em; } }
@@ -304,7 +313,8 @@
       <article class="kaart" id="kaart">
         <p class="label">Over mij</p>
         <h2>Ik denk<br><em>in ruimte.</em></h2>
-        <p>Ik ben Kwinten, een 3D artist en interieurvormgever uit Mechelen. Momenteel werk ik als 3D-ontwikkelaar bij Scanbie en zet ik mijn skills in om <em>digital twins</em> te maken. Als interieurvormgever bekijk ik onze projecten vanuit een ander standpunt en probeer ik <em>warmte en ruimtelijkheid</em> te brengen in de 3D-visualisaties die we maken.</p>
+        <p>Ik ben Kwinten, een 3D artist en interieurvormgever uit Mechelen. Momenteel werk ik als 3D-ontwikkelaar bij Scanbie en zet ik mijn skills in om <em>digital twins</em> te maken.</p>
+        <p>Als interieurvormgever bekijk ik onze projecten vanuit een ander standpunt en probeer ik <em>warmte en ruimtelijkheid</em> te brengen in de 3D-visualisaties die we maken.</p>
         <p>Al van jongs af aan is 3D-tekenen mijn passie. Ik leerde mezelf Blender aan uit interesse en kon die vaardigheid verder ontplooien tijdens mijn opleiding interieurvormgeving aan Thomas More. Mijn leraars noemden me een <em>digitale duizendpoot</em>, omdat ik nieuwe software snel onder de knie had. Intussen is die hobby mijn werk geworden.</p>
         <p>Ik werk niet alleen graag digitaal: af en toe trek ik er ook graag op uit met mijn camera om zelf architectuur te beleven en te fotograferen.</p>
         <div class="acties"><button class="knop licht" id="open-cv" data-open-cv>Bekijk mijn cv</button><button class="knop" data-go="contact">Contact</button></div>
@@ -313,6 +323,7 @@
   </section>
 </div>
 
+<section id="over-mobiel" aria-label="Over mij"></section>
 </main>
 
 <aside id="cv" aria-hidden="true" aria-label="Curriculum vitae">
@@ -614,7 +625,7 @@ function plaatsNaam() {
   const b = zichtB * (a < .8 ? .76 : .62) / naamBreedte, h = b * nc.height / nc.width;
   naam.scale.set(b, h, 1);
   const zichtH = 2 * NAAM_Z * (a > FOTO_A ? TX / a : TY) / 1.08;
-  naam.position.set(0, -zichtH * .05, -NAAM_Z);
+  naam.position.set(0, -zichtH * (a < .8 ? 0 : .05), -NAAM_Z);
   gedeeld.uNaamC.value.copy(naam.position); gedeeld.uNaamH.value.set(b / 2, h / 2);
 }
 addEventListener('resize', maat);
@@ -679,7 +690,7 @@ renderer.setAnimationLoop(() => {
   cam.position.set(par.x * .32 + zwaai, -par.y * .18, intro * 1.2 - s * NAAM_Z * .38);
   doel.set(par.x * .05, -par.y * .03, -NAAM_Z * 2.2);
   cam.lookAt(doel);
-  if (naam) naam.position.y = -(2 * NAAM_Z * (W / H > FOTO_A ? TX / (W / H) : TY) / 1.08) * .05 + (rust ? 0 : Math.sin((nu - t0) * .8) * .025);
+  if (naam) naam.position.y = -(2 * NAAM_Z * (W / H > FOTO_A ? TX / (W / H) : TY) / 1.08) * (W / H < .8 ? 0 : .05) + (rust ? 0 : Math.sin((nu - t0) * .8) * .025);
   gedeeld.uNaamC.value.copy(naam.position);
   gedeeld.uLens.value.set(lens.x, lens.y); gedeeld.uR.value = R; gedeeld.uT.value = nu - t0;
   renderer.render(scene, cam);
@@ -690,13 +701,16 @@ start().catch(e => console.warn(e));
 </script>
 <script>
 {
-/* startscherm en over mij: balk, navigatie */
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, OVER = 2.55;
-const top_ = document.getElementById('top');
+/* startscherm en over mij: balk, navigatie, en op gsm de kaart onder het portret */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, OVER = 2.55, gsm = matchMedia('(max-width: 760px)');
+const top_ = document.getElementById('top'), kaart = document.getElementById('kaart'), thuis = kaart.parentNode, mob = document.getElementById('over-mobiel');
+function plaats() { (gsm.matches ? mob : thuis).append(kaart); }
+gsm.addEventListener('change', plaats); plaats();
 const goU = u => scrollTo({ top: u * innerHeight, behavior: RM ? 'auto' : 'smooth' });
+function naarOver() { if (gsm.matches) scrollTo({ top: mob.getBoundingClientRect().top + scrollY - innerHeight * .42, behavior: RM ? 'auto' : 'smooth' }); else goU(OVER); }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); const g = b.dataset.go;
-  if (g === 'about') goU(OVER); else if (g === 'contact') scrollTo({ top: document.getElementById('contact').offsetTop, behavior: RM ? 'auto' : 'smooth' }); else goU(0); }));
-document.getElementById('cta').addEventListener('click', () => goU(OVER));
+  if (g === 'about') naarOver(); else if (g === 'contact') scrollTo({ top: document.getElementById('contact').offsetTop, behavior: RM ? 'auto' : 'smooth' }); else goU(0); }));
+document.getElementById('cta').addEventListener('click', naarOver);
 function balk() { const t = Math.max(0, Math.min(1, (scrollY / innerHeight - 1.9) / .4)); top_.style.opacity = t; top_.style.transform = `translateY(${(1 - t) * -14}px)`; top_.classList.toggle('on', t > .5); }
 addEventListener('scroll', balk, { passive: true }); balk();
 }
