@@ -288,6 +288,25 @@
     #cv .handtekening svg { width: 3.6mm; height: 3.6mm; color: #b5532d; }
     #cv .handtekening a, #cv .handtekening span { color: #1b1d20; }
   }
+  #werk { position: relative; z-index: 12; background: #23282d; padding: clamp(80px, 11vw, 140px) 6vw clamp(60px, 8vw, 100px); font-family: "Montserrat", system-ui, sans-serif; color: #ece8e1; }
+  .werk-kop { max-width: 1180px; margin: 0 auto 36px; }
+  .werk-kop .label { font: 600 11px "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffb08f; }
+  .werk-kop h2 { margin: 12px 0 0; font: 500 clamp(40px, 5vw, 68px)/1 "Bodoni Moda", Georgia, serif; letter-spacing: -.03em; }
+  .werk-lijst { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
+  .werk-kaart { display: grid; grid-template-columns: 1.35fr 1fr; border-radius: 24px; overflow: hidden; text-decoration: none; color: inherit;
+                background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.13); transition: border-color .3s, transform .5s cubic-bezier(.2,.8,.2,1); }
+  .werk-kaart:hover { border-color: rgba(255,138,91,.6); transform: translateY(-3px); }
+  .werk-beeld { display: block; overflow: hidden; min-height: 320px; }
+  .werk-beeld img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+  .werk-kaart:hover .werk-beeld img { transform: scale(1.04); }
+  .werk-tekst { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: clamp(24px, 3.4vw, 44px); }
+  .werk-mono { font: 600 11px "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffb08f; }
+  .werk-titel { font: 500 clamp(34px, 3.6vw, 50px)/1 "Bodoni Moda", Georgia, serif; letter-spacing: -.03em; }
+  .werk-titel em { font-style: italic; color: #9fb4c7; }
+  .werk-samen { font-weight: 300; font-size: 15px; line-height: 1.6; color: #d9dde1; }
+  .werk-meta { font-size: 13px; color: #b9bfc5; }
+  .werk-knop { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #edeff1; color: #1b2026; font-weight: 600; font-size: 14px; margin-top: 6px; }
+  @media (max-width: 760px) { .werk-kaart { grid-template-columns: 1fr; } .werk-beeld { min-height: 0; aspect-ratio: 3/2; } #werk { padding: 124px 4vw 64px; } }
   #over-mobiel { display: none; }
   @media (max-width: 760px) {
     #over-mobiel { display: block; position: relative; z-index: 12; margin-top: -60svh; padding: 0 4vw 56px; }
@@ -308,6 +327,7 @@
   <a href="#" class="logo" data-go="home">Kwinten<i>Diddens</i></a>
   <nav aria-label="Hoofdmenu">
     <button class="pill" data-go="about">Over mij</button>
+    <button class="pill" data-go="work">Werk</button>
     <button class="pill" data-open-cv>CV</button>
     <button class="pill acc" data-go="contact">Contact</button>
   </nav>
@@ -434,6 +454,24 @@
   for (const id of ['cv-print', 'cv-print2']) document.getElementById(id).addEventListener('click', () => print());
 }
 </script>
+<section id="werk" aria-labelledby="werk-titel">
+  <div class="werk-kop">
+    <span class="label">Werk</span>
+    <h2 id="werk-titel">Projecten</h2>
+  </div>
+  <div class="werk-lijst">
+    <a class="werk-kaart" href="rebelle.html">
+      <span class="werk-beeld"><img src="img/rebelle/overzicht.webp" alt="Overzicht van de tentoonstelling Rebelle gaat bloot in Lamot, Mechelen" width="953" height="635" loading="lazy" decoding="async"></span>
+      <span class="werk-tekst">
+        <span class="werk-mono">01 · Tentoonstelling · 2022</span>
+        <span class="werk-titel">Rebelle <em>gaat bloot</em></span>
+        <span class="werk-samen">Een circulaire, reizende tentoonstelling voor honderd jaar Rebelle, gecureerd, ontworpen en zelf gebouwd met het postgraduaat PG21.</span>
+        <span class="werk-meta">PG21 · Thomas More Mechelen</span>
+        <span class="werk-knop">Bekijk het project →</span>
+      </span>
+    </a>
+  </div>
+</section>
 <footer id="contact">
   <div>
     <span class="label">Contact</span>
@@ -780,11 +818,13 @@ gsm.addEventListener('change', plaats); plaats();
 const goU = u => scrollTo({ top: u * innerHeight, behavior: RM ? 'auto' : 'smooth' });
 function naarOver() { if (gsm.matches) scrollTo({ top: mob.getBoundingClientRect().top + scrollY - innerHeight * .42, behavior: RM ? 'auto' : 'smooth' }); else goU(OVER); }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); const g = b.dataset.go;
-  if (g === 'about') naarOver(); else if (g === 'contact') scrollTo({ top: document.getElementById('contact').offsetTop, behavior: RM ? 'auto' : 'smooth' }); else goU(0); }));
+  if (g === 'about') naarOver(); else if (g === 'work') document.getElementById('werk').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); else if (g === 'contact') scrollTo({ top: document.getElementById('contact').offsetTop, behavior: RM ? 'auto' : 'smooth' }); else goU(0); }));
 document.getElementById('cta').addEventListener('click', naarOver);
 window.kdOverDoel = () => gsm.matches ? mob.getBoundingClientRect().top + scrollY - innerHeight * .42 : OVER * innerHeight;
 function balk() { const t = Math.max(0, Math.min(1, (scrollY / innerHeight - 1.9) / .4)); top_.style.opacity = t; top_.style.transform = `translateY(${(1 - t) * -14}px)`; top_.classList.toggle('on', t > .5); }
 addEventListener('scroll', balk, { passive: true }); balk();
+/* terug van een projectpagina: meteen naar de projecten */
+if (location.hash === '#werk') { history.replaceState(null, '', location.pathname); requestAnimationFrame(() => document.getElementById('werk').scrollIntoView()); }
 }
 </script>
 </body>
