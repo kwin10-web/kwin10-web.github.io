@@ -4,234 +4,320 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kwinten Diddens</title>
-<meta name="description" content="Kwinten Diddens">
+<meta name="description" content="Kwinten Diddens — 3D, BIM, interieur en fotografie">
+<meta name="claude:search" content="A portfolio start screen set in a brutalist concrete stair hall rebuilt in 3D from a photo: a foreground layer of parapets and ceiling and a filled-in background layer, with the name Kwinten Diddens floating between them. The camera moves gently with the mouse so the parapet slides in front of the name, which casts a soft shadow on the stairs. A magnifying lens shows the hall as an architect's pen sketch, x-ray style, with the full name in ink and blue. Scrolling flies into the hall until the lens fills the screen.">
 <meta name="theme-color" content="#2c333b">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
 <style>
-  :root { --dark: #2c333b; --dark2: #1c2127; --light: #ece8e1; --ink: #17191c; --blue: #2563eb; --r: 150px; }
+  :root { --ink: #17191c; --acc: #ff8a5b; --r: 150px; --x: 50vw; --y: 50vh; }
   * { box-sizing: border-box; margin: 0; }
-  html, body { height: 100%; overflow: hidden; }
-  body { background: var(--dark); font-family: "Bodoni Moda", Georgia, "Times New Roman", serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
-  #stage { position: fixed; inset: 0; touch-action: none; cursor: none; }
-  .layer { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
-  #a { z-index: 1; } #b { z-index: 2; }
-  .layer canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  /* buiten de lens: de echte steen, donker */
-  #a { background: radial-gradient(120% 90% at 50% 55%, #3a434d 0%, var(--dark) 45%, var(--dark2) 100%); }
-  /* binnen de lens: de scan (punten + wireframe), licht */
-  #b { background: radial-gradient(80% 80% at 50% 50%, #f7f5f1, var(--light)); clip-path: circle(var(--r) at var(--x, 50%) var(--y, 50%)); will-change: clip-path; }
-  #b::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-    background-image: linear-gradient(rgba(37,99,235,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,.07) 1px, transparent 1px);
-    background-size: 28px 28px; background-position: center; }
-  .name { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .82; letter-spacing: -.035em; font-weight: 500; font-size: clamp(64px, 17.5vw, 330px); text-align: center; pointer-events: none; }
-  .name span { display: block; }
-  .name span:last-child { font-style: italic; margin-left: .55em; }
-  #a .name { background: linear-gradient(180deg, #d9d2c6 0%, #b8afa2 38%, #1f2328 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  #b .name { color: var(--ink); }
-  #b .name span:last-child { color: var(--blue); }
-  .layer canvas { z-index: 2; }
-  .name { z-index: 1; }
-  /* de ring rond de lens */
-  #ring { position: fixed; left: 0; top: 0; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border-radius: 50%; border: 1.5px solid rgba(23,25,28,.85); box-shadow: 0 0 0 1px rgba(236,232,225,.25), 0 18px 50px rgba(0,0,0,.35); pointer-events: none; z-index: 5; transform: translate(var(--px, 50vw), var(--py, 50vh)); }
-  #dot { position: fixed; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); z-index: 6; pointer-events: none; transform: translate(var(--cx, -20px), var(--cy, -20px)); }
-  .lbl { position: fixed; z-index: 6; pointer-events: none; font: 600 10px/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); transform: translate(calc(var(--px, 50vw) - 50%), calc(var(--py, 50vh) + var(--r) - 22px)); left: 0; top: 0; opacity: .8; }
-  .hint { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7; font: 500 11px system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: rgba(236,232,225,.55); transition: opacity 1s; pointer-events: none; }
-  .hint.weg { opacity: 0; }
-  .grain { position: fixed; inset: -50%; z-index: 8; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  html, body { background: #23282d; color: #ece8e1; -webkit-font-smoothing: antialiased; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  #flow { height: 100vh; position: relative; }
+  #stage { position: sticky; top: 0; height: 100vh; min-height: 480px; overflow: hidden; cursor: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  #lqip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.62); transform: scale(1.06); transition: opacity 1s; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+  #stage.on #gl { opacity: 1; }
+  #gl { will-change: filter; } #stage.on #lqip { opacity: 0; }
+  .naam { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .82; letter-spacing: -.035em;
+          font: 500 clamp(64px, 15vw, 290px) "Bodoni Moda", Georgia, serif; color: #efebe4; text-align: center; pointer-events: none; text-shadow: 0 12px 60px rgba(0,0,0,.45); transition: opacity .8s; }
+  .naam span { display: block; } .naam span:last-child { font-style: italic; margin-left: .55em; }
+  #stage.on .naam { opacity: 0; }
+  #ring { position: absolute; left: 0; top: 0; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border-radius: 50%;
+          border: 1.5px solid rgba(23,25,28,.85); box-shadow: 0 0 0 1px rgba(236,232,225,.3), 0 18px 50px rgba(0,0,0,.4), inset 0 0 30px rgba(23,25,28,.12);
+          pointer-events: none; transform: translate(var(--x), var(--y)); will-change: transform; opacity: 0; }
+  #dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); pointer-events: none; transform: translate(var(--cx, -20px), var(--cy, -20px)); }
+  .cta { text-decoration: none; position: absolute; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%); border: 0; background: none; cursor: pointer;
+         color: var(--acc); font: 600 12px "Montserrat", system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 16px; text-shadow: 0 2px 14px rgba(0,0,0,.85); }
+  .cta::after { content: ''; width: 1.5px; height: 28px; background: linear-gradient(var(--acc), transparent); animation: drip 1.8s ease-in-out infinite; transform-origin: top; }
+  @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { opacity: 0; } }
+  .grain { position: absolute; inset: -50%; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* ---- over mij: op het papier van de tekening ---- */
+  .over { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+  .over.aan { visibility: visible; }
+  .over .me { position: absolute; right: 3vw; bottom: 0; height: min(84vh, 860px); width: auto; opacity: 0; transform: translateY(30%);
+              filter: drop-shadow(-30px 10px 50px rgba(0,0,0,.6)); will-change: transform, opacity; }
+  .over .kaart { position: absolute; left: 8vw; top: 50%; width: min(470px, 40vw); transform: translate(-30px, -50%); opacity: 0; will-change: transform, opacity; color: #f1ede6;
+                 padding: 38px 38px 32px; border-radius: 24px; background: rgba(28,32,36,.38); border: 1px solid rgba(255,255,255,.13);
+                 backdrop-filter: blur(20px) saturate(1.15); -webkit-backdrop-filter: blur(20px) saturate(1.15);
+                 box-shadow: 0 30px 80px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08); }
+  .kaart .label { font: 600 11px "Montserrat", system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--acc); margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+  .kaart .label::before { content: ''; width: 34px; height: 1.5px; background: var(--acc); }
+  .kaart h2 { font: 500 clamp(40px, 4.4vw, 68px)/.95 "Bodoni Moda", Georgia, serif; letter-spacing: -.03em; margin-bottom: 22px; }
+  .kaart h2 em { color: #8fb0ff; }
+  .kaart p { font: 400 15px/1.7 "Montserrat", system-ui, sans-serif; color: #c9ced3; margin-bottom: 14px; }
+  .kaart ul { list-style: none; padding: 0; margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .kaart li { font: 600 12px "Montserrat", system-ui, sans-serif; padding: 7px 13px; border-radius: 99px; border: 1px solid rgba(255,255,255,.14); color: #e6e2da; background: rgba(255,255,255,.07); }
+  @media (max-width: 760px) {
+    .over .me { right: 50%; height: 40vh; transform: translate(50%, 30%); }
+    .over .kaart { left: 5vw; right: 5vw; width: auto; top: 5vh; transform: translateY(-20px); padding: 24px; }
+    .kaart h2 { font-size: 40px; } .kaart p { font-size: 14px; }
+  }
+  .next { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 64px 24px; background: #f4f2ee; color: #5b636b; font: 15px "Montserrat", system-ui, sans-serif; text-align: center; }
   @media (hover: none) { #stage { cursor: auto; } #dot { display: none; } }
-  @media (max-aspect-ratio: 4/5) { :root { --r: 105px; } .name { justify-content: flex-start; padding-top: 20vh; font-size: 27vw; line-height: .86; } .name span:last-child { margin-left: .15em; } }
+  @media (max-aspect-ratio: 4/5) { :root { --r: 105px; } .naam { font-size: 24vw; } .naam span:last-child { margin-left: .15em; } }
 </style>
 </head>
 <body>
-<div id="stage">
-  <div class="layer" id="a"><div class="name" aria-label="Kwinten Diddens"><span>Kwinten</span><span>Diddens</span></div></div>
-  <div class="layer" id="b" aria-hidden="true"><div class="name"><span>Kwinten</span><span>Diddens</span></div></div>
-</div>
-<div id="ring"></div>
-<div class="lbl" id="lbl">scan</div>
-<div id="dot"></div>
-<div class="hint" id="hint">beweeg</div>
-<div class="grain"></div>
+<main>
+<div id="flow">
+  <section id="stage" aria-label="Kwinten Diddens">
+    <img id="lqip" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCholopijnE8QuRyscke5c9q6J576809RJIllIrfO+A2APQ9q524vzBZo9omxkYFjgdPp3HqKrahdT6iY8Sf6OeGhTqh+n8Q9DUFGqujpdTSGW689v+egOc5rndQtHs7l4ZfvL3HQjsa0Tqa6TZC106A7jy0r+vrisKfz7pmnlMkrN1cg4pAbUXMMuecdKyYeYOecZ/nRRTYIeoHl9O1bikmxjyf4BRRQgZ/9k=" alt="" aria-hidden="true">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <h1 class="naam"><span>Kwinten</span><span>Diddens</span></h1>
+    <div id="ring"></div><div id="dot"></div>
+    <div class="grain"></div>
+    <a class="cta" id="cta" href="/portfolio">Ontdek mijn portfolio</a>
 
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+  </section>
+</div>
+
+</main>
+
 <script type="module">
 import * as THREE from 'three';
-import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-/* Je eigen model (bv. je bril als .glb uit Blender): zet hier de naam van het bestand naast deze pagina.
-   Leeg = de betonnen monolieten hieronder (met code gemaakt). */
-const MODEL = '';
+const st = document.getElementById('stage'), cv = document.getElementById('gl'), root = document.documentElement.style;
+const ring = document.getElementById('ring'), cta = document.getElementById('cta');
 
-/* ---------- twee renderers: het beton (buiten de lens) en de scan-versie (in de lens) ---------- */
-const lagen = ['a', 'b'].map(id => {
-  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(devicePixelRatio, 2));
-  document.getElementById(id).append(r.domElement);
-  return r;
-});
-lagen[0].shadowMap.enabled = true; lagen[0].shadowMap.type = THREE.PCFSoftShadowMap;
-lagen[0].toneMapping = THREE.ACESFilmicToneMapping; lagen[0].toneMappingExposure = 1.05;
-const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
-const A = new THREE.Scene(), B = new THREE.Scene();
-const grpA = new THREE.Group(), grpB = new THREE.Group(); A.add(grpA); B.add(grpB);
-// reflecties: een zachte studio-omgeving
-A.environment = new THREE.PMREMGenerator(lagen[0]).fromScene(new RoomEnvironment(), .04).texture; A.environmentIntensity = .55;
+const rust = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// licht: warm van linksboven, koel randlicht, binnen een lampje
-A.add(new THREE.HemisphereLight(0xdfe6ee, 0x1c2026, .35));
-const zon = new THREE.DirectionalLight(0xfff0dc, 2.4); zon.position.set(-6, 10, 8); zon.castShadow = true;
-zon.shadow.mapSize.set(2048, 2048); Object.assign(zon.shadow.camera, { left: -6, right: 6, top: 7, bottom: -3, near: 1, far: 30 }); zon.shadow.bias = -.0004; zon.shadow.radius = 4;
-A.add(zon);
-const rand = new THREE.DirectionalLight(0x9db7ff, .8); rand.position.set(7, 3, -5); A.add(rand);
+/* ---- de opnamecamera van de foto, geschat ---- */
+const FOTO_A = 2576 / 1449;                 // beeldverhouding
+const HFOV = 68 * Math.PI / 180;            // horizontale kijkhoek
+const TX = Math.tan(HFOV / 2), TY = TX / FOTO_A;
+const Z_NABIJ = 2.2, Z_VER = 16;            // meters voor diepte 1 en 0
+const zVan = d => 1 / (1 / Z_VER + d * (1 / Z_NABIJ - 1 / Z_VER));
+const NAAM_D = .35, NAAM_Z = zVan(NAAM_D);
+const LICHT = new THREE.Vector3(-.35, .75, .55).normalize();   // licht van linksboven door de daklichten
 
-/* ---------- monolieten: een cluster donkere betonblokken en balken (brutalistisch) ---------- */
-let seed = 20261217; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-function beton() {   // betontextuur: korrel, vlekken, bekistingsnaden en ankergaatjes (zelf getekend)
-  const c = document.createElement('canvas'); c.width = c.height = 512; const k = c.getContext('2d');
-  k.fillStyle = '#8b8b88'; k.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 90; i++) {   // wolkige vlekken
-    const x = rnd() * 512, y = rnd() * 512, r = 30 + rnd() * 120, d = rnd() < .6;
-    const g = k.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, d ? 'rgba(40,40,40,.1)' : 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    k.fillStyle = g; k.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  for (let i = 0; i < 14; i++) {   // uitgelopen strepen (regen)
-    const x = rnd() * 512, w = 2 + rnd() * 10, g = k.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, 'rgba(30,30,30,.14)'); g.addColorStop(1, 'rgba(30,30,30,0)'); k.fillStyle = g; k.fillRect(x, rnd() * 200, w, 300 + rnd() * 200);
-  }
-  const id = k.getImageData(0, 0, 512, 512), d = id.data;   // fijne korrel
-  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - .5) * 26; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-  k.putImageData(id, 0, 0);
-  k.strokeStyle = 'rgba(30,30,30,.16)'; k.lineWidth = 1.2;   // bekistingsnaden
-  for (let x = 0; x <= 512; x += 256) { k.beginPath(); k.moveTo(x, 0); k.lineTo(x, 512); k.stroke(); }
-  for (let y = 0; y <= 512; y += 128) { k.beginPath(); k.moveTo(0, y); k.lineTo(512, y); k.stroke(); }
-  k.fillStyle = 'rgba(25,25,25,.22)';
-  for (let x = 64; x < 512; x += 128) for (let y = 32; y < 512; y += 64) { k.beginPath(); k.arc(x, y, 2.2, 0, 7); k.fill(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return t;
+let W = 0, H = 0, R0 = 150, DPR = 1;
+const muis = { x: .5, y: .5, t: -1e9 }, lens = { x: .5, y: .5 }, par = { x: 0, y: 0 };
+const tel = () => performance.now() / 1000;
+function wijs(e) { const b = st.getBoundingClientRect(); muis.x = (e.clientX - b.left) / b.width; muis.y = (e.clientY - b.top) / b.height; muis.t = tel();
+  root.setProperty('--cx', e.clientX - b.left + 'px'); root.setProperty('--cy', e.clientY - b.top + 'px'); }
+st.addEventListener('pointermove', wijs); st.addEventListener('pointerdown', wijs);
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { console.warn('geen WebGL', e); }
+
+if (renderer) {
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(50, 1, .05, 100);
+const laad = src => new Promise((ok, nok) => new THREE.TextureLoader().load(src, t => ok(t), undefined, nok));
+
+/* ---------- de naam als textuur: R = Kwinten, G = Diddens, B = zachte schaduw ---------- */
+const nc = document.createElement('canvas'); nc.width = 2048; nc.height = 1152;
+const naamTex = new THREE.CanvasTexture(nc); naamTex.anisotropy = 4;
+let naamBreedte = 1;   // breedte van de tekst binnen het canvas (0..1)
+function tekenNaam() {
+  const x = nc.getContext('2d'), fs = 520, lh = fs * .82;
+  x.fillStyle = '#000'; x.fillRect(0, 0, nc.width, nc.height);
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  if ('letterSpacing' in x) x.letterSpacing = (-.035 * fs) + 'px';
+  const cx = nc.width / 2, cy = nc.height / 2;
+  const r = [['500 ' + fs + 'px "Bodoni Moda", Georgia, serif', 'Kwinten', cx - fs * .14, cy - lh * .06, '#f00'],
+             ['italic 500 ' + fs + 'px "Bodoni Moda", Georgia, serif', 'Diddens', cx + fs * .14, cy + lh * .9, '#0f0']];
+  x.globalCompositeOperation = 'lighter';
+  let br = 0;
+  for (const [f, t, px, py, k] of r) { x.font = f; x.fillStyle = k; x.fillText(t, px, py); br = Math.max(br, x.measureText(t).width + Math.abs(px - cx) * 2); }
+  x.filter = 'blur(26px)';
+  for (const [f, t, px, py] of r) { x.font = f; x.fillStyle = '#00f'; x.fillText(t, px, py); }
+  x.filter = 'none'; x.globalCompositeOperation = 'source-over';
+  naamBreedte = br / nc.width;
+  naamTex.needsUpdate = true;
 }
-const BETON = beton();
-const cluster = new THREE.Group();
-function blok(w, h, d, x, y, z, rx, ry, rz) {
-  // textuur per zijde op schaal, zodat grote blokken niet uitgerekt zijn
-  const mats = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]].map(([a, b]) => {
-    const t = BETON.clone(); t.needsUpdate = true; t.repeat.set(a / 1.6, b / 1.6); t.offset.set(rnd(), rnd());
-    return new THREE.MeshStandardMaterial({ map: t, roughness: .95, metalness: 0, color: 0x7d8288 });
+
+/* ---------- gedeelde shaderstukken ---------- */
+const GEDEELD = `
+uniform vec2 uScherm, uLens; uniform float uR, uDpr, uT, uRust;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruis(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+vec2 schermPx(){ vec2 p = gl_FragCoord.xy / uDpr; p.y = uScherm.y - p.y; return p; }
+float inLens(vec2 p){ return 1. - smoothstep(uR - 1., uR + 1., length(p - uLens * uScherm)); }
+vec3 sfeer(vec3 c, vec2 s, float d){
+  float lum = dot(c, vec3(.299, .587, .114));
+  float band = ruis(vec2((s.x - s.y * .55) * 3.2 + uT * .035, uT * .02));
+  c *= .9 + .22 * smoothstep(.45, .95, band) * (1. - d) * smoothstep(.35, .8, lum);
+  vec2 g = s * vec2(uScherm.x / uScherm.y, 1.) * 36. + vec2(uT * .25, -uT * .55);
+  vec2 gi = floor(g); vec2 gf = fract(g) - .5 - (vec2(hash(gi), hash(gi + 7.)) - .5) * .8;
+  c += smoothstep(.06, .0, length(gf)) * step(.86, hash(gi + 3.1)) * smoothstep(.45, .9, lum) * (1. - d) * .22;
+  c = pow(c, vec3(1.12)) * vec3(.93, .96, 1.0);
+  return c * mix(.42, .88, smoothstep(1.15, .25, length((s - .5) * vec2(1.1, 1.3))));
+}
+vec3 papier(vec2 uv, vec2 p){
+  float rr = length(p - uLens * uScherm) / max(uR, 1.);
+  vec3 pap = mix(vec3(.968, .961, .945), vec3(.925, .914, .894), rr * rr);
+  vec2 rl = abs(fract(uv * vec2(${FOTO_A.toFixed(4)}, 1.) * 38.) - .5);
+  pap = mix(pap, vec3(.145, .388, .922), (1. - smoothstep(.0, .035, min(rl.x, rl.y))) * .10);
+  return pap * (1. - .10 * smoothstep(.75, 1., rr));
+}`;
+const INKT = 'vec3(.09, .10, .11)', BLAUW = 'vec3(.145, .388, .922)';
+
+/* ---------- een laag: vlak dat met de dieptekaart in de ruimte geduwd wordt ---------- */
+function laag(kanaal, voor, tex) {
+  const g = new THREE.PlaneGeometry(1, 1, 300, 170);
+  const m = new THREE.ShaderMaterial({
+    transparent: voor, depthTest: false, depthWrite: false,
+    uniforms: { uFoto: { value: tex.foto }, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
+                uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
+                uNaamC: gedeeld.uNaamC, uNaamH: gedeeld.uNaamH, uLicht: { value: LICHT } },
+    vertexShader: `
+      uniform sampler2D uDiep; varying vec2 vUv; varying vec3 vPos; varying float vD;
+      void main(){
+        vUv = uv;
+        float d = texture2D(uDiep, uv).${kanaal};
+        float z = 1. / (${(1 / Z_VER).toFixed(5)} + d * ${(1 / Z_NABIJ - 1 / Z_VER).toFixed(5)});
+        vec3 p = vec3((uv.x - .5) * 2. * ${TX.toFixed(5)} * z, (uv.y - .5) * 2. * ${TY.toFixed(5)} * z, -z);
+        vPos = p; vD = d;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+      }`,
+    fragmentShader: `
+      uniform sampler2D uFoto, uSchets, uNaam; uniform vec3 uNaamC, uLicht; uniform vec2 uNaamH;
+      varying vec2 vUv; varying vec3 vPos; varying float vD;
+      ${GEDEELD}
+      void main(){
+        vec2 p = schermPx(), s = p / uScherm;
+        float L = inLens(p);
+        vec4 f = texture2D(uFoto, vUv);
+        vec3 c = sfeer(f.rgb, s, vD);
+        ${voor ? '' : `
+        /* schaduw van de naam: volg het licht vanaf dit punt tot het naamvlak */
+        float t = (uNaamC.z - vPos.z) / uLicht.z;
+        if (t > 0.) {
+          vec2 q = (vPos + uLicht * t).xy - uNaamC.xy;
+          vec2 nuv = q / (2. * uNaamH) + .5;
+          if (all(greaterThan(nuv, vec2(0.))) && all(lessThan(nuv, vec2(1.))))
+            c *= 1. - texture2D(uNaam, nuv).b * .6 * smoothstep(0., 1.5, t) * (1. - smoothstep(4., 9., t));
+        }`}
+        float ink = texture2D(uSchets, vUv).${kanaal === 'r' ? 'r' : 'g'};
+        ink *= 1. - .75 * uRust;
+        vec3 l = mix(papier(vUv, p), ${INKT}, ink * .92);
+        ${voor
+          ? `/* voorlaag: buiten de lens de foto, in de lens enkel de lijnen (röntgenblik) */
+             float a = mix(f.a, ink * .95, L);
+             if (a < .01) discard;
+             gl_FragColor = vec4(mix(c, ${INKT}, L), a);`
+          : `gl_FragColor = vec4(mix(c, l, L), 1.);`}
+      }`
   });
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
-  m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; cluster.add(m); return m;
+  const mesh = new THREE.Mesh(g, m); mesh.renderOrder = voor ? 2 : 0; mesh.frustumCulled = false;
+  return mesh;
 }
-// een vallei: links en rechts hoge, scheve monolieten, een balk die erover ligt, en wat blokken laag in het midden
-blok(.7, 3.6, 1.2, -2.55, .45, -.6, .04, .35, .1);     // hoge schijf links
-blok(1.0, 2.4, 1.0, -1.65, -.15, -.15, -.06, -.45, -.08);
-blok(.95, .95, .95, -1.05, -.9, .75, .5, .7, .2);       // kubus laag links
-blok(.75, 4.0, 1.0, 2.45, .65, -.7, -.05, -.3, -.12);  // hoogste, rechts
-blok(1.1, 2.6, .9, 1.55, -.05, -.1, .05, .55, .07);
-blok(.8, .8, .8, 1.0, -.98, .9, -.35, .4, -.3);         // kubus laag rechts
-blok(6.4, .28, .5, .1, 1.35, -1.2, .05, .12, .12);     // balk die de vallei overspant
-blok(.3, .3, 4.2, -.4, 1.95, -1.6, .2, .4, .05);        // tweede balk, de diepte in
-blok(2.2, .2, 1.3, .1, -1.25, .4, 0, -.18, 0);          // lage plaat in het midden
-cluster.scale.setScalar(.6); cluster.position.y = -.55;
-grpA.add(cluster);
-// licht: hard en schuin, zoals zon in een betonnen gebouw; weinig omgevingslicht = donkere schaduwkanten
-A.environmentIntensity = .25;
-zon.position.set(-6, 8, 5); zon.intensity = 3.8; zon.shadow.camera.top = 4; zon.shadow.camera.bottom = -3; zon.shadow.camera.left = -5; zon.shadow.camera.right = 5;
-rand.intensity = 1.4; rand.position.set(6, 4, -6);
-const grond = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .45 }));
-grond.rotation.x = -Math.PI / 2; grond.position.y = -1.42; grond.receiveShadow = true; A.add(grond);
 
-/* ---------- de scan/BIM-versie: lijnen + puntenwolk + maten ---------- */
-const INKT = 0x17191c, BLAUW = 0x2563eb;
-function scanVan(bron) {
-  const lijn = new THREE.LineBasicMaterial({ color: INKT, transparent: true, opacity: .6 });
-  const pts = [], s = new THREE.Vector3();
-  grpA.updateMatrixWorld(true);
-  const inv = new THREE.Matrix4().copy(grpA.matrixWorld).invert();
-  bron.traverse(o => {
-    if (!o.isMesh) return;
-    const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
-    const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), lijn); e.matrixAutoUpdate = false; e.matrix.copy(m); grpB.add(e);
-    const smp = new MeshSurfaceSampler(o).build(); o.geometry.computeBoundingSphere();
-    const n = Math.min(2600, Math.ceil(o.geometry.boundingSphere.radius * 1500));
-    for (let i = 0; i < n; i++) { smp.sample(s); s.applyMatrix4(m); pts.push(s.x + (Math.random() - .5) * .01, s.y + (Math.random() - .5) * .01, s.z + (Math.random() - .5) * .01); }
+/* ---------- de naam: een vlak dat in de ruimte hangt ---------- */
+function naamVlak() {
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false,
+    uniforms: { uNaam: { value: naamTex }, uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `
+      uniform sampler2D uNaam; varying vec2 vUv;
+      ${GEDEELD}
+      void main(){
+        vec2 p = schermPx();
+        vec3 N = texture2D(uNaam, vUv).rgb;
+        float a = clamp(N.r + N.g, 0., 1.);
+        if (a < .004) discard;
+        vec3 licht = mix(vec3(.80, .78, .75), vec3(.97, .955, .93), smoothstep(.25, .75, vUv.y));
+        vec3 lens = mix(${INKT}, ${BLAUW}, step(N.r, N.g));
+        a *= 1. - uRust;
+        if (a < .004) discard;
+        gl_FragColor = vec4(mix(licht, lens, inLens(p)), a);
+      }`
   });
-  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  grpB.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: BLAUW, size: .014, transparent: true, opacity: .75 })));
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); mesh.renderOrder = 1;
+  return mesh;
 }
-function tekst(t, x, y, z, grootte = .13) {
-  const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 256; c.height = 64;
-  k.font = '600 36px system-ui, sans-serif'; k.fillStyle = '#2563eb'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(t, 128, 32);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
-  sp.scale.set(grootte * 4, grootte, 1); sp.position.set(x, y, z); grpB.add(sp);
-}
-function maatlijn(a, b, label, n, af = .18) {
-  const m = new THREE.LineBasicMaterial({ color: BLAUW, transparent: true, opacity: .85 }), q = n.clone().multiplyScalar(.05);
-  grpB.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([a, b, a.clone().add(q), a.clone().sub(q), b.clone().add(q), b.clone().sub(q)]), m));
-  const mid = a.clone().add(b).multiplyScalar(.5).add(n.clone().multiplyScalar(af)); tekst(label, mid.x, mid.y, mid.z);
-}
-function maten(obj) {   // totale breedte en hoogte, plus peilen
-  const bb = new THREE.Box3().setFromObject(obj), z = bb.max.z + .3;
-  const mm = v => Math.round(v / .6 * 1000).toLocaleString('nl-BE');   // in mm, alsof 1 eenheid = 1 m
-  maatlijn(new THREE.Vector3(bb.min.x, bb.min.y - .25, z), new THREE.Vector3(bb.max.x, bb.min.y - .25, z), mm(bb.max.x - bb.min.x), new THREE.Vector3(0, -1, 0));
-  maatlijn(new THREE.Vector3(bb.max.x + .3, bb.min.y, z), new THREE.Vector3(bb.max.x + .3, bb.max.y, z), mm(bb.max.y - bb.min.y), new THREE.Vector3(1, 0, 0), .45);
-  const pm = new THREE.LineDashedMaterial({ color: BLAUW, dashSize: .06, gapSize: .05, transparent: true, opacity: .5 });
-  for (const [y, t] of [[bb.min.y, '+0,00'], [bb.max.y, '+' + (Math.round((bb.max.y - bb.min.y) / .6 * 100) / 100).toFixed(2).replace('.', ',')]]) {
-    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(bb.min.x - .5, y, z), new THREE.Vector3(bb.max.x + .1, y, z)]), pm); l.computeLineDistances(); grpB.add(l);
-    tekst(t, bb.min.x - .8, y + .07, z, .1);
-  }
-}
-async function eigenModel(url) {   // later: je eigen .glb uit Blender
-  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const g = (await new GLTFLoader().loadAsync(url)).scene;
-  const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
-  const k = 3.4 / Math.max(sz.x, sz.y, sz.z); g.scale.setScalar(k); g.position.sub(c.multiplyScalar(k));
-  g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-  grpA.remove(cluster); grpA.add(g); grpB.clear(); scanVan(g); maten(g);
-}
-const vloer = new THREE.GridHelper(14, 56, BLAUW, BLAUW); vloer.material.transparent = true; vloer.material.opacity = .1; vloer.position.y = grond.position.y; B.add(vloer);
-scanVan(cluster); maten(cluster);
-if (MODEL) eigenModel(MODEL).catch(() => {});
 
-/* ---------- muis / touch ---------- */
-const st = document.getElementById('stage'), lb = document.getElementById('b'), ring = document.getElementById('ring'), lbl = document.getElementById('lbl'), dot = document.getElementById('dot'), hint = document.getElementById('hint');
-let W = innerWidth, H = innerHeight;
-const doel = { x: W * .62, y: H * .46 }, lens = { ...doel }, rot = { x: 0, y: 0 };
-let laatste = 0, bewogen = false;
+const gedeeld = { uScherm: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector2(.5, .5) }, uR: { value: 0 }, uDpr: { value: 1 }, uT: { value: 0 }, uRust: { value: 0 },
+                  uNaamC: { value: new THREE.Vector3() }, uNaamH: { value: new THREE.Vector2() } };
+let naam, klaar = false;
+
 function maat() {
-  W = innerWidth; H = innerHeight;
-  lagen.forEach(r => r.setSize(W, H, false));
-  cam.aspect = W / H;
-  // de steen past op elk scherm: op een smal scherm de camera wat verder
-  const staand = W / H < .8;
-  cam.position.set(0, staand ? 2.4 : 1.6, staand ? 15 : 10);
-  cam.lookAt(0, staand ? 1.6 : .35, 0);   // op een gsm: beton onderaan, naam erboven
+  W = st.clientWidth; H = st.clientHeight;
+  R0 = parseFloat(getComputedStyle(st).getPropertyValue('--r')) || 150;
+  DPR = Math.min(devicePixelRatio || 1, W > 1400 ? 1.5 : 2);
+  renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
+  const a = W / H, zoom = 1.08;      // iets inzoomen zodat de randen van de foto nooit in beeld komen
+  cam.aspect = a;
+  cam.fov = 2 * Math.atan((a > FOTO_A ? TX / a : TY) / zoom) * 180 / Math.PI;
   cam.updateProjectionMatrix();
+  gedeeld.uScherm.value.set(W, H); gedeeld.uDpr.value = DPR;
+  if (naam) plaatsNaam();
 }
-addEventListener('resize', maat); maat();
-st.addEventListener('pointermove', e => { doel.x = e.clientX; doel.y = e.clientY; laatste = performance.now(); if (!bewogen) { bewogen = true; hint.classList.add('weg'); } document.documentElement.style.setProperty('--cx', e.clientX + 'px'); document.documentElement.style.setProperty('--cy', e.clientY + 'px'); });
-st.addEventListener('pointerdown', e => { doel.x = e.clientX; doel.y = e.clientY; laatste = performance.now(); });
-const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const klok = new THREE.Clock();
-function frame() {
-  const t = klok.getElapsedTime(), nu = performance.now();
-  // geen muis/vinger: de lens zwerft vanzelf rond (op een gsm meteen te zien wat er gebeurt)
-  if (nu - laatste > 3500) { doel.x = W * (.5 + .26 * Math.sin(t * .35)); doel.y = H * (.5 + .16 * Math.sin(t * .53 + 1)); }
-  const k = rustig ? 1 : .14;
-  lens.x += (doel.x - lens.x) * k; lens.y += (doel.y - lens.y) * k;
-  const s = document.documentElement.style;
-  s.setProperty('--x', lens.x + 'px'); s.setProperty('--y', lens.y + 'px');
-  s.setProperty('--px', lens.x + 'px'); s.setProperty('--py', lens.y + 'px');
-  // de steen draait een beetje mee met waar je bent
-  const ty = (lens.x / W - .5) * 1.1 + (rustig ? 0 : Math.sin(t * .2) * .2), tx = (lens.y / H - .5) * .25;
-  rot.y += (ty - rot.y) * .05; rot.x += (tx - rot.x) * .05;
-  for (const g of [grpA, grpB]) { g.rotation.y = rot.y; g.rotation.x = rot.x; g.position.y = 0; }
-  lagen[0].render(A, cam);
-  lagen[1].render(B, cam);
-  requestAnimationFrame(frame);
+function plaatsNaam() {
+  /* zo breed als ~70 % van het beeld op die afstand (smal scherm: 92 %), net onder het midden */
+  const a = W / H, zichtB = 2 * NAAM_Z * Math.min(TX, TY * a) / 1.08;
+  const b = zichtB * (a < .8 ? .9 : .62) / naamBreedte, h = b * nc.height / nc.width;
+  naam.scale.set(b, h, 1);
+  const zichtH = 2 * NAAM_Z * (a > FOTO_A ? TX / a : TY) / 1.08;
+  naam.position.set(0, -zichtH * .05, -NAAM_Z);
+  gedeeld.uNaamC.value.copy(naam.position); gedeeld.uNaamH.value.set(b / 2, h / 2);
 }
-frame();
+addEventListener('resize', maat);
+
+async function start() {
+  maat();
+  const groot = Math.max(W, H) * DPR > 1400;
+  const fonts = Promise.all([document.fonts.load('500 100px "Bodoni Moda"'), document.fonts.load('italic 500 100px "Bodoni Moda"')]).catch(() => {});
+  const [achter, voor, diep, schets] = await Promise.all(['img/achter.webp', 'img/voor.webp', 'img/diepte.png', 'img/schets.webp'].map(laad));
+  for (const t of [achter, voor, schets]) t.anisotropy = 4;
+  await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]);
+  tekenNaam();
+  scene.add(laag('r', false, { foto: achter, diep, schets }));
+  naam = naamVlak(); scene.add(naam);
+  scene.add(laag('g', true, { foto: voor, diep, schets }));
+  plaatsNaam();
+  klaar = true; t0 = tel(); st.classList.add('on');
+  document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { tekenNaam(); plaatsNaam(); });
+}
+
+let t0 = tel(), vorige = tel(), zichtbaar = true;
+new IntersectionObserver(([e]) => { zichtbaar = e.isIntersecting; }).observe(st);
+const doel = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  if (!zichtbaar) return;
+  const nu = tel(), dt = Math.min(.05, nu - vorige); vorige = nu;
+  const s = Math.max(0, Math.min(1, scrollY / (innerHeight * 1.5)));
+  let tx = muis.x, ty = muis.y;
+  if (nu - muis.t > 4) { const k = nu * .23; tx = .5 + Math.sin(k) * .27; ty = .5 + Math.sin(k * 1.7) * .16; }
+  if (s > 0) { tx += (.5 - tx) * s; ty += (.52 - ty) * s; }
+  const v = rust ? 1 : 1 - Math.pow(.0015, dt);
+  lens.x += (tx - lens.x) * v; lens.y += (ty - lens.y) * v;
+  const pv = rust ? 0 : 1 - Math.pow(.08, dt);
+  par.x += ((lens.x - .5) * 2 - par.x) * pv; par.y += ((lens.y - .5) * 2 - par.y) * pv;
+  const intro = rust ? 0 : Math.max(0, 1 - (nu - t0) / 2.6) ** 3;
+  const open = rust ? 1 : 1 - Math.max(0, 1 - (nu - t0) / 1.4) ** 3;
+  const groei = s * s * (3 - 2 * s);
+  const o0 = Math.max(0, Math.min(1, (scrollY - innerHeight * 1.6) / (innerHeight * .9)));
+  const sluit = 1 - (1 - Math.min(1, o0 * 1.8)) ** 2;     // lens trekt terug naar een punt
+  const R = ((klaar ? R0 * open : 0) + groei * Math.hypot(W, H)) * (1 - sluit);
+  root.setProperty('--x', lens.x * W + 'px'); root.setProperty('--y', lens.y * H + 'px'); root.setProperty('--r', R + 'px');
+  ring.style.opacity = klaar ? 1 - groei : 0;
+  cta.style.opacity = Math.max(0, 1 - s * 5);
+  ring.style.opacity = klaar ? 1 - groei : 0;
+  if (!klaar) return;
+  /* de camera schuift wat mee met de muis en kijkt naar een vast punt achter de naam: echte parallax */
+  const zwaai = rust ? 0 : Math.sin((nu - t0) * .35) * .04;
+  cam.position.set(par.x * .32 + zwaai, -par.y * .18, intro * 1.2 - s * NAAM_Z * .38);
+  doel.set(par.x * .05, -par.y * .03, -NAAM_Z * 2.2);
+  cam.lookAt(doel);
+  if (naam) naam.position.y = -(2 * NAAM_Z * (W / H > FOTO_A ? TX / (W / H) : TY) / 1.08) * .05 + (rust ? 0 : Math.sin((nu - t0) * .8) * .025);
+  gedeeld.uNaamC.value.copy(naam.position);
+  gedeeld.uLens.value.set(lens.x, lens.y); gedeeld.uR.value = R; gedeeld.uT.value = nu - t0;
+  renderer.render(scene, cam);
+});
+
+start().catch(e => console.warn(e));
+}
 </script>
 </body>
 </html>
