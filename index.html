@@ -683,11 +683,18 @@ renderer.setAnimationLoop(() => {
   /* sprong: de lens krimpt even (aanloop), barst dan open vanaf waar ze staat, en de camera duikt de hal in */
   let sk = 0, sR = null;
   if (sprong) {
-    const k = nu - sprong.t, a = Math.min(1, k / .2), b = Math.max(0, Math.min(1, (k - .2) / .75));
-    sk = b < .5 ? 4 * b * b * b : 1 - Math.pow(-2 * b + 2, 3) / 2;
+    const b = Math.min(1, (nu - sprong.t) / 1.7);
+    sk = b * b * b * (b * (b * 6 - 15) + 10);           // rustig vertrekken, rustig aankomen
     muis.x = sprong.x; muis.y = sprong.y; muis.t = nu;
-    sR = k < .2 ? R0 * (1 - .28 * Math.sin(a * Math.PI)) : R0 * .9 + (Math.hypot(W, H) * 1.15 - R0 * .9) * sk;
-    if (b >= 1) { sprong = null; scrollTo({ top: innerHeight * 1.5, behavior: 'instant' }); setTimeout(() => cta.click(), 40); }
+    sR = R0 + (Math.hypot(W, H) * 1.15 - R0) * sk;
+    if (b >= 1) {
+      sprong = null; scrollTo({ top: innerHeight * 1.5, behavior: 'instant' });
+      /* daarna rustig verder naar over mij */
+      const van = scrollY, naar = window.kdOverDoel ? window.kdOverDoel() : innerHeight * 2.55, t1 = performance.now(), duur = 1900;
+      const stap = n => { const q = Math.min(1, (n - t1) / duur), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+        scrollTo({ top: van + (naar - van) * e, behavior: 'instant' }); if (q < 1) requestAnimationFrame(stap); };
+      requestAnimationFrame(stap);
+    }
   }
   let tx = muis.x, ty = muis.y;
   if (nu - muis.t > 4) { const k = nu * .23; tx = .5 + Math.sin(k) * .27; ty = .5 + Math.sin(k * 1.7) * .16; }
@@ -747,6 +754,7 @@ function naarOver() { if (gsm.matches) scrollTo({ top: mob.getBoundingClientRect
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); const g = b.dataset.go;
   if (g === 'about') naarOver(); else if (g === 'contact') scrollTo({ top: document.getElementById('contact').offsetTop, behavior: RM ? 'auto' : 'smooth' }); else goU(0); }));
 document.getElementById('cta').addEventListener('click', naarOver);
+window.kdOverDoel = () => gsm.matches ? mob.getBoundingClientRect().top + scrollY - innerHeight * .42 : OVER * innerHeight;
 function balk() { const t = Math.max(0, Math.min(1, (scrollY / innerHeight - 1.9) / .4)); top_.style.opacity = t; top_.style.transform = `translateY(${(1 - t) * -14}px)`; top_.classList.toggle('on', t > .5); }
 addEventListener('scroll', balk, { passive: true }); balk();
 }
