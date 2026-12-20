@@ -784,7 +784,63 @@ start().catch(e => console.warn(e));
     "desc": "Honderd jaar vrouwenbeweging in een circulaire, reizende tentoonstelling die in één bestelwagen past. Gecureerd, ontworpen en zelf gebouwd met PG21.",
     "alt": "Overzicht van de tentoonstelling in Lamot",
     "meta": "2022 · PG21 · Thomas More",
-    "href": "rebelle.html"
+    "href": "rebelle.html",
+    "beelden": [
+      "img/rebelle/t01.webp",
+      "img/rebelle/t02.webp",
+      "img/rebelle/t03.webp",
+      "img/rebelle/t04.webp",
+      "img/rebelle/t05.webp",
+      "img/rebelle/t06.webp",
+      "img/rebelle/t07.webp",
+      "img/rebelle/t08.webp",
+      "img/rebelle/t09.webp",
+      "img/rebelle/t10.webp",
+      "img/rebelle/t11.webp",
+      "img/rebelle/t12.webp",
+      "img/rebelle/t13.webp",
+      "img/rebelle/t14.webp",
+      "img/rebelle/t15.webp",
+      "img/rebelle/t16.webp",
+      "img/rebelle/t17.webp",
+      "img/rebelle/t18.webp",
+      "img/rebelle/t19.webp",
+      "img/rebelle/t20.webp"
+    ]
+  },
+  {
+    "no": "02",
+    "cat": "Interieur",
+    "title": "'t moNUment <em>inloophuis<\/em>",
+    "desc": "Een warm, huiselijk inloophuis voor mensen met jongdementie in Mechelen, ontworpen in co-creatie en opgevolgd tot op de werf.",
+    "alt": "De rustzone van 't moNUment",
+    "meta": "2021 – 2022 · PG21 · Thomas More",
+    "href": "monument.html",
+    "beelden": [
+      "img/monument/t01.webp",
+      "img/monument/t02.webp",
+      "img/monument/t03.webp",
+      "img/monument/t04.webp",
+      "img/monument/t05.webp"
+    ]
+  },
+  {
+    "no": "03",
+    "cat": "Grafisch",
+    "title": "AZ Sint-Maarten <em>gangkunst<\/em>",
+    "desc": "Zes grote wandprints voor de gangen van het ziekenhuis, opgebouwd uit wat je er elke dag ziet: naalden, pillen, ampullen en pleisters.",
+    "alt": "Groene wandprint met 72 bpm in een ziekenhuisgang",
+    "meta": "2022 · PG21 · Thomas More",
+    "href": "azsintmaarten.html",
+    "beelden": [
+      "img/azsintmaarten/t01.webp",
+      "img/azsintmaarten/t02.webp",
+      "img/azsintmaarten/t03.webp",
+      "img/azsintmaarten/t04.webp",
+      "img/azsintmaarten/t05.webp",
+      "img/azsintmaarten/t06.webp",
+      "img/azsintmaarten/t07.webp"
+    ]
   }
 ]
 </script>
@@ -799,8 +855,6 @@ start().catch(e => console.warn(e));
    4,45 – 5,8 rimpels; vanuit het midden poppen de projecten op
    6 →       projecten één voor één (6 × 1 scherm), daarna contact            */
 const P = JSON.parse(document.getElementById('projecten').textContent);   /* projectkaarten: bewerkbaar via /edit */
-/* zolang er maar één project is, vullen de beelden van dat project het hele raster */
-const TH = Array.from({ length: 14 }, (_, i) => `img/rebelle/t${String(i + 1).padStart(2, '0')}.webp`);
 const N = P.length, PS = 6.0, OVER = 2.75;
 if (P.length < 2) document.getElementById('dock').style.display = 'none';
 document.getElementById('flow').style.height = ((PS + N + 1.3) * 100) + 'vh';
@@ -825,7 +879,8 @@ COLS.forEach((col, c) => { let y0 = 0; col.forEach((h, r) => {
     const b = document.createElement('button'); b.className = 'thumb'; b.tabIndex = -1;
     b.setAttribute('aria-label', 'Project ' + P[p].no + ' openen');
     b.style.width = CW + 'px'; b.style.height = h + 'px';
-    b.innerHTML = `<img src="${N === 1 ? TH[(7 * c + 3 * r) % TH.length] : `img/p${p + 1}-t.webp`}" alt="" loading="lazy" decoding="async">`;
+    const lijst = P[p].beelden && P[p].beelden.length ? P[p].beelden : [`img/p${p + 1}-t.webp`];
+    b.innerHTML = `<img src="${lijst[(7 * c + 3 * r + j * 5) % lijst.length]}" alt="" loading="lazy" decoding="async">`;
     b.addEventListener('click', () => goU(PS + p + .15));
     thumbsEl.append(b); thumbs.push({ el: b, x: c * (CW + G), y0: y0 + c * 37, h, j, p });
   }

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>'t moNUment inloophuis · Kwinten Diddens</title>
+<meta name="description" content="Interieur van &#x27;t moNUment, een inloophuis voor mensen met jongdementie in Mechelen, ontworpen met het postgraduaat PG21 aan Thomas More.">
+<meta name="theme-color" content="#23282d">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<style>
+  :root { --acc: #ff8a5b; --bg: #23282d; --txt: #ece8e1; --mut: #b9bfc5; --lijn: rgba(255,255,255,.13); }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--txt); font: 300 16px/1.65 "Montserrat", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: -50%; pointer-events: none; opacity: .06; z-index: 50;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  em { font-family: "Bodoni Moda", Georgia, serif; font-style: italic; font-weight: 500; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  .mono { font: 600 11px/1 "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffb08f; }
+  .wrap { width: min(1180px, 100% - 48px); margin: 0 auto; }
+
+  /* balk */
+  .balk { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; padding-top: max(14px, env(safe-area-inset-top));
+          background: linear-gradient(rgba(35,40,45,.92), rgba(35,40,45,0)); }
+  .terug { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 13px;
+           background: rgba(28,32,36,.55); border: 1px solid var(--lijn); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: border-color .2s; }
+  .terug:hover { border-color: var(--acc); }
+  .merk { font: 500 20px "Bodoni Moda", serif; letter-spacing: -.02em; text-decoration: none; }
+  .merk em { margin-left: .15em; }
+
+  /* hero */
+  .hero { min-height: 100svh; display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px, 5vw, 80px); align-items: center; padding: 110px 0 60px; }
+  .school { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--lijn); background: rgba(255,255,255,.04); margin-bottom: 28px; }
+  .school b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--txt); color: var(--bg); font: 600 10px "Montserrat"; letter-spacing: .02em; }
+  .school span { font: 600 11px "Montserrat"; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+  h1 { font: 500 clamp(52px, 8.4vw, 124px)/.86 "Bodoni Moda", Georgia, serif; letter-spacing: -.04em; }
+  h1 em { display: block; margin-left: .5em; color: #9fb4c7; }
+  .lead { margin-top: 30px; max-width: 34em; font-size: 18px; color: #dfe3e6; }
+  .hero figure { position: relative; justify-self: end; width: min(100%, 470px); }
+  .hero figure img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 22px; border: 1px solid var(--lijn); box-shadow: 0 40px 90px rgba(0,0,0,.45); }
+  .hero figcaption { position: absolute; left: -22px; bottom: 34px; max-width: 220px; padding: 14px 16px; border-radius: 16px; font-size: 13px; line-height: 1.45;
+                     background: rgba(28,32,36,.7); border: 1px solid var(--lijn); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+  /* feiten */
+  .feiten { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--lijn); border-bottom: 1px solid var(--lijn); }
+  .feiten div { padding: 22px 18px 24px 0; }
+  .feiten div + div { padding-left: 18px; border-left: 1px solid var(--lijn); }
+  .feiten dt { margin-bottom: 8px; } .feiten dd { margin: 0; font-size: 14px; line-height: 1.5; }
+
+  section { padding: clamp(80px, 12vw, 150px) 0 0; }
+  h2 { font: 500 clamp(34px, 4.6vw, 62px)/1 "Bodoni Moda", Georgia, serif; letter-spacing: -.03em; margin: 14px 0 22px; }
+  .kol { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .kol p + p { margin-top: 1em; }
+  .tekst { max-width: 36em; color: #d9dde1; }
+
+  /* thema's */
+  .themas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 46px; counter-reset: t; }
+  .thema { position: relative; padding: 26px 22px 24px; border-radius: 20px; background: rgba(255,255,255,.035); border: 1px solid var(--lijn); min-height: 230px; }
+  .thema::before { counter-increment: t; content: '0' counter(t); display: block; margin-bottom: 30px; font: 600 11px "Montserrat"; letter-spacing: .18em; color: var(--acc); }
+  .thema h3 { font: 500 25px/1.05 "Bodoni Moda", serif; letter-spacing: -.02em; margin-bottom: 12px; }
+  .thema p { font-size: 14px; line-height: 1.55; color: var(--mut); }
+  .thema i { position: absolute; left: 22px; right: 22px; top: 50px; height: 1.5px; background: linear-gradient(90deg, var(--acc), transparent); opacity: .6; }
+
+  /* schetsen */
+  .schetsen { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-top: 46px; }
+  .vel { position: relative; border-radius: 20px; border: 1px solid var(--lijn); background: #1e2226; padding: clamp(18px, 3vw, 36px); cursor: zoom-in; overflow: hidden; }
+  .vel img { width: 100%; height: 100%; object-fit: contain; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .vel:hover img { transform: scale(1.03); }
+  .vel figcaption, .foto figcaption { margin-top: 12px; font-size: 13px; color: var(--mut); }
+  .vel figcaption { position: absolute; left: 20px; bottom: 16px; margin: 0; }
+  .schetsen { grid-template-columns: repeat(3, 1fr) !important; }
+  .s1, .s2, .s3 { grid-column: auto; aspect-ratio: 1/1; padding: 18px 18px 44px !important; }
+  .vel figcaption { font-size: 12px; left: 18px; bottom: 14px; }
+  .lamot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .lamot .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); aspect-ratio: 3/4; }
+  .lamot .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .lamot .foto:hover img { transform: scale(1.03); }
+  .foto { cursor: zoom-in; }
+  .foto img { width: 100%; border-radius: 20px; border: 1px solid var(--lijn); }
+
+  /* van maquette naar blikvanger */
+  .duo { display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(14px, 3vw, 40px); align-items: center; margin-top: 46px; }
+  .duo .foto img { aspect-ratio: 3/4; object-fit: cover; }
+  .pijl { display: grid; justify-items: center; gap: 10px; color: var(--acc); }
+  .pijl svg { width: 70px; height: 24px; }
+
+  /* cijfers */
+  .cijfers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .cijfers div { padding: 28px 24px; border-radius: 20px; border: 1px solid var(--lijn); background: rgba(255,255,255,.035); }
+  .cijfers strong { display: block; font: 500 clamp(46px, 5vw, 70px)/1 "Bodoni Moda", serif; letter-spacing: -.03em; margin-bottom: 12px; }
+  .cijfers strong small { font-size: .45em; letter-spacing: 0; }
+  .cijfers span { font-size: 14px; color: var(--mut); }
+
+  .detail { display: grid; grid-template-columns: .8fr 1.2fr; gap: 18px; margin-top: 46px; align-items: end; }
+
+  /* afsluiter */
+  .credits { margin-top: clamp(80px, 12vw, 150px); padding: 34px 0 60px; border-top: 1px solid var(--lijn); display: flex; flex-wrap: wrap; gap: 24px 60px; justify-content: space-between; font-size: 13px; color: var(--mut); }
+  .credits p { max-width: 46em; }
+  .volgende { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #edeff1; color: #1b2026; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+  /* lightbox */
+  #lb { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 4vmin; background: rgba(18,21,24,.94); opacity: 0; pointer-events: none; transition: opacity .3s; cursor: zoom-out; }
+  #lb.open { opacity: 1; pointer-events: auto; }
+  #lb img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+
+  /* verschijnen */
+  .in { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .in.zie { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .in { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 96px; min-height: 0; }
+    .hero figure { justify-self: center; width: min(100%, 420px); }
+    .hero figcaption { left: 12px; bottom: 12px; }
+    .feiten { grid-template-columns: 1fr 1fr; }
+    .feiten div, .feiten div + div { padding: 18px 12px 18px 0; border-left: 0; }
+    .feiten div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--lijn); }
+    .feiten div:nth-child(n+3) { border-top: 1px solid var(--lijn); }
+    .kol, .detail { grid-template-columns: 1fr; }
+    .themas { grid-template-columns: 1fr 1fr; }
+    .schetsen, .lamot { grid-template-columns: 1fr 1fr !important; } .s3 { grid-column: span 2 !important; aspect-ratio: 2/1 !important; }
+    .duo { grid-template-columns: 1fr; } .pijl svg { transform: rotate(90deg); }
+    .cijfers { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) { .themas { grid-template-columns: 1fr; } .thema { min-height: 0; } .merk { display: none; } .lead { font-size: 16px; } }
+
+  /* hero: overzichtsbeeld met titel */
+  .kop { position: relative; height: min(78svh, 62vw); min-height: 420px; margin-top: 0; overflow: hidden; }
+  .kop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .kop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(35,40,45,.55), rgba(35,40,45,0) 22%, rgba(35,40,45,0) 45%, rgba(35,40,45,.92) 88%, var(--bg)); }
+  .kop .wrap { position: absolute; left: 0; right: 0; bottom: clamp(20px, 4vw, 48px); z-index: 2; }
+  .kop .school { margin-bottom: 20px; background: rgba(28,32,36,.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .samen { max-width: 40em; margin-top: 26px; font-size: 18px; color: #dfe3e6; }
+  .fotos { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; margin-top: 46px; height: min(640px, 52vw); }
+  .fotos .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); }
+  .fotos .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .fotos .foto:hover img { transform: scale(1.03); }
+  .fotos .groot { grid-row: span 2; }
+  .feiten { margin-top: 46px; grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px) {
+    .kop { height: 64svh; min-height: 360px; }
+    .fotos { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; height: auto; }
+    .fotos .groot { grid-column: span 2; grid-row: auto; aspect-ratio: 3/2; }
+    .fotos .foto:not(.groot) { aspect-ratio: 3/4; }
+    .feiten { grid-template-columns: 1fr 1fr; }
+    .samen { font-size: 16px; }
+  }
+  .themas.drie { grid-template-columns: repeat(3, 1fr); }
+  .beelden { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 46px; }
+  .beelden img { aspect-ratio: 4/3; object-fit: cover; }
+  .fotos .video { background: #000; } .fotos .video iframe { width: 100%; height: 100%; border: 0; display: block; }
+  @media (max-width: 900px) { .fotos .video { aspect-ratio: 16/9 !important; } }
+  @media (max-width: 900px) { .themas.drie, .beelden { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="balk">
+  <a class="terug" href="index.html#werk"><span aria-hidden="true">←</span> Alle projecten</a>
+  <a class="merk" href="index.html">Kwinten<em>Diddens</em></a>
+</header>
+
+<div class="kop">
+  <img src="img/monument/overzicht.webp" alt="De rustzone van &#x27;t moNUment met fauteuils, fotobehang van een steiger en de houten opbergtoren">
+  <div class="wrap">
+    <div class="school in"><b>TM</b><span>Thomas More · PG21</span></div>
+    <h1 class="in">'t moNUment <em>inloophuis</em></h1>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="samen in">Een warm, huiselijk inloophuis voor mensen met jongdementie in Mechelen. Met het postgraduaat PG21 ontwierpen we het interieur samen met de mensen die er komen, en volgden we het tot de uitvoering op.</p>
+
+  <div class="fotos">
+    <figure class="foto video groot in"><iframe src="https://www.youtube-nocookie.com/embed/MdMwBp4hmWs?rel=0&amp;modestbranding=1" title="Animatie van het ontwerp voor &#x27;t moNUment" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></figure>
+    <figure class="foto  in" data-groot="img/monument/actief.webp"><img src="img/monument/actief.webp" alt="De actieve zone met ronde tafel, een wandmeubel met klaptafel en scherm"></figure>
+    <figure class="foto  in" data-groot="img/monument/rust.webp"><img src="img/monument/rust.webp" alt="Fauteuils in de rustzone voor het gordijn, naast de opbergtoren"></figure>
+  </div>
+
+  <dl class="feiten in">
+    <div><dt class="mono">Jaar</dt><dd>2021 – 2022</dd></div>
+    <div><dt class="mono">Opdrachtgever</dt><dd>Stad Mechelen · Europees project MONUMENT</dd></div>
+    <div><dt class="mono">Plaats</dt><dd>Dienstencentrum De Schijf, Mechelen</dd></div>
+    <div><dt class="mono">Ontwerp &amp; opvolging</dt><dd>Postgraduaat PG21 · Thomas More Mechelen</dd></div>
+  </dl>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">De opdracht</span>
+        <h2>Twee zones, <em>één thuis</em></h2>
+      </div>
+      <div class="tekst in">
+        <p>Mensen met jongdementie vallen vaak tussen twee stoelen: te jong voor een woonzorgcentrum, maar wel op zoek naar een plek om anderen te ontmoeten. Voor hen richtte de stad Mechelen 't moNUment in, een inloophuis in dienstencentrum De Schijf.</p>
+        <p>We vertrokken van co-creatie. In workshops met mensen met dementie, mantelzorgers en vrijwilligers toetsten we telkens opnieuw ideeën af met materiaalstalen, foto's en testmeubels.</p>
+        <p>Daarna volgde het volledige traject: ontwerp, een gedetailleerd aanbestedings- en uitvoeringsdossier, ondersteuning bij de aanbesteding en de opvolging van de werf. Het maatwerk werd gebouwd door het Mechelse Projekt1892.</p>
+      </div>
+    </div>
+    <div class="themas drie"><article class="thema in"><i></i><h3>Actieve zone</h3><p>Spelletjes en groepsactiviteiten, een infopunt met laptop en een vestiaire.</p></article><article class="thema in"><i></i><h3>Opbergtoren</h3><p>Een hoge houten toren die de twee zones scheidt en alles netjes bij de hand houdt.</p></article><article class="thema in"><i></i><h3>Rustige zone</h3><p>Om te ontspannen, bij te praten bij een koffie, te lezen of naar muziek te luisteren.</p></article></div>
+  </section>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">Van ontwerp tot uitvoering</span>
+        <h2>Eerst <em>in 3D</em></h2>
+      </div>
+      <p class="tekst in">Voor de keuzes vast lagen, maakten we de ruimte in 3D. Zo konden de gebruikers en de stad zien hoe het zou voelen voor er iets gebouwd werd.</p>
+    </div>
+    <div class="beelden"><figure class="foto in" data-groot="img/monument/render-zithoek.webp"><img src="img/monument/render-zithoek.webp" alt="Render van de zithoek met fotobehang van een berkenbos en de opbergtoren" loading="lazy"><figcaption>Render: zithoek en opbergtoren</figcaption></figure><figure class="foto in" data-groot="img/monument/render-onthaal.webp"><img src="img/monument/render-onthaal.webp" alt="Render van de onthaalwand met klok, kalender en klaptafel" loading="lazy"><figcaption>Render: de onthaalwand</figcaption></figure></div>
+  </section>
+
+  <footer class="credits">
+    <p>Ontwerp en werfopvolging: postgraduaat PG21, Thomas More Mechelen, in opdracht van Stad Mechelen. Meubelmaatwerk: Projekt1892. Foto's en renders: Thomas More · IDEA Mechelen.</p>
+    <a class="volgende" href="index.html#werk">Terug naar alle projecten →</a>
+  </footer>
+</main>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Afbeelding vergroot"><img alt=""></div>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('zie'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.in').forEach(el => io.observe(el));
+  const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
+  document.querySelectorAll('[data-groot]').forEach(f => {
+    f.tabIndex = 0;
+    const open = () => { lbImg.src = f.dataset.groot; lbImg.alt = f.querySelector('img').alt; lb.classList.add('open'); };
+    f.addEventListener('click', open);
+    f.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>

@@ -73,7 +73,13 @@
   .vel:hover img { transform: scale(1.03); }
   .vel figcaption, .foto figcaption { margin-top: 12px; font-size: 13px; color: var(--mut); }
   .vel figcaption { position: absolute; left: 20px; bottom: 16px; margin: 0; }
-  .s1, .s2, .s3, .s4 { grid-column: span 6; aspect-ratio: 4/3; padding-bottom: 46px; }
+  .schetsen { grid-template-columns: repeat(3, 1fr) !important; }
+  .s1, .s2, .s3 { grid-column: auto; aspect-ratio: 1/1; padding: 18px 18px 44px !important; }
+  .vel figcaption { font-size: 12px; left: 18px; bottom: 14px; }
+  .lamot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .lamot .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); aspect-ratio: 3/4; }
+  .lamot .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .lamot .foto:hover img { transform: scale(1.03); }
   .foto { cursor: zoom-in; }
   .foto img { width: 100%; border-radius: 20px; border: 1px solid var(--lijn); }
 
@@ -117,7 +123,7 @@
     .feiten div:nth-child(n+3) { border-top: 1px solid var(--lijn); }
     .kol, .detail { grid-template-columns: 1fr; }
     .themas { grid-template-columns: 1fr 1fr; }
-    .schetsen > * { grid-column: span 12 !important; } .vel { padding-bottom: 62px !important; }
+    .schetsen, .lamot { grid-template-columns: 1fr 1fr !important; } .s3 { grid-column: span 2 !important; aspect-ratio: 2/1 !important; }
     .duo { grid-template-columns: 1fr; } .pijl svg { transform: rotate(90deg); }
     .cijfers { grid-template-columns: 1fr; }
   }
@@ -194,6 +200,14 @@
       <article class="thema in"><i></i><h3>Gelijkheid</h3><p>Gebaseerd op protestborden: slogans in de hoogte, en wetten in grote boeken die openklappen op een draagbaar onderstel.</p></article>
       <article class="thema in"><i></i><h3>Verenigen</h3><p>Pop-uptafels met zigzaggende bladen voor de ups en downs van het verenigingswerk, en een kartonnen blikvanger die nieuwe leden aanspreekt.</p></article>
     </div>
+    <div class="lamot">
+      <figure class="foto in" data-groot="img/rebelle/gezondheid.webp"><img src="img/rebelle/gezondheid.webp" alt="Gezondheid: tafels vol foto's onder een slinger, verbonden met tentstokken" loading="lazy"></figure>
+      <figure class="foto in" data-groot="img/rebelle/cocons.webp"><img src="img/rebelle/cocons.webp" alt="Mentaal &amp; fysiek welzijn: draaibare kaders op statieven" loading="lazy"></figure>
+      <figure class="foto in" data-groot="img/rebelle/gelijkheid.webp"><img src="img/rebelle/gelijkheid.webp" alt="Gelijkheid: een tafel met wetteksten en een grote affiche" loading="lazy"></figure>
+      <figure class="foto in" data-groot="img/rebelle/verenigen.webp"><img src="img/rebelle/verenigen.webp" alt="Verenigen: kartonnen pop-uptafels met zigzaggende bladen" loading="lazy"></figure>
+      <figure class="foto in" data-groot="img/rebelle/luisteren.webp"><img src="img/rebelle/luisteren.webp" alt="Bezoeksters luisteren naar een getuigenis via de hoorn" loading="lazy"></figure>
+      <figure class="foto in" data-groot="img/rebelle/kaders.webp"><img src="img/rebelle/kaders.webp" alt="Kaders met spiegel en typografie in de hal van Lamot" loading="lazy"></figure>
+    </div>
   </section>
 
   <section>
@@ -207,8 +221,7 @@
     <div class="schetsen">
       <figure class="vel s1 in" data-groot="img/rebelle/schets-koppelstuk.webp"><img src="img/rebelle/schets-koppelstuk.webp" alt="Potloodschets van een T-koppelstuk dat twee tentstokken met een staander verbindt" loading="lazy"><figcaption>Koppelstuk voor de tentstokken</figcaption></figure>
       <figure class="vel s2 in" data-groot="img/rebelle/schets-cocons.webp"><img src="img/rebelle/schets-cocons.webp" alt="Schetsen van luistercocons, opgerolde wanden en een cabine met speaker" loading="lazy"><figcaption>Luistercocons</figcaption></figure>
-      <figure class="vel s3 in" data-groot="img/rebelle/schets-dragers.webp"><img src="img/rebelle/schets-dragers.webp" alt="Schetsen van lessenaars, een gebogen fotowand en zigzagpanelen" loading="lazy"><figcaption>Dragers voor tekst en beeld</figcaption></figure>
-      <figure class="vel s4 in" data-groot="img/rebelle/schets-interactie.webp"><img src="img/rebelle/schets-interactie.webp" alt="Schetsen van een hoorn, koptelefoon en een tafel met ingewerkte tablet onder plexi" loading="lazy"><figcaption>Luisteren en kijken</figcaption></figure>
+      <figure class="vel s3 in" data-groot="img/rebelle/schets-interactie.webp"><img src="img/rebelle/schets-interactie.webp" alt="Schetsen van een hoorn, koptelefoon en een tafel met ingewerkte tablet onder plexi" loading="lazy"><figcaption>Luisteren en kijken</figcaption></figure>
     </div>
   </section>
 
