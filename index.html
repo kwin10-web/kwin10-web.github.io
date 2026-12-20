@@ -774,6 +774,19 @@ renderer.setAnimationLoop(() => {
 start().catch(e => console.warn(e));
 }
 </script>
+<script type="application/json" id="projecten">
+[
+  {
+    "no": "01",
+    "cat": "Tentoonstelling",
+    "title": "Rebelle <em>gaat bloot<\/em>",
+    "desc": "Honderd jaar vrouwenbeweging in een circulaire, reizende tentoonstelling die in één bestelwagen past. Gecureerd, ontworpen en zelf gebouwd met PG21.",
+    "alt": "Overzicht van de tentoonstelling in Lamot",
+    "meta": "2022 · PG21 · Thomas More",
+    "href": "rebelle.html"
+  }
+]
+</script>
 <script>
 {
 /* ================= tijdlijn (in schermhoogtes) =================
@@ -784,9 +797,7 @@ start().catch(e => console.warn(e));
    3,75 – 4,45 de druppel springt op en valt in het raster
    4,45 – 5,8 rimpels; vanuit het midden poppen de projecten op
    6 →       projecten één voor één (6 × 1 scherm), daarna contact            */
-const P = [
-  { no: '01', cat: 'Tentoonstelling', title: 'Rebelle <em>gaat bloot</em>', desc: 'Honderd jaar vrouwenbeweging in een circulaire, reizende tentoonstelling die in één bestelwagen past. Gecureerd, ontworpen en zelf gebouwd met PG21.', alt: 'Overzicht van de tentoonstelling in Lamot', meta: '2022 · PG21 · Thomas More', href: 'rebelle.html' }
-];
+const P = JSON.parse(document.getElementById('projecten').textContent);   /* projectkaarten: bewerkbaar via /edit */
 /* zolang er maar één project is, vullen de beelden van dat project het hele raster */
 const TH = Array.from({ length: 14 }, (_, i) => `img/rebelle/t${String(i + 1).padStart(2, '0')}.webp`);
 const N = P.length, PS = 6.0, OVER = 2.75;

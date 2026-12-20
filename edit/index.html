@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bewerken · Kwinten Diddens</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<style>
+  :root { --acc: #ff8a5b; --bg: #1d2125; --pan: #262b30; --lijn: rgba(255,255,255,.13); --txt: #ece8e1; --mut: #a9b0b6; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--txt); font: 400 14px/1.5 "Montserrat", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1 { font: 500 30px/1 "Bodoni Moda", Georgia, serif; letter-spacing: -.02em; } h1 em { color: #9fb4c7; }
+  .mono { font: 600 11px "Montserrat"; letter-spacing: .16em; text-transform: uppercase; color: #ffb08f; }
+  button, .knop { font: 600 13px "Montserrat"; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--lijn); background: rgba(255,255,255,.06); color: var(--txt); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  button:hover, .knop:hover { border-color: var(--acc); }
+  button.acc { background: var(--acc); color: #1b1f23; border-color: var(--acc); }
+  button:disabled { opacity: .45; cursor: default; }
+  input, textarea, select { width: 100%; font: 400 14px "Montserrat"; color: var(--txt); background: #15181b; border: 1px solid var(--lijn); border-radius: 12px; padding: 10px 12px; }
+  textarea { min-height: 90px; resize: vertical; }
+  label { display: grid; gap: 6px; font-size: 12px; color: var(--mut); }
+  a { color: #ffb08f; }
+
+  /* inloggen */
+  #in { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+  #in .doos { width: min(520px, 100%); background: var(--pan); border: 1px solid var(--lijn); border-radius: 22px; padding: 30px; display: grid; gap: 16px; }
+  #in ol { padding-left: 18px; color: var(--mut); display: grid; gap: 4px; font-size: 13px; }
+  .rij { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .klein { font-size: 12px; color: var(--mut); }
+
+  /* werkruimte */
+  #app { display: none; height: 100%; grid-template-rows: auto 1fr; }
+  #app.aan { display: grid; }
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--lijn); background: var(--pan); flex-wrap: wrap; }
+  header .merk { font: 500 20px "Bodoni Moda", serif; margin-right: auto; } header .merk em { color: #9fb4c7; }
+  #status { font-size: 12px; color: var(--mut); min-width: 0; }
+  #status.fout { color: #ff9a8a; } #status.ok { color: #9be0a8; }
+  main { display: grid; grid-template-columns: 250px 1fr; min-height: 0; }
+  nav { border-right: 1px solid var(--lijn); padding: 16px; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+  nav button { justify-content: flex-start; width: 100%; border-radius: 12px; }
+  nav button.on { border-color: var(--acc); background: rgba(255,138,91,.12); }
+  nav .mono { margin: 10px 4px 4px; }
+  #werk { min-height: 0; overflow: auto; position: relative; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #23282d; }
+  .uitleg { padding: 10px 18px; font-size: 12px; color: var(--mut); border-bottom: 1px solid var(--lijn); background: #20252a; }
+  .kaarten { padding: 22px; display: grid; gap: 18px; max-width: 900px; }
+  .kaart { background: var(--pan); border: 1px solid var(--lijn); border-radius: 18px; padding: 20px; display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  .kaart .vol { grid-column: span 2; }
+  .kaart img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; background: #15181b; }
+  .paginaview { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    nav { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--lijn); padding: 10px; } nav .mono { display: none; } nav button { width: auto; white-space: nowrap; }
+    .kaart { grid-template-columns: 1fr; } .kaart .vol { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+
+<section id="in">
+  <div class="doos">
+    <span class="mono">Bewerken</span>
+    <h1>Kwinten <em>Diddens</em></h1>
+    <p class="klein">Plak je bewerksleutel (een GitHub-token). Zonder die sleutel kan niemand iets aanpassen.</p>
+    <label>Sleutel<input id="sleutel" type="password" autocomplete="current-password" placeholder="github_pat_…"></label>
+    <p class="klein">De sleutel blijft enkel bewaard zolang dit tabblad open is.</p>
+    <div class="rij"><button class="acc" id="login">Inloggen</button><span id="instatus" class="klein"></span></div>
+    <details class="klein">
+      <summary style="cursor:pointer;color:var(--txt)">Hoe maak ik een sleutel?</summary>
+      <ol style="margin-top:10px">
+        <li>Ga naar <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a>.</li>
+        <li>Naam: <i>website bewerken</i>. Vervaldatum naar keuze.</li>
+        <li>Resource owner: <b>kwin10-web</b>. Repository access: <b>Only select repositories</b> → <b>kwin10-web.github.io</b>.</li>
+        <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
+        <li>Klik <b>Generate token</b>, kopieer hem en plak hem hierboven.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<section id="app">
+  <header>
+    <span class="merk">Kwinten <em>Diddens</em> · bewerken</span>
+    <span id="status">Klaar.</span>
+    <button class="acc" id="bewaar" disabled>Opslaan en online zetten</button>
+    <a class="knop" href="/" target="_blank" rel="noopener">Bekijk site</a>
+    <button id="uit">Uitloggen</button>
+  </header>
+  <main>
+    <nav id="nav"></nav>
+    <div id="werk"></div>
+  </main>
+</section>
+
+<input type="file" id="bestand" accept="image/*" hidden>
+
+<script>
+const REPO = 'kwin10-web/kwin10-web.github.io', TAK = 'main', API = `https://api.github.com/repos/${REPO}`;
+const $ = s => document.querySelector(s);
+let TOKEN = sessionStorage.getItem('kd-sleutel') || '';
+let huidig = null;        // { soort, pad, sha, ... }
+let vuil = false;
+
+/* ---------- GitHub ---------- */
+async function gh(pad, opt = {}) {
+  const r = await fetch(API + pad, { ...opt, headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json', ...(opt.headers || {}) } });
+  if (!r.ok) { const t = await r.text(); throw new Error(`GitHub ${r.status}: ${t.slice(0, 160)}`); }
+  return r.json();
+}
+const b64naarTekst = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, '')), c => c.charCodeAt(0)));
+function bytesNaarB64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+async function lees(pad) { const j = await gh(`/contents/${pad}?ref=${TAK}&t=${Date.now()}`); return { tekst: b64naarTekst(j.content), sha: j.sha }; }
+async function schrijf(pad, bytes, bericht, sha) {
+  const body = { message: bericht, content: bytesNaarB64(bytes), branch: TAK }; if (sha) body.sha = sha;
+  return (await gh(`/contents/${pad}`, { method: 'PUT', body: JSON.stringify(body) })).content.sha;
+}
+async function shaVan(pad) { try { return (await gh(`/contents/${pad}?ref=${TAK}`)).sha; } catch { return undefined; } }
+
+function status(t, soort = '') { const s = $('#status'); s.textContent = t; s.className = soort; }
+function zetVuil(v) { vuil = v; $('#bewaar').disabled = !v; if (v) status('Niet opgeslagen wijzigingen.'); }
+addEventListener('beforeunload', e => { if (vuil) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- beeld verkleinen in de browser ---------- */
+async function bitmap(file) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { return await createImageBitmap(file); } }
+async function naarBlob(canvas, kwal = .85) {
+  let b = await new Promise(r => canvas.toBlob(r, 'image/webp', kwal));
+  if (!b || b.type !== 'image/webp') b = await new Promise(r => canvas.toBlob(r, 'image/jpeg', .86));
+  return b;
+}
+async function verklein(file, lang = 2000) {
+  const bm = await bitmap(file), k = Math.min(1, lang / Math.max(bm.width, bm.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+  c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  const blob = await naarBlob(c); return { blob, w: c.width, h: c.height, ext: blob.type === 'image/webp' ? 'webp' : 'jpg' };
+}
+async function bedek(file, w, h, type, kwal = .85, blur = 0) {
+  const bm = await bitmap(file), k = Math.max(w / bm.width, h / bm.height);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  if (blur) g.filter = `blur(${blur}px)`;
+  g.drawImage(bm, (w - bm.width * k) / 2, (h - bm.height * k) / 2, bm.width * k, bm.height * k);
+  return await new Promise(r => c.toBlob(r, type, kwal));
+}
+const blobBytes = async b => new Uint8Array(await b.arrayBuffer());
+function kiesBestand() { return new Promise(r => { const i = $('#bestand'); i.value = ''; i.onchange = () => r(i.files[0] || null); i.click(); }); }
+
+/* ---------- inloggen ---------- */
+async function login(stil) {
+  try {
+    $('#instatus').textContent = 'Controleren…';
+    const r = await gh('');
+    if (!r.permissions || !r.permissions.push) throw new Error('Deze sleutel mag niet schrijven. Kies Contents: Read and write.');
+    $('#in').style.display = 'none'; $('#app').classList.add('aan');
+    await bouwNav();
+  } catch (e) {
+    if (!stil) $('#instatus').textContent = e.message.includes('401') ? 'Sleutel klopt niet of is verlopen.' : e.message;
+    sessionStorage.removeItem('kd-sleutel'); TOKEN = '';
+    $('#in').style.display = ''; $('#app').classList.remove('aan');
+    if (stil) $('#instatus').textContent = '';
+  }
+}
+$('#login').onclick = () => { TOKEN = $('#sleutel').value.trim(); if (!TOKEN) return; sessionStorage.setItem('kd-sleutel', TOKEN); login(false); };
+$('#sleutel').addEventListener('keydown', e => { if (e.key === 'Enter') $('#login').click(); });
+$('#uit').onclick = () => { if (vuil && !confirm('Je hebt niet opgeslagen wijzigingen. Toch uitloggen?')) return; sessionStorage.removeItem('kd-sleutel'); location.reload(); };
+if (TOKEN) login(true);
+
+/* ---------- navigatie ---------- */
+async function bouwNav() {
+  const nav = $('#nav'); nav.innerHTML = '<span class="mono">Homepage</span>';
+  const k = document.createElement('button'); k.textContent = 'Projectkaarten'; k.onclick = () => open(() => openKaarten(), k); nav.append(k);
+  nav.insertAdjacentHTML('beforeend', '<span class="mono">Projectpagina\'s</span>');
+  const lijst = await gh(`/contents/?ref=${TAK}`);
+  for (const f of lijst.filter(f => f.type === 'file' && f.name.endsWith('.html') && f.name !== 'index.html')) {
+    const b = document.createElement('button'); b.textContent = f.name.replace('.html', ''); b.onclick = () => open(() => openPagina(f.path), b); nav.append(b);
+  }
+  k.click();
+}
+async function open(fn, knop) {
+  if (vuil && !confirm('Je hebt niet opgeslagen wijzigingen. Toch verdergaan?')) return;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === knop));
+  zetVuil(false); status('Laden…');
+  try { await fn(); status('Klaar.'); } catch (e) { status(e.message, 'fout'); }
+}
+
+/* ---------- projectpagina: tekst en foto's rechtstreeks in de pagina ---------- */
+const TEKST = 'h1, h2, h3, p, figcaption, dt, dd, .mono, .school span';
+async function openPagina(pad) {
+  const { tekst, sha } = await lees(pad);
+  const doc = new DOMParser().parseFromString(tekst, 'text/html');
+  const bewerk = [...doc.querySelectorAll(TEKST)].filter(el => !el.closest('.balk, #lb') && !el.parentElement.closest(TEKST));
+  bewerk.forEach((el, i) => el.setAttribute('data-e', i));
+  const beelden = [...doc.querySelectorAll('main img, .kop img')]; beelden.forEach((im, i) => im.setAttribute('data-i', i));
+  // weergave: zonder scripts, alles zichtbaar, tekst bewerkbaar
+  const kopie = doc.cloneNode(true);
+  kopie.querySelectorAll('script').forEach(s => s.remove());
+  kopie.head.insertAdjacentHTML('afterbegin', `<base href="${location.origin}/">`);
+  kopie.head.insertAdjacentHTML('beforeend', `<style>.in{opacity:1!important;transform:none!important}
+    [data-e]{outline:1px dashed transparent;outline-offset:4px;border-radius:4px;cursor:text}
+    [data-e]:hover{outline-color:rgba(255,138,91,.7)} [data-e]:focus{outline:2px solid #ff8a5b}
+    img[data-i]{cursor:pointer;transition:filter .2s} img[data-i]:hover{filter:brightness(1.15) saturate(1.1);outline:2px solid #ff8a5b;outline-offset:-2px}
+    .vel, .foto { cursor: default !important; }</style>`);
+  kopie.querySelectorAll('[data-e]').forEach(el => el.setAttribute('contenteditable', 'true'));
+  const nieuw = {};       // data-i -> { blob, w, h, ext, url }
+  const view = document.createElement('div'); view.className = 'paginaview';
+  view.innerHTML = '<div class="uitleg">Klik op een tekst om te typen. Klik op een foto om ze te vervangen. Daarna <b>Opslaan en online zetten</b>.</div>';
+  const fr = document.createElement('iframe'); view.append(fr);
+  $('#werk').replaceChildren(view);
+  fr.srcdoc = '<!doctype html>\n' + kopie.documentElement.outerHTML;
+  await new Promise(r => fr.onload = r);
+  const fd = fr.contentDocument;
+  fd.addEventListener('click', async e => {
+    if (e.target.closest('a')) e.preventDefault();
+    const im = e.target.closest('img[data-i]'); if (!im) return;
+    e.preventDefault();
+    const f = await kiesBestand(); if (!f) return;
+    status('Foto verkleinen…');
+    const v = await verklein(f); v.url = URL.createObjectURL(v.blob); nieuw[im.dataset.i] = v;
+    im.src = v.url; im.removeAttribute('srcset'); zetVuil(true);
+  });
+  fd.addEventListener('input', () => zetVuil(true));
+  fd.addEventListener('paste', e => { if (!e.target.closest('[data-e]')) return; e.preventDefault(); fd.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
+  fd.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('h1, h2, h3, dt, dd, .mono, figcaption')) e.preventDefault(); });
+
+  huidig = { soort: 'pagina', pad, sha, async bewaar() {
+    const naam = pad.replace(/\.html$/, ''), stempel = Date.now().toString(36);
+    for (const [i, v] of Object.entries(nieuw)) {
+      const oud = doc.querySelector(`[data-i="${i}"]`), basis = (oud.getAttribute('src') || 'foto').split('/').pop().replace(/\.[^.]+$/, '').replace(/-[a-z0-9]{8,}$/, '');
+      const doel = `img/${naam}/${basis}-${stempel}.${v.ext}`;
+      status(`Foto opladen: ${doel}`);
+      await schrijf(doel, await blobBytes(v.blob), `Bewerken: nieuwe foto ${doel}`);
+      oud.setAttribute('src', doel); oud.setAttribute('width', v.w); oud.setAttribute('height', v.h);
+      const fig = oud.closest('[data-groot]'); if (fig) fig.setAttribute('data-groot', doel);
+    }
+    fd.querySelectorAll('[data-e]').forEach(el => { const doelEl = doc.querySelector(`[data-e="${el.dataset.e}"]`); if (doelEl) doelEl.innerHTML = el.innerHTML; });
+    const uit = doc.cloneNode(true);
+    uit.querySelectorAll('[data-e]').forEach(el => el.removeAttribute('data-e'));
+    uit.querySelectorAll('[data-i]').forEach(el => el.removeAttribute('data-i'));
+    status('Pagina opslaan…');
+    this.sha = await schrijf(pad, new TextEncoder().encode('<!doctype html>\n' + uit.documentElement.outerHTML + '\n'), `Bewerken: ${pad}`, this.sha);
+    for (const k of Object.keys(nieuw)) delete nieuw[k];
+  } };
+}
+
+/* ---------- homepage: projectkaarten ---------- */
+const BLOK = /(<script type="application\/json" id="projecten">)([\s\S]*?)(<\/script>)/;
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+async function openKaarten() {
+  const { tekst, sha } = await lees('index.html');
+  const m = tekst.match(BLOK); if (!m) throw new Error('Het blok met projecten werd niet gevonden in index.html.');
+  const P = JSON.parse(m[2]);
+  const paginas = (await gh(`/contents/?ref=${TAK}`)).filter(f => f.name.endsWith('.html') && f.name !== 'index.html').map(f => f.name);
+  const covers = {};      // index -> File
+  const w = document.createElement('div'); w.className = 'kaarten';
+  w.innerHTML = '<p class="klein">Dit zijn de kaarten van de projecten op de homepage. De volgorde is de volgorde in het raster.</p>';
+  P.forEach((p, i) => {
+    const t = (p.title || '').match(/^(.*?)\s*<em>(.*)<\/em>\s*$/) || [null, p.title || '', ''];
+    const k = document.createElement('div'); k.className = 'kaart'; k.dataset.i = i;
+    k.innerHTML = `
+      <img class="vol" src="/img/p${i + 1}.jpg?${Date.now()}" alt="">
+      <div class="vol rij"><button data-cover>Coverfoto vervangen</button><span class="klein">Wordt automatisch bijgesneden tot 16:9.</span></div>
+      <label>Nummer<input data-k="no" value="${esc(p.no)}"></label>
+      <label>Categorie<input data-k="cat" value="${esc(p.cat)}"></label>
+      <label>Titel<input data-k="t1" value="${esc(t[1])}"></label>
+      <label>Titel, cursief deel<input data-k="t2" value="${esc(t[2])}"></label>
+      <label class="vol">Korte beschrijving<textarea data-k="desc">${esc(p.desc)}</textarea></label>
+      <label>Details (jaar · opleiding · …)<input data-k="meta" value="${esc(p.meta)}"></label>
+      <label>Projectpagina<select data-k="href">${paginas.map(n => `<option ${n === p.href ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="vol">Beschrijving van de foto (voor schermlezers)<input data-k="alt" value="${esc(p.alt)}"></label>`;
+    k.querySelector('[data-cover]').onclick = async () => { const f = await kiesBestand(); if (!f) return; covers[i] = f; k.querySelector('img').src = URL.createObjectURL(f); zetVuil(true); };
+    k.addEventListener('input', () => zetVuil(true));
+    w.append(k);
+  });
+  $('#werk').replaceChildren(w);
+
+  huidig = { soort: 'kaarten', sha, async bewaar() {
+    w.querySelectorAll('.kaart').forEach(k => {
+      const p = P[k.dataset.i], v = n => k.querySelector(`[data-k="${n}"]`).value.trim();
+      for (const n of ['no', 'cat', 'desc', 'meta', 'href', 'alt']) p[n] = v(n);
+      p.title = v('t2') ? `${v('t1')} <em>${v('t2')}</em>` : v('t1');
+    });
+    for (const [i, f] of Object.entries(covers)) {
+      const n = +i + 1; status(`Coverfoto ${n} opladen…`);
+      const grootte = [[`img/p${n}.jpg`, 1600, 900, 'image/jpeg', .86, 0], [`img/p${n}-t.webp`, 480, 270, 'image/webp', .82, 0], [`img/p${n}-a.jpg`, 64, 36, 'image/jpeg', .8, 2]];
+      for (const [pad, bw, bh, type, kw, blur] of grootte) await schrijf(pad, await blobBytes(await bedek(f, bw, bh, type, kw, blur)), `Bewerken: coverfoto ${pad}`, await shaVan(pad));
+      delete covers[i];
+    }
+    status('Homepage opslaan…');
+    const { tekst: vers, sha: s2 } = await lees('index.html');
+    const json = JSON.stringify(P, null, 2).replace(/<\//g, '<\\/');
+    this.sha = await schrijf('index.html', new TextEncoder().encode(vers.replace(BLOK, `$1\n${json}\n$3`)), 'Bewerken: projectkaarten', s2);
+  } };
+}
+
+/* ---------- opslaan ---------- */
+$('#bewaar').onclick = async () => {
+  if (!huidig) return;
+  $('#bewaar').disabled = true;
+  try { await huidig.bewaar(); vuil = false; status('Opgeslagen. Binnen een minuutje staat het online.', 'ok'); }
+  catch (e) { status('Opslaan mislukt: ' + e.message, 'fout'); $('#bewaar').disabled = false; }
+};
+</script>
+</body>
+</html>
