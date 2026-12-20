@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meander · Kwinten Diddens</title>
+<!-- og -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kwinten Diddens">
+<meta property="og:title" content="Meander · Kwinten Diddens">
+<meta property="og:description" content="Een buitentrap in cortenstaal voor het Zuiderpershuis in Antwerpen, met de bochten van de Schelde als vorm.">
+<meta property="og:url" content="https://kwintendiddens.be/meander.html">
+<meta property="og:image" content="https://kwintendiddens.be/img/p11.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323282d'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' text-anchor='middle' fill='%23ece8e1'%3EK%3C/text%3E%3Ccircle cx='47' cy='20' r='6' fill='none' stroke='%23ff8a5b' stroke-width='3'/%3E%3C/svg%3E">
+<!-- /og -->
+<meta name="description" content="Meander: een buitentrap in cortenstaal voor het Zuiderpershuis in Antwerpen, met de vorm van de Schelde. Een ontwerp met Kwinten Diddens.">
+<meta name="theme-color" content="#23282d">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<style>
+  :root { --acc: #ff8a5b; --bg: #23282d; --txt: #ece8e1; --mut: #b9bfc5; --lijn: rgba(255,255,255,.13); }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--txt); font: 300 16px/1.65 "Montserrat", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: -50%; pointer-events: none; opacity: .06; z-index: 50;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  em { font-family: "Bodoni Moda", Georgia, serif; font-style: italic; font-weight: 500; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  .mono { font: 600 11px/1 "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffb08f; }
+  .wrap { width: min(1180px, 100% - 48px); margin: 0 auto; }
+
+  /* balk */
+  .balk { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; padding-top: max(14px, env(safe-area-inset-top));
+          background: linear-gradient(rgba(35,40,45,.92), rgba(35,40,45,0)); }
+  .terug { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 13px;
+           background: rgba(28,32,36,.55); border: 1px solid var(--lijn); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: border-color .2s; }
+  .terug:hover { border-color: var(--acc); }
+  .merk { font: 500 20px "Bodoni Moda", serif; letter-spacing: -.02em; text-decoration: none; }
+  .merk em { margin-left: .15em; }
+
+  /* hero */
+  .hero { min-height: 100svh; display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px, 5vw, 80px); align-items: center; padding: 110px 0 60px; }
+  .school { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--lijn); background: rgba(255,255,255,.04); margin-bottom: 28px; }
+  .school b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--txt); color: var(--bg); font: 600 10px "Montserrat"; letter-spacing: .02em; }
+  .school span { font: 600 11px "Montserrat"; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+  h1 { font: 500 clamp(52px, 8.4vw, 124px)/.86 "Bodoni Moda", Georgia, serif; letter-spacing: -.04em; }
+  h1 em { display: block; margin-left: .5em; color: #9fb4c7; }
+  .lead { margin-top: 30px; max-width: 34em; font-size: 18px; color: #dfe3e6; }
+  .hero figure { position: relative; justify-self: end; width: min(100%, 470px); }
+  .hero figure img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 22px; border: 1px solid var(--lijn); box-shadow: 0 40px 90px rgba(0,0,0,.45); }
+  .hero figcaption { position: absolute; left: -22px; bottom: 34px; max-width: 220px; padding: 14px 16px; border-radius: 16px; font-size: 13px; line-height: 1.45;
+                     background: rgba(28,32,36,.7); border: 1px solid var(--lijn); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+  /* feiten */
+  .feiten { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--lijn); border-bottom: 1px solid var(--lijn); }
+  .feiten div { padding: 22px 18px 24px 0; }
+  .feiten div + div { padding-left: 18px; border-left: 1px solid var(--lijn); }
+  .feiten dt { margin-bottom: 8px; } .feiten dd { margin: 0; font-size: 14px; line-height: 1.5; }
+
+  section { padding: clamp(80px, 12vw, 150px) 0 0; }
+  h2 { font: 500 clamp(34px, 4.6vw, 62px)/1 "Bodoni Moda", Georgia, serif; letter-spacing: -.03em; margin: 14px 0 22px; }
+  .kol { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .kol p + p { margin-top: 1em; }
+  .tekst { max-width: 36em; color: #d9dde1; }
+
+  /* thema's */
+  .themas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 46px; counter-reset: t; }
+  .thema { position: relative; padding: 26px 22px 24px; border-radius: 20px; background: rgba(255,255,255,.035); border: 1px solid var(--lijn); min-height: 230px; }
+  .thema::before { counter-increment: t; content: '0' counter(t); display: block; margin-bottom: 30px; font: 600 11px "Montserrat"; letter-spacing: .18em; color: var(--acc); }
+  .thema h3 { font: 500 25px/1.05 "Bodoni Moda", serif; letter-spacing: -.02em; margin-bottom: 12px; }
+  .thema p { font-size: 14px; line-height: 1.55; color: var(--mut); }
+  .thema i { position: absolute; left: 22px; right: 22px; top: 50px; height: 1.5px; background: linear-gradient(90deg, var(--acc), transparent); opacity: .6; }
+
+  /* schetsen */
+  .schetsen { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-top: 46px; }
+  .vel { position: relative; border-radius: 20px; border: 1px solid var(--lijn); background: #1e2226; padding: clamp(18px, 3vw, 36px); cursor: zoom-in; overflow: hidden; }
+  .vel img { width: 100%; height: 100%; object-fit: contain; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .vel:hover img { transform: scale(1.03); }
+  .vel figcaption, .foto figcaption { margin-top: 12px; font-size: 13px; color: var(--mut); }
+  .vel figcaption { position: absolute; left: 20px; bottom: 16px; margin: 0; }
+  .schetsen { grid-template-columns: repeat(3, 1fr) !important; }
+  .s1, .s2, .s3 { grid-column: auto; aspect-ratio: 1/1; padding: 18px 18px 44px !important; }
+  .vel figcaption { font-size: 12px; left: 18px; bottom: 14px; }
+  .lamot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .lamot .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); aspect-ratio: 3/4; }
+  .lamot .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .lamot .foto:hover img { transform: scale(1.03); }
+  .foto { cursor: zoom-in; }
+  .foto img { width: 100%; border-radius: 20px; border: 1px solid var(--lijn); }
+
+  /* van maquette naar blikvanger */
+  .duo { display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(14px, 3vw, 40px); align-items: center; margin-top: 46px; }
+  .duo .foto img { aspect-ratio: 3/4; object-fit: cover; }
+  .pijl { display: grid; justify-items: center; gap: 10px; color: var(--acc); }
+  .pijl svg { width: 70px; height: 24px; }
+
+  /* cijfers */
+  .cijfers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 46px; }
+  .cijfers div { padding: 28px 24px; border-radius: 20px; border: 1px solid var(--lijn); background: rgba(255,255,255,.035); }
+  .cijfers strong { display: block; font: 500 clamp(46px, 5vw, 70px)/1 "Bodoni Moda", serif; letter-spacing: -.03em; margin-bottom: 12px; }
+  .cijfers strong small { font-size: .45em; letter-spacing: 0; }
+  .cijfers span { font-size: 14px; color: var(--mut); }
+
+  .detail { display: grid; grid-template-columns: .8fr 1.2fr; gap: 18px; margin-top: 46px; align-items: end; }
+
+  /* afsluiter */
+  .credits { margin-top: clamp(80px, 12vw, 150px); padding: 34px 0 60px; border-top: 1px solid var(--lijn); display: flex; flex-wrap: wrap; gap: 24px 60px; justify-content: space-between; font-size: 13px; color: var(--mut); }
+  .credits p { max-width: 46em; }
+  .volgende { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #edeff1; color: #1b2026; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+  /* lightbox */
+  #lb { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 4vmin; background: rgba(18,21,24,.94); opacity: 0; pointer-events: none; transition: opacity .3s; cursor: zoom-out; }
+  #lb.open { opacity: 1; pointer-events: auto; }
+  #lb img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+
+  /* verschijnen */
+  .in { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .in.zie { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .in { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 96px; min-height: 0; }
+    .hero figure { justify-self: center; width: min(100%, 420px); }
+    .hero figcaption { left: 12px; bottom: 12px; }
+    .feiten { grid-template-columns: 1fr 1fr; }
+    .feiten div, .feiten div + div { padding: 18px 12px 18px 0; border-left: 0; }
+    .feiten div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--lijn); }
+    .feiten div:nth-child(n+3) { border-top: 1px solid var(--lijn); }
+    .kol, .detail { grid-template-columns: 1fr; }
+    .themas { grid-template-columns: 1fr 1fr; }
+    .schetsen, .lamot { grid-template-columns: 1fr 1fr !important; } .s3 { grid-column: span 2 !important; aspect-ratio: 2/1 !important; }
+    .duo { grid-template-columns: 1fr; } .pijl svg { transform: rotate(90deg); }
+    .cijfers { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) { .themas { grid-template-columns: 1fr; } .thema { min-height: 0; } .merk { display: none; } .lead { font-size: 16px; } }
+
+  /* hero: overzichtsbeeld met titel */
+  .kop { position: relative; height: min(78svh, 62vw); min-height: 420px; margin-top: 0; overflow: hidden; }
+  .kop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .kop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(35,40,45,.55), rgba(35,40,45,0) 22%, rgba(35,40,45,0) 45%, rgba(35,40,45,.92) 88%, var(--bg)); }
+  .kop .wrap { position: absolute; left: 0; right: 0; bottom: clamp(20px, 4vw, 48px); z-index: 2; }
+  .kop .school { margin-bottom: 20px; background: rgba(28,32,36,.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .samen { max-width: 40em; margin-top: 26px; font-size: 18px; color: #dfe3e6; }
+  .fotos { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; margin-top: 46px; height: min(640px, 52vw); }
+  .fotos .foto { margin: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--lijn); }
+  .fotos .foto img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .fotos .foto:hover img { transform: scale(1.03); }
+  .fotos .groot { grid-row: span 2; }
+  .feiten { margin-top: 46px; grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px) {
+    .kop { height: 64svh; min-height: 360px; }
+    .fotos { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; height: auto; }
+    .fotos .groot { grid-column: span 2; grid-row: auto; aspect-ratio: 3/2; }
+    .fotos .foto:not(.groot) { aspect-ratio: 3/4; }
+    .feiten { grid-template-columns: 1fr 1fr; }
+    .samen { font-size: 16px; }
+  }
+  a.school { text-decoration: none; transition: border-color .2s, background .2s; }
+  a.school:hover { border-color: var(--acc); }
+  .school b.pg { background: #1e22d0; overflow: hidden; display: grid; place-items: center; }
+  .school b.pg img, .kop .school b.pg img { position: static; inset: auto; width: 11px; height: 19px; object-fit: contain; display: block; }
+  .school .pijltje { color: var(--acc); font: 600 12px Montserrat; margin-left: -2px; }
+  .themas.drie { grid-template-columns: repeat(3, 1fr); }
+  .beelden { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 46px; }
+  .beelden img { aspect-ratio: 4/3; object-fit: cover; }
+  .fotos .video { background: #000; } .fotos .video iframe { width: 100%; height: 100%; border: 0; display: block; }
+  @media (max-width: 900px) { .fotos .video { aspect-ratio: 16/9 !important; } }
+  @media (max-width: 900px) { .themas.drie, .beelden { grid-template-columns: 1fr; } }
+  .beelden figure:only-child { grid-column: 1 / -1; } .beelden figure:only-child img { aspect-ratio: 21/9; }
+  .lijnwerk { background: #1e2226; } .lijnwerk img { object-fit: contain !important; padding: 18px; }
+  .school b { font: 600 10px Montserrat; }
+  .school b.tm, .kop .school b.tm { width: auto; height: 28px; padding: 0 6px 0 8px; background: none; border-radius: 0; display: grid; place-items: center; }
+  .school b.tm img, .kop .school b.tm img { position: static; inset: auto; width: auto; height: 20px; object-fit: contain; }
+  .papier { background: #fff; border-radius: 20px; border: 1px solid var(--lijn); padding: clamp(12px, 2vw, 24px); }
+  .papier img { aspect-ratio: auto !important; object-fit: contain !important; border: 0 !important; border-radius: 0 !important; }
+  .papier figcaption { color: #5c6167 !important; }
+  .plan2 { display: grid; grid-template-columns: 1.6fr .8fr; gap: 18px; margin-top: 46px; align-items: stretch; }
+  .varianten { margin-top: 46px; }
+  @media (max-width: 900px) { .plan2 { grid-template-columns: 1fr; } }
+  .schetsrij { margin-top: 46px; max-width: 900px; }
+  .jury4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 46px; } .jury4 img { aspect-ratio: 3/2; object-fit: cover; }
+  @media (max-width: 700px) { .jury4 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="balk">
+  <a class="terug" href="index.html#werk-meander.html"><span aria-hidden="true">←</span> Alle projecten</a>
+  <a class="merk" href="index.html">Kwinten<em>Diddens</em></a>
+</header>
+
+<div class="kop">
+  <img src="img/meander/trap.webp" alt="Render van de trap in cortenstaal die als een gefragmenteerde rivier naar de eerste verdieping kronkelt, met fietsen eronder en een boom ernaast">
+  <div class="wrap">
+    <div class="school in"><b class="tm"><img src="img/tm-logo-wit.png" alt="Thomas More" width="366" height="156"></b><span>Interieurvormgeving</span></div>
+    <h1 class="in">Meander</h1>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="samen in">Een buitentrap voor het Zuiderpershuis in Antwerpen, tussen het café op het gelijkvloers en de projectruimte op de eerste verdieping. De vorm volgt de Schelde, gefragmenteerd tot een moderne lijn in cortenstaal.</p>
+
+  <div class="fotos">
+    <figure class="foto groot in" data-groot="img/meander/terras.webp"><img src="img/meander/terras.webp" alt="Render van het terras onder de boom met de trap die langs de gevel naar boven loopt"></figure>
+    <figure class="foto  in" data-groot="img/meander/onder-de-trap.webp"><img src="img/meander/onder-de-trap.webp" alt="Render onder de trap: terrastafels, fietsen in de luwte en de staalplaten erboven"></figure>
+    <figure class="foto  in" data-groot="img/meander/straat.webp"><img src="img/meander/straat.webp" alt="Render vanaf de straat met de trap, de boom en de lijnen in cortenstaal in de kasseien"></figure>
+  </div>
+
+  <dl class="feiten in">
+    <div><dt class="mono">Jaar</dt><dd>2019 – 2020</dd></div>
+    <div><dt class="mono">Opleiding</dt><dd>Bachelor Interieurvormgeving, 2de jaar</dd></div>
+    <div><dt class="mono">Plaats</dt><dd>Zuiderpershuis, Antwerpen</dd></div>
+    <div><dt class="mono">Materiaal</dt><dd>Cortenstaal</dd></div>
+  </dl>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">Het concept</span>
+        <h2>De Schelde <em>als trap</em></h2>
+      </div>
+      <div class="tekst in">
+        <p>De trap verbindt het horecagedeelte op het gelijkvloers met de projectruimte op de eerste verdieping. Er waren een paar strikte eisen: minstens 10 m² ruimte voor affiches, een terras dat aansluit bij het café, plaats voor tien fietsen en een ticketverkoop. En de boom op het perceel mocht niet verplaatst worden.</p>
+        <p>Omdat het Zuiderpershuis aan de Schelde ligt, vertrekt de vorm van de trap van de bochten van de rivier. We hebben die vorm gefragmenteerd, zodat het geheel een moderne look krijgt en een contrast vormt met het historische gebouw.</p>
+        <p>Voor het materiaal kozen we cortenstaal. Het verwijst naar de oude havenkranen die vroeger vanuit het Zuiderpershuis aangedreven werden. Dezelfde staallijnen lopen door in de kasseien en verbinden de trap, het terras en de fietsenstalling.</p>
+      </div>
+    </div>
+    <div class="themas drie"><article class="thema in"><i></i><h3>Vorm</h3><p>De bochten van de Schelde, gefragmenteerd tot een moderne lijn.</p></article><article class="thema in"><i></i><h3>Functie</h3><p>Trap, affichewand, ticketverkoop en een dak voor tien fietsen.</p></article><article class="thema in"><i></i><h3>Materiaal</h3><p>Cortenstaal, als verwijzing naar de havenkranen.</p></article></div>
+  </section>
+
+  <section>
+    <div class="kol">
+      <div class="in">
+        <span class="mono">Plannen</span>
+        <h2>Bovenaanzicht en <em>doorsnede</em></h2>
+      </div>
+      <p class="tekst in">De trap slingert rond de boom en het terras naar de eerste verdieping. In de doorsnede zie je de bordessen, de ticketverkoop bovenaan en de vrije hoogte voor de fietsen eronder.</p>
+    </div>
+    <div class="beelden"><figure class="foto papier in" data-groot="img/meander/bovenaanzicht.webp"><img src="img/meander/bovenaanzicht.webp" alt="Bovenaanzicht van de kronkelende trap rond de boom, met het terras en de staallijnen in de bestrating" loading="lazy"><figcaption>Bovenaanzicht niveau +1</figcaption></figure><figure class="foto papier in" data-groot="img/meander/doorsnede.webp"><img src="img/meander/doorsnede.webp" alt="Doorsnede van de trap in cortenstaal langs de gevel, met maatvoering en een silhouet voor de schaal" loading="lazy"><figcaption>Doorsnede A-A’</figcaption></figure></div>
+  </section>
+
+  <section>
+    <div class="kol"><div class="in"><span class="mono">Externe jury</span><h2>Gekozen door <em>medestudenten</em></h2></div>
+    <p class="tekst in">Onze medestudenten stemden ons ontwerp naar voren om het te presenteren voor een externe jury. Een mooie erkenning, en de kans om het project uit te leggen aan mensen uit het vak.</p></div>
+    <div class="jury4">
+      <figure class="foto in" data-groot="img/meander/jury-5950.webp"><img src="img/meander/jury-5950.webp" alt="De presentatie voor de externe jury, met de medestudenten in de zaal" loading="lazy"></figure>
+      <figure class="foto in" data-groot="img/meander/jury-5948.webp"><img src="img/meander/jury-5948.webp" alt="Uitleg bij het ontwerp tijdens de presentatie" loading="lazy"></figure>
+      <figure class="foto in" data-groot="img/meander/jury-5936.webp"><img src="img/meander/jury-5936.webp" alt="De externe jury stelt vragen over het ontwerp" loading="lazy"></figure>
+      <figure class="foto in" data-groot="img/meander/jury-5971.webp"><img src="img/meander/jury-5971.webp" alt="Medestudenten en docenten volgen de presentatie" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="kol"><div class="in"><span class="mono">Proces</span><h2>Van rivier <em>naar trap</em></h2></div>
+    <p class="tekst in">De vorm van de Schelde, gefragmenteerd tot een trap. Daarna de eisen: affiches, de trap zelf, een terras, de boom die blijft, tien fietsen en een ticketverkoop.</p></div>
+    <figure class="foto papier schetsrij in" data-groot="img/meander/schetsen.webp"><img src="img/meander/schetsen.webp" alt="Schetsen: de bochten van de Schelde, de gefragmenteerde trap, en pictogrammen voor affiches, trap, terras, boom, tien fietsen en ticketverkoop" loading="lazy"><figcaption>Vorm en programma</figcaption></figure>
+  </section>
+
+  <footer class="credits">
+    <p>Groepsopdracht, bachelor Interieurvormgeving, Thomas More Mechelen, 2019 – 2020.</p>
+    <a class="volgende" href="index.html#werk-meander.html">Terug naar alle projecten →</a>
+  </footer>
+</main>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Afbeelding vergroot"><img alt=""></div>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('zie'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.in').forEach(el => io.observe(el));
+  const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
+  document.querySelectorAll('[data-groot]').forEach(f => {
+    f.tabIndex = 0;
+    const open = () => { lbImg.src = f.dataset.groot; lbImg.alt = f.querySelector('img').alt; lb.classList.add('open'); };
+    f.addEventListener('click', open);
+    f.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>

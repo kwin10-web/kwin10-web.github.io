@@ -1114,6 +1114,60 @@ start().catch(e => console.warn(e));
     "no": "08"
   },
   {
+    "cat": "Herbestemming",
+    "title": "Peaceful <em>Pastures<\/em>",
+    "desc": "Koepels voor yoga en meditatie in de Predikherenkerk in Mechelen: een rustige plek onder de gewelven, ontworpen in één week voor GIDE.",
+    "alt": "Render van koepels in aluminium en acrylaat in het schip van de Predikherenkerk",
+    "meta": "2020 – 2021 · GIDE · Interieurvormgeving",
+    "href": "peacefulpastures.html",
+    "beelden": [
+      "img/peacefulpastures/t01.webp",
+      "img/peacefulpastures/t02.webp",
+      "img/peacefulpastures/t03.webp",
+      "img/peacefulpastures/t04.webp",
+      "img/peacefulpastures/t05.webp",
+      "img/peacefulpastures/t06.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "09"
+  },
+  {
+    "cat": "Wonen",
+    "title": "Hang <em>On<\/em>",
+    "desc": "Een oude schuur in Roosdaal wordt een woning voor een jong, avontuurlijk koppel, met een vide-net boven de leefruimte.",
+    "alt": "Render van de leefruimte in de schuur met keukeneiland, zetel en houten kast",
+    "meta": "2019 – 2020 · Thomas More · Interieurvormgeving",
+    "href": "hangon.html",
+    "beelden": [
+      "img/hangon/t01.webp",
+      "img/hangon/t02.webp",
+      "img/hangon/t03.webp",
+      "img/hangon/t04.webp",
+      "img/hangon/t05.webp",
+      "img/hangon/t06.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "10"
+  },
+  {
+    "cat": "Trap",
+    "title": "Meander",
+    "desc": "Een buitentrap in cortenstaal voor het Zuiderpershuis in Antwerpen, met de bochten van de Schelde als vorm.",
+    "alt": "Render van een kronkelende trap in cortenstaal naast een boom en fietsen",
+    "meta": "2019 – 2020 · Thomas More · Interieurvormgeving",
+    "href": "meander.html",
+    "beelden": [
+      "img/meander/t01.webp",
+      "img/meander/t02.webp",
+      "img/meander/t03.webp",
+      "img/meander/t04.webp",
+      "img/meander/t05.webp",
+      "img/meander/t06.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "11"
+  },
+  {
     "cat": "Meubel",
     "title": "Flip Up <em>Seat<\/em>",
     "desc": "Een modulair, opklapbaar zitmeubel voor de zijtuin van campus Faydherbe: ingeklapt een houten wand, uitgeklapt een zitje.",
@@ -1127,7 +1181,7 @@ start().catch(e => console.warn(e));
       "img/flipupseat/t03.webp",
       "img/flipupseat/t04.webp"
     ],
-    "no": "09",
+    "no": "12",
     "groep": "Interieurvormgeving"
   }
 ]
@@ -1172,7 +1226,7 @@ COLS.forEach((col, c) => { let y0 = 0; col.forEach((h, r) => {
     b.style.width = CW + 'px'; b.style.height = h + 'px';
     const lijst = P[p].beelden && P[p].beelden.length ? P[p].beelden : [`img/p${p + 1}-t.webp`];
     const bron = lijst[(7 * c + 3 * r + j * 5) % lijst.length];
-    b.innerHTML = `<img data-src="${GSM ? bron.replace(/\.webp$/, '-k.webp') : bron}" alt="" decoding="async">`;
+    b.innerHTML = `<img data-src="${bron}" alt="" decoding="async">`;
     b.addEventListener('click', () => goU(PS + KLOK + p + .15));
     thumbsEl.append(b); thumbs.push({ el: b, x: c * (CW + G), y0: y0 + c * 37, h, j, p });
   }
@@ -1278,7 +1332,7 @@ let act = -1, focusOn = null, poppedAll = false, hoofd = null;
 /* alles voor het projectgedeelte vooraf laden, zodat er tijdens het vegen niets meer moet binnenkomen */
 let voorgeladen = false;
 function laadVooraf() {
-  if (voorgeladen) return; voorgeladen = true;
+  if (voorgeladen || GSM) return; voorgeladen = true;   /* gsm: geen raster, de carrousel laadt zelf */
   thumbs.forEach(t => { const im = t.el.firstChild; if (!im.getAttribute('src')) im.src = im.dataset.src; });
   heroes.forEach(d => { const im = d.firstChild; if (!im.getAttribute('src')) im.src = im.dataset.src; });
   ambs.forEach(im => { if (!im.getAttribute('src')) im.src = im.dataset.src; });
