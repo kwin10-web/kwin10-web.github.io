@@ -69,7 +69,7 @@
   .kaart ul { list-style: none; padding: 0; margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
   .kaart li { font: 600 12px "Montserrat", system-ui, sans-serif; padding: 7px 13px; border-radius: 99px; border: 1px solid rgba(255,255,255,.14); color: #e6e2da; background: rgba(255,255,255,.07); }
   @media (max-width: 760px) {
-    .over .me { right: 50%; bottom: auto; top: calc(92px + env(safe-area-inset-top)); height: min(30vh, 72vw); transform: translate(50%, 30%); }
+    .over .me { right: 50%; bottom: auto; top: calc(92px + env(safe-area-inset-top)); height: min(30vh, 72vw); -webkit-mask-image: linear-gradient(#000 55%, transparent 97%); mask-image: linear-gradient(#000 55%, transparent 97%); transform: translate(50%, 30%); }
     .over .kaart { left: 4vw; right: 4vw; width: auto; top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateY(20px); padding: 22px; }
     .kaart h2 { font-size: 40px; } .kaart p { font-size: 14px; }
   }
@@ -294,7 +294,8 @@
     #over-mobiel .kaart { position: relative; color: #f1ede6; padding: 26px 22px 24px; border-radius: 22px; background: rgba(28,32,36,.55); border: 1px solid rgba(255,255,255,.13);
                           backdrop-filter: blur(20px) saturate(1.15); -webkit-backdrop-filter: blur(20px) saturate(1.15); box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08); }
     #over-mobiel .kaart h2 { font-size: 40px; } #over-mobiel .kaart p { font-size: 15px; line-height: 1.65; margin-bottom: 14px; }
-    .over .me { top: calc(76px + env(safe-area-inset-top)) !important; height: min(52svh, 104vw) !important; }
+    .over .me { top: calc(76px + env(safe-area-inset-top)) !important; height: min(52svh, 104vw) !important;
+                -webkit-mask-image: linear-gradient(#000 55%, transparent 97%); mask-image: linear-gradient(#000 55%, transparent 97%); }
     #contact { position: relative; z-index: 12; }
   }
   .next { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 64px 24px; background: #f4f2ee; color: #5b636b; font: 15px "Montserrat", system-ui, sans-serif; text-align: center; }
