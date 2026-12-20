@@ -42,6 +42,13 @@
   .cta.klaar { color: #fff; background: rgba(23,25,28,.88); border-radius: 999px; padding: 12px 20px; text-shadow: none; transform: translateX(-50%) scale(1.04); }
   .cta.klaar::after { display: none; }
   .cta { transition: color .25s, transform .25s; }
+  /* bij het verschijnen: één zachte puls achter de tekst */
+  .cta::before { content: ''; position: absolute; left: 50%; top: 22px; width: 100%; height: 44px; border-radius: 999px; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none;
+                 box-shadow: 0 0 0 1.5px var(--acc), 0 0 30px rgba(255,138,91,.45); }
+  .cta.puls::before { animation: puls 1.6s .35s cubic-bezier(.2,.8,.2,1) both; }
+  .cta.puls { animation: gloei 1.6s .35s ease-out both; }
+  @keyframes puls { 0% { opacity: .9; transform: translate(-50%, -50%) scale(.7); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35, 1.9); } }
+  @keyframes gloei { 0% { text-shadow: 0 0 0 rgba(255,138,91,0), 0 2px 14px rgba(0,0,0,.85); } 30% { text-shadow: 0 0 18px rgba(255,138,91,.9), 0 2px 14px rgba(0,0,0,.85); } 100% { text-shadow: 0 2px 14px rgba(0,0,0,.85); } }
   .cta::after { content: ''; width: 1.5px; height: 28px; background: linear-gradient(var(--acc), transparent); animation: drip 1.8s ease-in-out infinite; transform-origin: top; }
   @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { opacity: 0; } }
   .grain { position: absolute; inset: -50%; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -561,19 +568,21 @@ function laag(kanaal, voor, tex) {
     transparent: voor, depthTest: false, depthWrite: false,
     uniforms: { uFoto: { value: tex.foto }, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
                 uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
-                uNaamC: gedeeld.uNaamC, uNaamH: gedeeld.uNaamH, uLicht: { value: LICHT } },
+                uNaamC: gedeeld.uNaamC, uNaamIn: gedeeld.uNaamIn, uNaamH: gedeeld.uNaamH, uLicht: { value: LICHT } },
     vertexShader: `
       uniform sampler2D uDiep; varying vec2 vUv; varying vec3 vPos; varying float vD;
       void main(){
-        vUv = uv;
-        float d = texture2D(uDiep, uv).${kanaal};
+        /* de achterlaag loopt iets voorbij de rand van de foto (randpixels doorgetrokken), zodat je bij het naar voor bewegen nooit de rand ziet */
+        vec2 e = (uv - .5) * 1.3 + .5;
+        vUv = e;
+        float d = texture2D(uDiep, e).${kanaal};
         float z = 1. / (${(1 / Z_VER).toFixed(5)} + d * ${(1 / Z_NABIJ - 1 / Z_VER).toFixed(5)});
-        vec3 p = vec3((uv.x - .5) * 2. * ${TX.toFixed(5)} * z, (uv.y - .5) * 2. * ${TY.toFixed(5)} * z, -z);
+        vec3 p = vec3((e.x - .5) * 2. * ${TX.toFixed(5)} * z, (e.y - .5) * 2. * ${TY.toFixed(5)} * z, -z);
         vPos = p; vD = d;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
       }`,
     fragmentShader: `
-      uniform sampler2D uFoto, uSchets, uNaam; uniform vec3 uNaamC, uLicht; uniform vec2 uNaamH;
+      uniform sampler2D uFoto, uSchets, uNaam; uniform vec3 uNaamC, uLicht; uniform vec2 uNaamH; uniform float uNaamIn;
       varying vec2 vUv; varying vec3 vPos; varying float vD;
       ${GEDEELD}
       void main(){
@@ -588,7 +597,7 @@ function laag(kanaal, voor, tex) {
           vec2 q = (vPos + uLicht * t).xy - uNaamC.xy;
           vec2 nuv = q / (2. * uNaamH) + .5;
           if (all(greaterThan(nuv, vec2(0.))) && all(lessThan(nuv, vec2(1.))))
-            c *= 1. - texture2D(uNaam, nuv).b * .6 * smoothstep(0., 1.5, t) * (1. - smoothstep(4., 9., t));
+            c *= 1. - texture2D(uNaam, nuv).b * .6 * uNaamIn * smoothstep(0., 1.5, t) * (1. - smoothstep(4., 9., t));
         }`}
         float ink = texture2D(uSchets, vUv).${kanaal === 'r' ? 'r' : 'g'};
         ink *= 1. - .75 * uRust;
@@ -609,30 +618,36 @@ function laag(kanaal, voor, tex) {
 function naamVlak() {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uNaam: { value: naamTex }, uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust },
+    uniforms: { uNaam: { value: naamTex }, uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
+                uKanaal: { value: new THREE.Vector2(1, 0) }, uIn: { value: 1 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `
-      uniform sampler2D uNaam; varying vec2 vUv;
+      uniform sampler2D uNaam; uniform vec2 uKanaal; uniform float uIn; varying vec2 vUv;
       ${GEDEELD}
       void main(){
         vec2 p = schermPx();
         vec3 N = texture2D(uNaam, vUv).rgb;
-        float a = clamp(N.r + N.g, 0., 1.);
+        float a = clamp(dot(N.rg, uKanaal), 0., 1.);
         if (a < .004) discard;
         vec3 licht = mix(vec3(.80, .78, .75), vec3(.97, .955, .93), smoothstep(.25, .75, vUv.y));
-        vec3 lens = mix(${INKT}, ${BLAUW}, step(N.r, N.g));
-        a *= 1. - uRust;
+        vec3 lens = mix(${INKT}, ${BLAUW}, uKanaal.y);
+        a *= (1. - uRust) * uIn;
         if (a < .004) discard;
         gl_FragColor = vec4(mix(licht, lens, inLens(p)), a);
       }`
   });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); mesh.renderOrder = 1;
-  return mesh;
+  /* twee vlakken uit dezelfde textuur: Kwinten (rood kanaal) en Diddens (groen), zodat ze elk apart kunnen invliegen */
+  const groep = new THREE.Group(), vlak = new THREE.PlaneGeometry(1, 1);
+  const k = new THREE.Mesh(vlak, m), d = new THREE.Mesh(vlak, m.clone());
+  d.material.uniforms.uKanaal.value.set(0, 1);
+  for (const x of [k, d]) { x.renderOrder = 1; groep.add(x); }
+  groep.userData = { k, d };
+  return groep;
 }
 
 const gedeeld = { uScherm: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector2(.5, .5) }, uR: { value: 0 }, uDpr: { value: 1 }, uT: { value: 0 }, uRust: { value: 0 },
-                  uNaamC: { value: new THREE.Vector3() }, uNaamH: { value: new THREE.Vector2() } };
-let naam, klaar = false;
+                  uNaamC: { value: new THREE.Vector3() }, uNaamH: { value: new THREE.Vector2() }, uNaamIn: { value: 1 } };
+let naam, klaar = false, ctaIn = 0;
 
 function maat() {
   W = st.clientWidth; H = st.clientHeight;
@@ -703,7 +718,7 @@ renderer.setAnimationLoop(() => {
   lens.x += (tx - lens.x) * v; lens.y += (ty - lens.y) * v;
   const pv = rust ? 0 : 1 - Math.pow(.08, dt);
   par.x += ((lens.x - .5) * 2 - par.x) * pv; par.y += ((lens.y - .5) * 2 - par.y) * pv;
-  const intro = rust ? 0 : Math.max(0, 1 - (nu - t0) / 2.6) ** 3;
+  const intro = rust ? 0 : Math.max(0, 1 - (nu - t0) / 3.4) ** 3;
   const open = rust ? 1 : 1 - Math.max(0, 1 - (nu - t0) / 1.4) ** 3;
   const groei = s * s * (3 - 2 * s);
   const o0 = Math.max(0, Math.min(1, (scrollY - innerHeight * 1.6) / (innerHeight * .9)));
@@ -711,7 +726,7 @@ renderer.setAnimationLoop(() => {
   const R = sR ?? ((klaar ? R0 * open : 0) + groei * Math.hypot(W, H)) * (1 - sluit);
   root.setProperty('--x', lens.x * W + 'px'); root.setProperty('--y', lens.y * H + 'px'); root.setProperty('--r', R + 'px');
   ring.style.opacity = klaar ? (1 - groei) * (1 - sk) : 0;
-  cta.style.opacity = Math.max(0, 1 - s * 5); cta.style.pointerEvents = s < .1 ? '' : 'none';
+  cta.style.opacity = Math.max(0, 1 - s * 5) * ctaIn; cta.style.pointerEvents = s < .1 ? '' : 'none';
   /* fase 2: over mij, na het volle scherm papier */
   const o = Math.max(0, Math.min(1, (scrollY - innerHeight * 1.6) / (innerHeight * .9)));
   const e1 = 1 - (1 - Math.max(0, Math.min(1, (o - .3) / .5))) ** 3, e2 = 1 - (1 - Math.max(0, Math.min(1, (o - .45) / .55))) ** 3;
@@ -730,11 +745,23 @@ renderer.setAnimationLoop(() => {
   if (!klaar || scrollY > innerHeight * 3.8) return;     // verder is de hal enkel nog wazige achtergrond: niet meer tekenen
   /* de camera schuift wat mee met de muis en kijkt naar een vast punt achter de naam: echte parallax */
   const zwaai = rust ? 0 : Math.sin((nu - t0) * .35) * .04;
-  cam.position.set(par.x * .32 + zwaai, -par.y * .18, intro * 1.2 - Math.max(s, sk) * NAAM_Z * .38);
+  cam.position.set(par.x * .32 + zwaai, -par.y * .18, intro * 1.35 - Math.max(s, sk) * NAAM_Z * .38);
   doel.set(par.x * .05, -par.y * .03, -NAAM_Z * 2.2);
   cam.lookAt(doel);
   if (naam) naam.position.y = -(2 * NAAM_Z * (W / H > FOTO_A ? TX / (W / H) : TY) / 1.08) * (W / H < .8 ? 0 : .05) + (rust ? 0 : Math.sin((nu - t0) * .8) * .025);
   gedeeld.uNaamC.value.copy(naam.position);
+  { /* Kwinten vliegt van boven in, Diddens van onder, allebei uit de diepte van de hal */
+    const t = nu - t0, uit = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+    const kk = rust ? 1 : uit((t - .6) / 1.7), kd = rust ? 1 : uit((t - .85) / 1.7);
+    const { k, d } = naam.userData;
+    k.position.set(0, (1 - kk) * 1.4, -(1 - kk) * 3); k.rotation.x = -(1 - kk) * .5;
+    d.position.set(0, -(1 - kd) * 1.4, -(1 - kd) * 3); d.rotation.x = (1 - kd) * .5;
+    k.material.uniforms.uIn.value = Math.min(1, kk * 1.8); d.material.uniforms.uIn.value = Math.min(1, kd * 1.8);
+    gedeeld.uNaamIn.value = Math.min(kk, kd);
+    const ci = rust ? 1 : Math.max(0, Math.min(1, (t - 2.5) / .7));
+    if (ci > 0 && !cta.classList.contains('puls')) cta.classList.add('puls');
+    ctaIn = ci;
+  }
   gedeeld.uLens.value.set(lens.x, lens.y); gedeeld.uR.value = R; gedeeld.uT.value = nu - t0;
   renderer.render(scene, cam);
 });
