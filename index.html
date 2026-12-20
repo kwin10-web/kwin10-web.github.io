@@ -636,7 +636,7 @@ let naam, klaar = false;
 
 function maat() {
   W = st.clientWidth; H = st.clientHeight;
-  R0 = parseFloat(getComputedStyle(st).getPropertyValue('--r')) || 150;
+  R0 = .135 * Math.sqrt(W * H);   // lens schaalt mee met de oppervlakte van het scherm (1440×860 → 150 px)
   DPR = Math.min(devicePixelRatio || 1, W > 1400 ? 1.5 : 2);
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
   const a = W / H, zoom = 1.08;      // iets inzoomen zodat de randen van de foto nooit in beeld komen
