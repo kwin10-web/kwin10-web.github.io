@@ -686,7 +686,7 @@ function klokNodig(nu) {   // true zolang er iets beweegt
 }
 function tekenNaam(nu = performance.now() / 1000) {
   const x = nc.getContext('2d'), fs = 560, cx = nc.width / 2, base = nc.height / 2 + fs * .2;
-  const fT = '500 ' + fs + 'px "Bodoni Moda", Georgia, serif', fD = 'italic 500 ' + Math.round(fs * .155) + 'px "Bodoni Moda", Georgia, serif';
+  const fT = '500 ' + fs + 'px "Bodoni Moda", Georgia, serif', fD = 'italic 500 ' + Math.round(fs * .12) + 'px "Bodoni Moda", Georgia, serif';
   x.fillStyle = '#000'; x.fillRect(0, 0, nc.width, nc.height);
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   if ('letterSpacing' in x) x.letterSpacing = '0px';
@@ -719,7 +719,7 @@ function tekenNaam(nu = performance.now() / 1000) {
   x.globalCompositeOperation = 'lighter';
   zet('#f00');
   // de datum: zacht overvloeien als de dag wisselt
-  const dq = Math.max(0, Math.min(1, (nu - KL.dVan) / 1.1)), dy = base + fs * .42, dx = cx;   // gecentreerd onder de tijd
+  const dq = Math.max(0, Math.min(1, (nu - KL.dVan) / 1.1)), dy = base + fs * .36, dx = cx;   // gecentreerd onder de tijd
   x.font = fD; x.textAlign = 'center';
   if (dq < 1 && KL.dOud) { x.globalAlpha = 1 - dq; x.fillStyle = '#0f0'; x.fillText(KL.dOud, dx, dy); }
   x.globalAlpha = dq; x.fillStyle = '#0f0'; x.fillText(KL.datum, dx, dy); x.globalAlpha = 1; x.textAlign = 'center';
