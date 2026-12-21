@@ -416,6 +416,7 @@
   body.stil #ring, body.stil #dot { opacity: 0 !important; transition: opacity 1.2s; }
   h1.naam span { font-variant-numeric: lining-nums; }
   /* always-on: aan de lader op de gsm */
+  html, body { touch-action: manipulation; }   /* een dubbeltik zoomt niet in maar zet always-on aan */
   body.aod #stage { background: #000 !important; }
   body.aod #gl, body.aod #lqip, body.aod #achtergsm, body.aod .grain, body.aod #ring, body.aod #dot, body.aod #amb, body.aod #donker, body.aod .vig { visibility: hidden !important; }
   body.aod #stage .naam { opacity: .62 !important; color: #d9d3c9; text-shadow: none; font-size: min(27vw, 38vh); letter-spacing: -.02em; transition: opacity 1.2s, transform 2s;
@@ -1939,18 +1940,33 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   /* scherm wakker houden. Op de gsm enkel als hij aan de lader hangt: dan wordt de klok een soort always-on display
      (donker, en elke minuut een paar pixels verschoven zodat er niets inbrandt) */
   const gsm = matchMedia('(pointer: coarse)').matches;
-  let lock = null, laden = !gsm, bat = null;
+  let lock = null, laden = !gsm, bat = null, hand = null;   // hand: met een dubbeltik zelf aan- of uitgezet (tot de lader iets verandert)
+  const aan = () => hand ?? (gsm && laden);
   const wakker = async () => {
+    const nodig = laden || aan();
     try {
-      if (laden && !lock && 'wakeLock' in navigator && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
-      if (!laden && lock) { await lock.release(); lock = null; }
+      if (nodig && !lock && 'wakeLock' in navigator && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+      if (!nodig && lock) { await lock.release(); lock = null; }
     } catch {}
   };
-  const aod = () => { document.body.classList.toggle('aod', gsm && laden); wakker(); };
-  if (gsm && navigator.getBattery) navigator.getBattery().then(b => { bat = b; laden = b.charging; aod(); b.addEventListener('chargingchange', () => { laden = b.charging; aod(); }); }).catch(() => {});
+  const aod = () => { document.body.classList.toggle('aod', aan()); wakker(); };
+  if (gsm && navigator.getBattery) navigator.getBattery().then(b => { bat = b; laden = b.charging; aod(); b.addEventListener('chargingchange', () => { laden = b.charging; hand = null; aod(); }); }).catch(() => {});
   aod(); document.addEventListener('visibilitychange', wakker);
   setInterval(() => { if (!document.body.classList.contains('aod')) return; const k = () => (Math.random() * 2 - 1) * 7; document.documentElement.style.setProperty('--aodx', k().toFixed(1) + 'px'); document.documentElement.style.setProperty('--aody', k().toFixed(1) + 'px'); }, 60000);
-  addEventListener('dblclick', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
+  /* dubbel klikken of dubbel tikken: always-on aan of uit, en volledig scherm mee */
+  const wissel = () => {
+    hand = !aan(); aod();
+    try { if (hand && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else if (!hand && document.fullscreenElement) document.exitFullscreen(); } catch {}
+  };
+  const negeer = e => e.target.closest && e.target.closest('#tellers, #pins, button, input, form, a');
+  let vorige = { t: 0, x: 0, y: 0 };
+  addEventListener('pointerup', e => {
+    if (e.pointerType !== 'touch' || negeer(e)) return;
+    const nu = performance.now();
+    if (nu - vorige.t < 320 && Math.hypot(e.clientX - vorige.x, e.clientY - vorige.y) < 40) { vorige.t = 0; wissel(); }
+    else vorige = { t: nu, x: e.clientX, y: e.clientY };
+  });
+  addEventListener('dblclick', e => { if (!gsm && !negeer(e)) wissel(); });
   let t; const wek = () => { document.body.classList.remove('stil'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('stil'), 3500); };
   addEventListener('pointermove', wek); addEventListener('pointerdown', wek); wek();
   const DG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'], MD = ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'];
