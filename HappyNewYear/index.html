@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Een pakje voor jou · Kwinten Diddens</title>
+<meta name="claude:search" content="Interactieve nieuwjaarswens. In een besneeuwde betonnen traphal vol kerstverlichting staat een rood 3D-pakje met gouden strik; het stijgt op, draait rond en landt in de sneeuw; klik erop en het vliegt open met vuurwerk en confetti, en Happy New Year met de beste wensen voor 2027 verschijnt. Een digitale nieuwjaarskaart.">
+<meta name="description" content="Er staat een pakje voor je klaar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kwinten Diddens">
+<meta property="og:title" content="Een pakje voor jou">
+<meta property="og:description" content="Klik om het open te maken.">
+<meta property="og:url" content="https://kwintendiddens.be/HappyNewYear/">
+<meta property="og:image" content="https://kwintendiddens.be/HappyNewYear/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17181a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='20' width='52' height='38' rx='4' fill='%23b3121d'/%3E%3Crect x='27' y='20' width='10' height='38' fill='%23e2b354'/%3E%3Cpath d='M32 20C20 2 8 12 32 20C56 12 44 2 32 20' fill='none' stroke='%23e2b354' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/500.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #17181a; color: #f3efe8; overflow: hidden; font: 500 15px/1.4 Montserrat, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  #hal { position: fixed; inset: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s; }
+  .aan canvas { opacity: 1; }
+  #pakje { position: absolute; left: 50%; top: 60%; width: 200px; height: 200px; padding: 0; border: 0; border-radius: 24px; background: none; color: inherit; cursor: pointer; touch-action: manipulation; }
+  #pakje:focus { outline: none; } #pakje:focus-visible { outline: 2px solid #f0cf86; outline-offset: 8px; }
+  .open #pakje { visibility: hidden; }
+  #tip { position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; pointer-events: none; opacity: 0; transition: opacity .8s; text-shadow: 0 1px 10px #000, 0 0 3px #000; }
+  .geland #tip { opacity: 1; } .weg #tip { opacity: 0; }
+  #naam { position: absolute; left: 22px; top: 16px; padding: 6px 0; font: 500 20px "Bodoni Moda", Georgia, serif; letter-spacing: -.02em; color: inherit; text-decoration: none; text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+  #wens { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* zonder WebGL: de foto als achtergrond en de wens als gewone tekst */
+  .plat #hal { background: #17181a url(og.jpg) center/cover; }
+  .plat canvas { display: none; } .plat #tip { opacity: 1; } .plat #pakje { left: 0; top: 0; width: 100%; height: 100%; }
+  .plat.open #hal { background-image: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)), url(og.jpg); } .plat.open #tip { opacity: 0; }
+  .plat.open #wens { width: auto; height: auto; clip-path: none; inset: 30% 20px auto; text-align: center; font-size: 20px; }
+  .plat #wens h1 { font: 500 clamp(48px, 11vw, 140px)/1 "Bodoni Moda", Georgia, serif; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+<main id="hal">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <a id="naam" href="https://kwintendiddens.be/">Kwinten Diddens</a>
+  <button id="pakje" type="button" aria-label="Open het pakje"></button>
+  <p id="tip">Klik op het pakje</p>
+  <div id="wens" aria-live="polite"></div>
+</main>
+
+<script type="module">
+const doc = document.documentElement.classList, $ = id => document.getElementById(id);
+const knop = $('pakje'), tip = $('tip'), hal = $('hal');
+const rust = matchMedia('(prefers-reduced-motion: reduce)').matches, vinger = matchMedia('(hover: none)').matches;
+tip.textContent = vinger ? 'Tik op het pakje' : 'Klik op het pakje';
+const toonWens = () => { $('wens').innerHTML = '<h1>Happy New Year</h1><p>De beste wensen voor 2027</p>'; };
+const plat = e => { console.warn('geen 3D', e); doc.add('plat'); knop.onclick = () => { doc.add('open'); toonWens(); }; };
+
+try { await bouw(); } catch (e) { plat(e); }
+
+async function bouw() {
+const THREE = await import('three');
+const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), zacht = x => { x = cl(x); return x * x * (3 - 2 * x); }, uit = x => 1 - Math.pow(1 - cl(x), 3);
+const mix = (a, b, k) => a + (b - a) * k, kies = r => r[Math.random() * r.length | 0], tussen = (a, b) => a + Math.random() * (b - a);
+const klok = () => window.__t ?? performance.now() / 1000;      // __t: enkel om de animatie stap voor stap te testen
+
+/* ---- de opnamecamera van de foto (zelfde als op de startpagina) ---- */
+const FA = 2576 / 1449, TX = Math.tan(34 * Math.PI / 180), TY = TX / FA, Z0 = 2.2, Z1 = 16;
+const punt = (u, v, z) => V((u - .5) * 2 * TX * z, -(v - .5) * 2 * TY * z, -z);   // plek in de foto (0..1) → ruimte
+const DOOS = punt(.5, .836, 2.95), S = .34;                                       // het pakje: op de besneeuwde hoek van de balustrade
+
+const cv = $('gl'), gl = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; 
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(2 * Math.atan(TY) * 180 / Math.PI, FA, .05, 60);
+const KLEIN = Math.min(innerWidth, innerHeight) < 600;
+
+const laad = src => new Promise((ok, nok) => new THREE.TextureLoader().load(src, ok, undefined, nok));
+const [achter, midden, voor, diep, atlas, strikT, kraagT] = await Promise.all(['achter.webp', 'midden.webp', 'voor.webp', 'diepte.png', 'pakje.webp', 'strik.webp', 'sneeuwkraag.webp'].map(laad));
+await Promise.race([Promise.all([document.fonts.load('500 100px "Bodoni Moda"'), document.fonts.load('500 100px Montserrat')]).catch(() => 0), new Promise(r => setTimeout(r, 2500))]);
+
+/* ================= de hal: drie lagen, verlicht door het vuurwerk ================= */
+const NL = 6, G = { uT: { value: 0 }, uS: { value: new THREE.Vector2() }, uDim: { value: 1 }, uPx: { value: 1 }, uSch: { value: null }, uSchA: { value: 0 }, uTekst: { value: new THREE.Vector4() },
+  uLP: { value: Array.from({ length: NL }, () => V(0, 0, 0)) }, uLC: { value: Array.from({ length: NL }, () => V(0, 0, 0)) } };
+function laag(foto, kanaal, orde) {
+  foto.anisotropy = 4;
+  const m = new THREE.ShaderMaterial({ transparent: orde > 0, depthTest: false, depthWrite: false, uniforms: { ...G, uF: { value: foto }, uD: { value: diep } },
+    vertexShader: `uniform sampler2D uD; varying vec2 vU; varying vec3 vP;
+      void main(){ vec2 e = (uv - .5) * 1.12 + .5; vU = e; float d = texture2D(uD, e).${kanaal};
+        float z = 1. / (${(1 / Z1).toFixed(5)} + d * ${(1 / Z0 - 1 / Z1).toFixed(5)});
+        vP = vec3((e.x - .5) * 2. * ${TX.toFixed(5)} * z, (e.y - .5) * 2. * ${TY.toFixed(5)} * z, -z);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 1.); }`,
+    fragmentShader: `uniform sampler2D uF, uSch; uniform vec3 uLP[${NL}], uLC[${NL}]; uniform float uDim, uSchA, uT; uniform vec4 uTekst; varying vec2 vU; varying vec3 vP;
+      float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float r2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + 1.), f.x), f.y); }
+      void main(){ vec4 f = texture2D(uF, vU); if (f.a < .01) discard;
+        vec3 c = f.rgb * uDim;
+        /* de kerstlampjes twinkelen zacht: enkel de felle, warme pixels, elke plek op zijn eigen moment */
+        float ha = r2(vU * vec2(46., 26.));
+        float la = smoothstep(.62, .92, f.r) * smoothstep(.12, .35, f.r - f.b);
+        c *= 1. + la * ${rust ? '0.' : '.42 * sin(uT * 1.9 + ha * 13.)'};
+        ${orde < 2 ? `vec2 q = (vP.xy / -vP.z - uTekst.xy) / uTekst.zw + .5;        /* zachte schaduw van de tekst op het beton erachter */
+        if (all(greaterThan(q, vec2(0.))) && all(lessThan(q, vec2(1.)))) c *= 1. - texture2D(uSch, q).r * uSchA;` : ''}
+        vec3 l = vec3(0.);
+        for (int i = 0; i < ${NL}; i++) { vec3 r = vP - uLP[i]; l += uLC[i] / (.55 + dot(r, r)); }
+        c += (f.rgb * 1.5 + .012) * l; c = c / (1. + max(vec3(0.), c - .75) * .8);
+        gl_FragColor = vec4(c, f.a); }` });
+  const x = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 320, 180), m); x.renderOrder = orde; x.frustumCulled = false; scene.add(x);
+}
+laag(achter, 'r', 0); laag(midden, 'b', 1); laag(voor, 'g', 3);
+
+/* ================= vallende sneeuw, op drie dieptes ================= */
+function sneeuw(n, zA, zB, orde, dik) {
+  const p = new Float32Array(n * 3), r = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const z = tussen(zA, zB); p.set([tussen(-1, 1) * TX * z * 1.15, tussen(-1, 1), z], i * 3); r.set([Math.random(), Math.random(), Math.random()], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aR', new THREE.BufferAttribute(r, 3));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthTest: orde > 3, depthWrite: false, uniforms: G,
+    vertexShader: `attribute vec3 aR; uniform float uT, uPx; varying float vA;
+      void main(){ float z = position.z, h = 2. * ${TY.toFixed(4)} * z * 1.15; float y = h * .5 - mod(aR.x * h + uT * (.16 + aR.y * .16), h);
+        vec3 p = vec3(position.x + sin(uT * (.4 + aR.z * .6) + aR.x * 6.28) * .09, y, -z);
+        vec4 q = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q;
+        gl_PointSize = max(1.5, uPx * ${dik.toFixed(4)} * (.5 + aR.y) / -q.z); vA = .35 + .5 * aR.z; }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(.9, .94, 1., vA * smoothstep(.5, .12, d)); }` });
+  const x = new THREE.Points(g, m); x.renderOrder = orde; x.frustumCulled = false; scene.add(x); return x;
+}
+const vlokken = [sneeuw(KLEIN ? 220 : 420, 7, 12, .5, .03), sneeuw(KLEIN ? 120 : 220, 3.4, 6, 2.5, .021), sneeuw(KLEIN ? 26 : 46, 1.2, 2.4, 9, .011)];
+if (rust) vlokken.forEach(v => v.visible = false);
+
+/* ================= het pakje ================= */
+/* omgeving voor de glans: donkere hal, koel daklicht en warme lampjes */
+{ const e = new THREE.Scene(), blok = (x, y, z, w, h, d, c, k) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) })); b.position.set(x, y, z); e.add(b); };
+  e.add(new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({ color: '#241d17', side: THREE.BackSide })));
+  blok(-1, 5.6, -3, 7, .2, 5, '#cfe0ff', 7); blok(-8, 1, 3, .2, 5, 3, '#ffc27a', 7); blok(7, 2, 5, .2, 6, 2, '#ffe2b8', 5); blok(0, 3, 9.6, 5, 3, .2, '#fff0dc', 2.4); blok(3, -5.5, 0, 14, .2, 14, '#8d95a5', .9);
+  const p = new THREE.PMREMGenerator(gl); scene.environment = p.fromScene(e, .03).texture; }
+const zon = new THREE.DirectionalLight('#dfe9ff', 1.9); zon.position.copy(DOOS).add(V(-.9, 2.4, 1.1)); zon.target.position.copy(DOOS); zon.castShadow = true;
+zon.shadow.mapSize.set(1024, 1024); Object.assign(zon.shadow.camera, { left: -.6, right: .6, top: .7, bottom: -.6, near: .5, far: 5 }); zon.shadow.radius = 5; zon.shadow.bias = -.0008; zon.shadow.normalBias = .004;
+const lamp = new THREE.PointLight('#ffab58', 1.5, 6); lamp.position.copy(DOOS).add(V(-1, .35, .8)); scene.add(zon, zon.target, lamp);
+
+/* papier met heel lichte vouwtjes */
+const kreuk = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 70; i++) { const a = tussen(0, 6.28), l = tussen(20, 90), px = tussen(0, 256), py = tussen(0, 256); x.strokeStyle = `rgba(${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},.1)`; x.lineWidth = tussen(1, 7);
+    for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { x.beginPath(); x.moveTo(px + ox, py + oy); x.lineTo(px + ox + Math.cos(a) * l, py + oy + Math.sin(a) * l); x.stroke(); } }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const papier = new THREE.MeshPhysicalMaterial({ transparent: true, color: '#a30410', roughness: .46, clearcoat: .55, clearcoatRoughness: .28, bumpMap: kreuk, bumpScale: .22 });
+const goud = new THREE.MeshPhysicalMaterial({ transparent: true, color: '#e3a83c', metalness: .92, roughness: .3, side: THREE.DoubleSide, sheen: .3, sheenColor: '#fff1c4' });
+const binnen = new THREE.MeshStandardMaterial({ transparent: true, color: '#7a0d10', roughness: .9, emissive: '#ff9a3c', emissiveIntensity: 0, side: THREE.DoubleSide });
+/* de maten en de texturen komen uit de foto van het pakje: elke kant is rechtgetrokken en op een echte 3D-doos gezet */
+const [mW, mD, mH, mB, mI] = [1, .9765, .1871, .6494, .0214].map(x => x * S), RUST = -.975;      // RUST: de draai waarin je het pakje ziet zoals op de foto
+const foto = [];                                                                                 // materialen met een foto erop: hun helderheid volgt de hal
+for (const t of [atlas, strikT, kraagT]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }
+const fotoMat = (map, extra) => { const m = new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, ...extra }); foto.push(m); return m; };
+const pak = new THREE.Group(), deksel = new THREE.Group(), HB = mB, HD = mH;
+pak.position.copy(DOOS); pak.rotation.y = RUST; scene.add(pak); pak.add(deksel);
+const zet = (geo, mat, ouder, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; m.renderOrder = 5; ouder.add(m); return m; };
+/* kant uit de atlas (x, y, breedte, hoogte in pixels van 1472×1600) */
+const kant = (r, b, h) => { const g = new THREE.PlaneGeometry(b, h), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (r[0] + u.getX(i) * r[2]) / 1472, 1 - (r[1] + (1 - u.getY(i)) * r[3]) / 1600); return g; };
+const DL = [8, 8, 720, 840], DR = [744, 8, 720, 840], KL = [8, 864, 720, 200], KR = [744, 864, 720, 200], KT = [8, 1080, 480, 480], atlasMat = fotoMat(atlas);
+const mantel = (ouder, w, d, h, y, l, r) => { for (const [t, b, x, z, a] of [[l, w, 0, d / 2, 0], [r, d, w / 2, 0, Math.PI / 2], [l, w, 0, -d / 2, Math.PI], [r, d, -w / 2, 0, -Math.PI / 2]]) zet(kant(t, b, h), atlasMat, ouder, x, y + h / 2, z).rotation.y = a; };
+/* de doos is hol: vier wanden van papier met daarop de foto */
+const bw = mW - 2 * mI, bd = mD - 2 * mI, DW = S * .03, E0 = S * .002;
+for (const [x, z, w, d] of [[0, bd / 2 - DW / 2 - E0, bw - 2 * E0, DW], [0, -bd / 2 + DW / 2 + E0, bw - 2 * E0, DW], [bw / 2 - DW / 2 - E0, 0, DW, bd - 2 * E0], [-bw / 2 + DW / 2 + E0, 0, DW, bd - 2 * E0]]) zet(new RoundedBoxGeometry(w, HB, d, 2, S * .006), papier, pak, x, HB / 2, z);
+const gloed = zet(new THREE.PlaneGeometry(bw * .95, bd * .95), binnen, pak, 0, HB * .5, 0); gloed.rotation.x = -Math.PI / 2;
+mantel(pak, bw, bd, HB, 0, DL, DR);
+zet(new THREE.BoxGeometry(mW - 2 * E0, HD - E0, mD - 2 * E0), papier, deksel, 0, HD / 2 - E0, 0);
+mantel(deksel, mW, mD, HD, 0, KL, KR);
+{ const t = zet(kant(KT, mW, mD), atlasMat, deksel, 0, HD + E0, 0); t.rotation.x = -Math.PI / 2; }
+/* de strik van de foto, op een vlak dat naar de kijker staat; hoekpunten in doosruimte */
+const fotoVlak = (h, mat, ouder, dy = 0) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(h.flatMap(p => [p[0] * S, p[1] * S - dy, p[2] * S]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0], 2)); g.setIndex([0, 2, 1, 1, 2, 3]); const m = new THREE.Mesh(g, mat); m.renderOrder = 5; ouder.add(m); return m; };
+const strikFoto = fotoVlak([[-0.4192, 1.4206, 0.4387], [0.2745, 1.4146, -0.5926], [-0.3276, 0.7865, 0.5039], [0.366, 0.7805, -0.5273]], fotoMat(strikT, { side: THREE.DoubleSide, depthTest: false, depthWrite: false }), deksel, mB); strikFoto.userData.plus = .1;
+const kraagG = new THREE.Group(); kraagG.position.copy(DOOS); kraagG.rotation.y = RUST; scene.add(kraagG);
+const kraag = fotoVlak([[0.0498, 0.3226, 1.003], [0.9649, 0.3147, -0.3575], [0.1162, -0.1371, 1.0503], [1.0312, -0.145, -0.3102]], fotoMat(kraagT, { depthTest: false, depthWrite: false, opacity: 0 }), kraagG); kraag.renderOrder = 5.3;
+{ /* dezelfde lintstof op de 3D-strik, die je ziet terwijl het pakje ronddraait */
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160; const x = c.getContext('2d'); x.translate(0, 160); x.rotate(-Math.PI / 2); x.drawImage(atlas.image, 520, 1080, 160, 480, 0, 0, 160, 512);
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.MirroredRepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; Object.assign(goud, { map: t, metalness: .25, roughness: .5 }); goud.color.setRGB(1.25, 1.42, 1.6); goud.sheen = 0; }
+
+/* lint langs een kromme: punten (naar buiten, omhoog), breedte per punt, een tikje bol */
+function lint(pts, breedte, dicht) {
+  const k = new THREE.CatmullRomCurve3(pts.map(p => V(p[0], p[1], 0)), false, 'centripetal'), n = 56, m = 8, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, p = k.getPoint(t), r = k.getTangent(t), b = breedte(t);
+    for (let j = 0; j <= m; j++) { const s = j / m * 2 - 1, bol = (1 - s * s) * b * .1 + Math.cos(s * 9) * b * .012; pos.push(p.x - r.y * bol, p.y + r.x * bol, s * b / 2); uv.push(t * 3, j / m); } }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+const strik = new THREE.Group(); strik.position.y = HD; strik.scale.setScalar(S); strik.rotation.y = -RUST + .1; deksel.add(strik);
+const lus = (r, h, b, draai, kantel) => { const l = zet(lint([[0, .05], [r * .3, h * .62], [r * .7, h], [r, h * .78], [r * .97, h * .4], [r * .6, h * .2], [0, .035]], t => b * (.42 + .58 * Math.pow(Math.sin(Math.PI * cl(t, .001, .999)), .55))), goud, strik); l.rotation.set(0, draai, kantel, 'YXZ'); };
+lus(.52, .3, .27, .1, .02); lus(.52, .3, .27, Math.PI - .1, .02);
+lus(.47, .34, .22, .5, .5); lus(.47, .34, .22, Math.PI - .5, .5);
+lus(.4, .2, .22, -.42, -.02); lus(.4, .2, .22, Math.PI + .42, -.02);
+for (const [a, l] of [[-.5, .6], [Math.PI + .5, .62]]) { const s = zet(lint([[0, .05], [l * .3, .12], [l * .62, .045], [l * .85, .035], [l, .06]], t => .16 * (.5 + .5 * Math.min(1, t * 3))), goud, strik); s.rotation.y = a; }
+{ const kn = zet(lint([[-.085, .02], [-.09, .1], [-.045, .155], [.045, .155], [.09, .1], [.085, .02]], () => .2), goud, strik); kn.position.set(0, .015, .05); kn.scale.setScalar(1.15);
+  const kern = zet(new THREE.SphereGeometry(.1, 32, 20), goud, strik, 0, .09, .05); kern.scale.set(.72, .62, .95); }
+
+/* schaduw op de sneeuw */
+let schaduw;
+{ const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 18, 64, 64, 62); g.addColorStop(0, 'rgba(12,8,8,.92)'); g.addColorStop(.45, 'rgba(14,9,9,.6)'); g.addColorStop(1, 'rgba(14,9,9,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(S * 1.95, S * 1.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  s.rotation.x = -Math.PI / 2; s.position.copy(DOOS).add(V(.02, 0, 0)); s.renderOrder = 4; scene.add(s); schaduw = s; }
+
+/* ================= vuurwerk ================= */
+const SP = KLEIN ? 90 : 150, ST = 13, RK = 110, KLEUR = { goud: V(1, .68, .25), rood: V(1, .16, .13), ivoor: V(1, .88, .7), ijs: V(.45, .72, 1) };
+const salvo = Array.from({ length: 9 }, () => {
+  const n = SP * ST + RK, r = new Float32Array(n * 4), q = new Float32Array(n * 3); let o = 0;
+  for (let i = 0; i < SP; i++) { const y = 1 - 2 * (i + .5) / SP, a = i * 2.39996, s = Math.sqrt(1 - y * y), sn = tussen(.82, 1.08), f = Math.random();
+    for (let j = 0; j < ST; j++, o++) { r.set([Math.cos(a) * s * sn, y * sn, Math.sin(a) * s * sn, j / ST], o * 4); q.set([f, 0, 0], o * 3); } }
+  for (let i = 0; i < RK; i++, o++) { r.set([tussen(-1, 1), tussen(-1, 1), tussen(-1, 1), i / RK], o * 4); q.set([Math.random(), 1, 0], o * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q, 3)); g.setAttribute('aR', new THREE.BufferAttribute(r, 4));
+  const u = { uPx: G.uPx, uA: { value: -1 }, uV: { value: V(0, 0, 0) }, uN: { value: V(0, 0, 0) }, uK: { value: V(1, 1, 1) }, uK2: { value: V(1, 1, 1) }, uKr: { value: 1 }, uWil: { value: 0 }, uStijg: { value: .8 }, uLeef: { value: 2 } };
+  const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u,
+    vertexShader: `attribute vec4 aR; uniform float uPx, uA, uKr, uWil, uStijg, uLeef; uniform vec3 uV, uN, uK, uK2; varying vec4 vC;
+      vec3 baan(float k){ vec3 p = mix(uV, uN, k); p.y = mix(uV.y, uN.y, 1. - (1. - k) * (1. - k)); return p; }
+      void main(){ float f = position.x, a = 0., m = 1.; vec3 p; vec3 c;
+        if (position.y > .5) {                                     /* de vuurpijl met zijn vonkenstaart */
+          float lag = aR.w * .34, t = uA - lag; float k = t / uStijg; p = baan(clamp(k, 0., 1.)) + aR.xyz * lag * .1 - vec3(0., lag * lag * 1.2, 0.);
+          a = (k > 0. && k < 1.) ? pow(1. - aR.w, 1.6) : 0.; m = .03 * (1. - aR.w * .6); c = mix(vec3(1., .95, .85), vec3(1., .55, .2), aR.w);
+        } else {                                                    /* de vonken na de knal */
+          float t = uA - uStijg - aR.w * mix(.2, .5, uWil); float L = uLeef * (.72 + f * .42), w = 1.9; t = max(t, 0.);
+          p = uN + aR.xyz * uKr * (1. - exp(-w * t)) - vec3(0., mix(.16, .34, uWil) * t * t, 0.);
+          float q = clamp(t / L, 0., 1.); a = mix(.18, 1., smoothstep(0., .4, t)) * ( uA > uStijg ? pow(1. - q, 1.5) * pow(1. - aR.w, 1.3) * .75 : 0.);
+          a *= mix(1., .35 + .65 * step(.5, fract(f * 17. + uA * (5. + f * 6.))), smoothstep(.45, .8, q));
+          m = .062 * (1. - aR.w * .62) * (1. - q * .35); c = mix(vec3(1., .97, .9), f > .55 ? uK2 : uK, smoothstep(0., .22, q)); }
+        vec4 v = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_PointSize = a <= .003 ? 0. : clamp(uPx * m / -v.z, 1.5, 40.); vC = vec4(c, a); }`,
+    fragmentShader: `varying vec4 vC; void main(){ if (vC.a <= .003) discard; float d = length(gl_PointCoord - .5) * 2.; float k = exp(-d * d * 5.) - .0067; gl_FragColor = vec4(vC.rgb * vC.a * (k * 1.25 + smoothstep(.35, 0., d) * .8), 1.); }` });
+  const p = new THREE.Points(g, m); p.frustumCulled = false; p.visible = false; scene.add(p); return { p, u, t0: -99, eind: 0 };
+});
+let kiesS = 0;
+const MOND = () => pak.localToWorld(V(0, HB * .9, 0));
+function pijl(t, u, v, z, soort = kies(['goud', 'rood', 'ivoor', 'goud', 'ijs']), groot = 1) {
+  const s = salvo[kiesS++ % salvo.length], q = s.u, wil = soort === 'goud' && Math.random() < .55;
+  s.t0 = t; q.uV.value.copy(MOND()); q.uN.value.copy(punt(u, v, z)); q.uK.value.copy(KLEUR[soort]); q.uK2.value.copy(KLEUR[kies(soort === 'goud' ? ['goud', 'ivoor'] : ['goud', soort, 'ivoor'])]);
+  q.uKr.value = tussen(.95, 1.3) * groot * z / 5.2 * (cam.aspectScherm < .8 ? .72 : 1); q.uWil.value = wil ? 1 : 0; q.uStijg.value = tussen(.62, .85); q.uLeef.value = wil ? 2.9 : 1.9; s.eind = q.uStijg.value + q.uLeef.value * 1.2 + .4;
+  s.p.renderOrder = z > 6.2 ? .8 : 2.2;                               // ver vuurwerk zit achter de trap, dichter vuurwerk ervoor
+}
+
+/* ================= confetti ================= */
+const PAL = ['#e9b44c', '#f6dc9a', '#c9151f', '#c9151f', '#f4eee2', '#e9b44c', '#8f0f16'].map(c => new THREE.Color(c));
+function confetti(n, regen) {
+  const b = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = b.index; g.attributes.position = b.attributes.position; g.instanceCount = n;
+  const v = new Float32Array(n * 3), r = new Float32Array(n * 4), c = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    if (regen) { const z = tussen(1.7, 5); v.set([tussen(-1, 1) * TX * z * 1.1, 0, -z], i * 3); }
+    else { const a = tussen(0, 6.283), s = Math.pow(Math.random(), .7) * 2.5; v.set([Math.cos(a) * s * 1.25, tussen(2.2, 5.6), Math.sin(a) * s * .75 - .3], i * 3); }
+    r.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4); kies(PAL).toArray(c, i * 3); }
+  g.setAttribute('aV', new THREE.InstancedBufferAttribute(v, 3)); g.setAttribute('aR', new THREE.InstancedBufferAttribute(r, 4)); g.setAttribute('aC', new THREE.InstancedBufferAttribute(c, 3));
+  const u = { uA: { value: -1 }, uO: { value: V(0, 0, 0) }, uIn: { value: 0 } };
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, uniforms: u,
+    vertexShader: `attribute vec3 aV, aC; attribute vec4 aR; uniform float uA, uIn; uniform vec3 uO; varying vec3 vC, vN; varying float vA;
+      mat3 as(vec3 u, float a){ float c = cos(a), s = sin(a); vec3 t = u * (1. - c); return mat3(t.x*u.x+c, t.x*u.y+s*u.z, t.x*u.z-s*u.y, t.x*u.y-s*u.z, t.y*u.y+c, t.y*u.z+s*u.x, t.x*u.z+s*u.y, t.y*u.z-s*u.x, t.z*u.z+c); }
+      void main(){ float t = max(uA - aR.w * .1, 0.), k = 1.75, val = .3 + aR.x * .32; vec3 p;
+        ${regen ? `float h = 2. * ${TY.toFixed(4)} * -aV.z * 1.2; float weg = t * val * .75 - aR.y * h; p = vec3(aV.x, h * .5 - mod(weg, h), aV.z); vA = uIn * step(0., weg);`
+        : `float e = (1. - exp(-k * t)) / k; p = uO + aV * e - vec3(0., val * (t - e), 0.); vA = step(.001, t);`}
+        float zw = min(t * .5, 1.); p.x += sin(t * (1.1 + aR.y * 1.6) + aR.z * 6.28) * .11 * zw; p.z += cos(t * (.9 + aR.z) + aR.y * 6.28) * .08 * zw;
+        mat3 R = as(normalize(aR.xyz - .5 + .001), t * (2.5 + aR.w * 5.) + aR.x * 6.28);
+        vec3 q = position * vec3(.02, .031, 1.) * (.7 + aR.z * .6); q.z = q.y * q.y * 9.;
+        vN = R * vec3(0., 0., 1.); vC = aC; vec4 w = viewMatrix * vec4(p + R * q, 1.); vA *= smoothstep(-.35, -.7, w.z); gl_Position = projectionMatrix * w; }`,
+    fragmentShader: `varying vec3 vC, vN; varying float vA; void main(){ if (vA < .02) discard; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+        float l = .42 + .6 * max(0., dot(n, normalize(vec3(-.35, .75, .55)))) + 1.1 * pow(max(0., dot(n, normalize(vec3(-.2, .45, .87)))), 14.);
+        gl_FragColor = vec4(pow(vC * l, vec3(.4545)), vA); }` });
+  const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.renderOrder = 6; x.visible = false; scene.add(x); return { x, u, t0: 1e9 };
+}
+const NC = KLEIN ? 170 : 300, knal = [confetti(NC), confetti(NC), confetti(NC)], regen = confetti(KLEIN ? 40 : 80, true); let kiesK = 0;
+const strooi = t => { const k = knal[kiesK++ % 3]; k.t0 = t; k.u.uO.value.copy(MOND()); };
+
+/* ================= opstuivende sneeuw bij de landing ================= */
+const stuif = (() => { const n = KLEIN ? 170 : 300, p = new Float32Array(n * 3), r = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const a = tussen(0, 6.283), s = tussen(.25, 1.25); p.set([Math.cos(a) * s, tussen(.2, 1.5), Math.sin(a) * s], i * 3); r.set([a, Math.random(), Math.random()], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aR', new THREE.BufferAttribute(r, 3));
+  const u = { uPx: G.uPx, uA: { value: -1 }, uO: { value: DOOS } }, m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: u,
+    vertexShader: `attribute vec3 aR; uniform float uPx, uA; uniform vec3 uO; varying float vA; void main(){ float t = max(uA, 0.), e = (1. - exp(-3.2 * t)) / 3.2;
+      vec3 p = uO + vec3(cos(aR.x), 0., sin(aR.x)) * ${(S * .55).toFixed(3)} + position * e * vec3(1.3, 1., 1.) - vec3(0., .42 * t * t, 0.);
+      float w = step(.72, aR.y); vec4 q = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q; gl_PointSize = uPx * mix(.006 + aR.z * .009, .1 + t * .16, w) / -q.z;
+      vA = step(0., uA) * mix(.95, .13, w) * (1. - smoothstep(.35 + aR.z * .5, 1. + aR.z * .7, t)); }`,
+    fragmentShader: `varying float vA; void main(){ if (vA < .005) discard; float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(.86, .9, 1., vA * smoothstep(1., .1, d)); }` });
+  const x = new THREE.Points(g, m); x.renderOrder = 5.4; x.frustumCulled = false; scene.add(x); return { x, u }; })();
+
+/* ================= de letters ================= */
+const letters = [], TZ = 4.2, schaduwC = document.createElement('canvas'); schaduwC.width = 1024; schaduwC.height = 512;
+G.uSch.value = new THREE.CanvasTexture(schaduwC); let onder;
+const LET = 'attribute float x;';
+function letterVlak(tekst, font, px, pad) {                             // één stukje tekst als vlak, 1 eenheid = 1 fontgrootte
+  const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = font.replace('$', px); const w = x.measureText(tekst).width; c.width = Math.ceil(w + pad * 2 * px); c.height = Math.ceil(px * 1.5);
+  x.font = font.replace('$', px); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.fillText(tekst, pad * px, px * 1.05);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+  const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { uX: { value: t }, uA: { value: 0 }, uGl: { value: -9 }, uT: G.uT },
+    vertexShader: `varying vec2 vU; varying float vX; void main(){ vU = uv; vec4 w = modelMatrix * vec4(position, 1.); vX = w.x / -w.z + w.y / -w.z * .5; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform sampler2D uX; uniform float uA, uT; varying vec2 vU; varying float vX;
+      void main(){ float a = texture2D(uX, vU).a * uA; if (a < .004) discard;
+        vec3 c = mix(vec3(.93, .72, .38), vec3(1., .975, .93), smoothstep(.26, .56, vU.y));      /* ivoor met een gouden gloed van onder */
+        c += .35 * smoothstep(.1, 0., abs(vX - (mod(uT * .32, 2.6) - 1.1)));
+        gl_FragColor = vec4(c, a); }` });
+  const v = new THREE.Mesh(new THREE.PlaneGeometry(c.width / px, c.height / px), m); v.renderOrder = 5.5; v.visible = false; v.material.depthTest = true; scene.add(v);
+  return { v, b: w / px, basis: 1.05 - .75 };                          // basis: zo ver ligt de grondlijn onder het midden
+}
+const REGEL = ['Happy', 'New', 'Year'], FT = '500 $px "Bodoni Moda", Georgia, serif', meet = document.createElement('canvas').getContext('2d');
+REGEL.forEach((w, wi) => [...w].forEach((ch, i) => { const l = letterVlak(ch, FT, KLEIN ? 256 : 384, .2); meet.font = FT.replace('$', 200); l.x0 = meet.measureText(w.slice(0, i + 1)).width / 200 - l.b; l.w = wi; l.spin = tussen(-1, 1); letters.push(l); }));
+const WB = REGEL.map(w => meet.measureText(w).width / 200);
+onder = letterVlak('De beste wensen voor 2027', '500 $px Montserrat, sans-serif', 96, .2);
+
+/* ================= beeldkader: een uitsnede van de foto, van dicht bij het pakje naar de hele hal ================= */
+let W, H, asp, kSluit, kOpen;
+function maat() {
+  W = hal.clientWidth; H = hal.clientHeight; asp = W / H; cam.aspectScherm = asp;
+  gl.setPixelRatio(Math.min(devicePixelRatio || 1, KLEIN || W > 1500 ? 1.5 : 2)); gl.setSize(W, H, false);
+  const vol = Math.min(1, FA / asp) / 1.05, dicht = Math.min(vol, asp < .8 ? .74 : .6);
+  kOpen = { h: vol, y: Math.min(Math.max(.5, .945 - vol / 2), .985 - vol / 2 + (vol > .94 ? .02 : 0)) };
+  kSluit = { h: dicht, y: Math.min(.735, .985 - dicht / 2) };
+  /* tekst: één regel op breed scherm, twee regels op een gsm */
+  const twee = asp < 1.05, br = kOpen.h * asp / FA, bx = br * (twee ? .84 : .7) * 2 * TX * TZ, sp = .24;
+  const rijen = twee ? [[0], [1, 2]] : [[0, 1, 2]], rb = rijen.map(r => r.reduce((a, w) => a + WB[w], 0) + sp * (r.length - 1));
+  const fs = Math.min(bx / Math.max(...rb), kOpen.h * .3 * 2 * TY * TZ), rh = fs * .98, top = kOpen.y - kOpen.h / 2;
+  const midY = punt(.5, top + kOpen.h * (twee ? .34 : .36), TZ).y;
+  rijen.forEach((r, ri) => { let x = -rb[ri] * fs / 2; for (const w of r) { for (const l of letters) if (l.w === w) { l.doel = V(x + (l.x0 + l.b / 2) * fs, midY + ((rijen.length - 1) / 2 - ri) * rh - fs * .3 + l.v.geometry.parameters.height * 0 + l.basis * fs, -TZ); l.s = fs; } x += (WB[w] + sp) * fs; } });
+  const so = Math.min(fs * (twee ? .2 : .19), bx / onder.b); onder.s = Math.max(so, bx * (twee ? .92 : .46) / onder.b); onder.doel = V(0, midY - (rijen.length - 1) / 2 * rh - fs * .3 - fs * .2 - onder.s * 1.25 + onder.basis * onder.s, -TZ);
+  /* zachte schaduw van de hele tekst */
+  const x = schaduwC.getContext('2d'), hoog = rh * (rijen.length + 1.6), breed = Math.max(...rb) * fs * 1.3, sx = 1024 / breed, sy = 512 / hoog, cy = midY - fs * .1;
+  x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 512); x.save(); x.filter = 'blur(16px)'; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.translate(512, 256); x.scale(sx, sy);
+  letters.forEach(l => { x.font = FT.replace('$px', fs * 100 + 'px'); x.save(); x.scale(.01, .01); x.fillText(REGEL[l.w][letters.filter(q => q.w === l.w).indexOf(l)], (l.doel.x - l.b / 2 * fs) * 100, -(l.doel.y - l.basis * fs - cy) * 100); x.restore(); });
+  x.font = '500 ' + onder.s * 100 + 'px Montserrat, sans-serif'; x.scale(.01, .01); x.textAlign = 'center'; x.fillText('De beste wensen voor 2027', 0, -(onder.doel.y - onder.basis * onder.s - cy) * 100); x.restore();
+  G.uSch.value.needsUpdate = true; G.uTekst.value.set(0, (cy - fs * .1) / TZ, breed / TZ, hoog / TZ);
+}
+addEventListener('resize', maat); maat();
+function kader(k) {
+  const h = mix(kSluit.h, kOpen.h, k), y = mix(kSluit.y, kOpen.y, k), w = h * asp / FA, E = 1000;
+  cam.setViewOffset(E * FA, E, (.5 - w / 2) * E * FA, (y - h / 2) * E, w * E * FA, h * E);
+  G.uPx.value = H * gl.getPixelRatio() / (2 * TY * h); G.uS.value.set(W, H);
+}
+
+/* ================= bediening ================= */
+let T0 = klok(), tO = 1e9, volgende = 1e9, zweef = 0, zweefD = 0, wensKlaar = false; const muis = { x: 0, y: 0 }, par = { x: 0, y: 0 };
+hal.addEventListener('pointermove', e => { muis.x = e.clientX / W * 2 - 1; muis.y = e.clientY / H * 2 - 1; });
+knop.addEventListener('pointerenter', () => zweefD = 1); knop.addEventListener('pointerleave', () => zweefD = 0);
+const POP = rust ? 0 : .85, LAND = rust ? 0 : 4.4, VAN = punt(.5, 1.13, 4), TOP = punt(.5, .645, 3.5), programma = [];
+knop.addEventListener('click', e => {
+  if (tO < 1e8) return; e.stopPropagation(); tO = Math.max(klok(), T0 + LAND + .15); doc.add('open', 'weg'); setTimeout(toonWens, 900 + (tO - klok()) * 1000);
+  if (rust) return;
+  const p = tO + POP, sm = asp < .8, X = u => sm ? .5 + (u - .5) * .42 : u;
+  programma.push([p, () => strooi(p)], [p + .1, () => strooi(p + .1)], [p + .9, () => strooi(p + .9)]);
+  [[.05, .3, .2, 5, 'goud', 1.15], [.2, .7, .17, 5.2, 'rood', 1.1], [.55, .5, .14, 7.4, 'ivoor', 1.2], [.95, .22, .36, 5.6, 'ijs', .9], [1.25, .78, .34, 5, 'goud', 1.1], [1.7, .42, .12, 6.8, 'rood', 1.1], [2.1, .62, .22, 5, 'goud', 1.2]]
+    .forEach(([d, u, v, z, s, g]) => programma.push([p + d, () => pijl(p + d, X(u), v, z, s, g)]));
+  volgende = p + 3; setTimeout(() => { tip.textContent = vinger ? 'Tik ergens voor meer vuurwerk' : 'Klik ergens voor meer vuurwerk'; doc.remove('weg'); setTimeout(() => doc.add('weg'), 6000); }, 6500);
+});
+/* daarna: elke klik schiet een vuurpijl af naar die plek */
+hal.addEventListener('click', e => { if (rust || klok() < tO + POP + 1.5 || e.target.closest('a')) return;
+  const h = kOpen.h, w = h * asp / FA, t = klok(); pijl(t, .5 + (e.clientX / W - .5) * w, kOpen.y + (e.clientY / H - .5) * h, tussen(4.6, 5.8), undefined, 1.1); if (Math.random() < .35) strooi(t); });
+
+/* ================= elk beeld ================= */
+const q0 = new THREE.Quaternion(), AS = V(-Math.sin(RUST), 0, Math.cos(RUST)), OP = V(0, 1, 0),     // het deksel rolt om de kijkas, zo blijft de strik van de foto kloppen
+  doelP = V(0, 0, 0), tmp = V(0, 0, 0);
+function beeld(nu) {
+  const t = nu - T0, o = nu - tO, p = o - POP, open = o >= 0; G.uT.value = t;
+  par.x += (muis.x - par.x) * .05; par.y += (muis.y - par.y) * .05; zweef += (zweefD - zweef) * .1;
+  kader(rust ? (open ? 1 : 0) : zacht((o - .55) / 1.75));
+  const zw = rust ? 0 : Math.sin(t * .35) * .03, inz = rust ? 0 : (1 - uit(t / 2.4)) * .3;
+  cam.position.set(par.x * .16 + zw, -par.y * .07, inz); cam.lookAt(par.x * .04 + zw * .3, -par.y * .02, -8); cam.updateMatrixWorld();
+
+  /* aankomst: van achter de balustrade omhoog, een paar keer rond, en dan landen in de sneeuw */
+  const op = zacht((t - .5) / 1.6), neer = Math.pow(cl((t - LAND + 1.05) / 1.05), 2.1), draai = rust ? 0 : (1 - uit((t - .5) / (LAND - .9))) * Math.PI * 4, l = t - LAND, geland = rust || l >= 0;
+  if (geland) pak.position.copy(DOOS); else { pak.position.lerpVectors(VAN, TOP, op); pak.position.y += Math.sin(Math.max(0, t - 1.6) * 2.4) * .02; if (neer > 0) pak.position.lerp(DOOS, neer); }
+  pak.rotation.set(geland ? 0 : .1 * op * (1 - neer), RUST - draai, 0);
+  const orde = geland || t > LAND - 1.05 ? 5 : 2.6; if (pak.userData.orde !== orde) { pak.userData.orde = orde; pak.traverse(m => { if (m.isMesh) m.renderOrder = orde + (m.userData.plus || 0); }); }
+  const echt = rust ? 1 : zacht((.42 - draai) / .3); strikFoto.visible = echt > .01; strikFoto.material.opacity = echt; strik.visible = echt < .99; goud.opacity = echt > .5 ? 2 - 2 * echt : 1;
+  schaduw.material.opacity = geland ? 1 : neer * neer; const kr = rust ? 1 : cl(l / .22); kraag.visible = kr > 0; kraag.material.opacity = kr; kraagG.scale.set(1, mix(.5, 1, uit(kr)), 1); stuif.u.uA.value = rust ? -1 : l; stuif.x.visible = l > 0 && l < 2;
+  if (geland && !tip.dataset.klaar) { tip.dataset.klaar = 1; doc.add('geland'); }
+
+  /* het pakje: huppelt af en toe, siddert na de klik, en dan vliegt het deksel eraf */
+  let rek = 1, rz = 0, dy = 0;
+  if (!open && !rust && geland) { rek = 1 - Math.cos(l * 21) * .13 * Math.exp(-l * 6); const c = (l - 2) % 4.2; if (l > 2 && c < .9) { rz = Math.sin(c * 24) * .022 * Math.exp(-c * 3.5); dy = Math.abs(Math.sin(c * 14)) * .02 * Math.exp(-c * 3.5) * S * 2; } rz += zweef * Math.sin(t * 9) * .01; dy += zweef * .012; }
+  else if (open && p < 0) { const k = o / POP; rz = Math.sin(o * 52) * .045 * k; rek = 1 - .13 * zacht((k - .55) / .45); dy = Math.abs(Math.sin(o * 30)) * .02 * k * S * 2; }
+  else if (open && !rust) rek = 1 + Math.sin(p * 17) * .16 * Math.exp(-p * 5.5);
+  pak.scale.set(1 / Math.sqrt(rek), rek, 1 / Math.sqrt(rek)); pak.rotation.z = rz;
+  deksel.position.set(0, HB + dy, 0); deksel.rotation.set(0, 0, 0); deksel.visible = true;
+  if (p >= 0) { if (rust) deksel.visible = false; else { const a = p; deksel.position.set(Math.cos(RUST) * a * .95, HB + a * 3.5 - a * a * 2.7, Math.sin(RUST) * a * .95).addScaledVector(AS, a * .42); deksel.rotation.set(0, 0, 0); deksel.quaternion.setFromAxisAngle(AS, -a * 3.4).multiply(q0.setFromAxisAngle(OP, Math.sin(a * 2.6) * .3)); deksel.visible = a < 2.4; } }
+  const licht = open ? (p < 0 ? Math.pow(o / POP, 2) * .5 : .55 + 1.6 * Math.exp(-p * 1.6)) : 0; binnen.emissiveIntensity = licht * 2.2; lamp.intensity = 1.5 + licht * .5;
+
+  /* programma en losse pijlen */
+  for (let i = programma.length - 1; i >= 0; i--) if (programma[i][0] <= nu) programma.splice(i, 1)[0][1]();
+  if (nu > volgende) { const s = asp < .8 ? .42 : 1; pijl(nu, .5 + tussen(-.32, .32) * s, tussen(.1, .34), tussen(4.6, 7.6)); volgende = nu + (p < 16 ? tussen(.45, 1.2) : tussen(2.5, 5)); }
+
+  /* lichten in de hal: de doos en de recentste knallen */
+  G.uLP.value.forEach((v, i) => G.uLC.value[i].set(0, 0, 0));
+  if (licht) { G.uLP.value[0].copy(DOOS).add(V(0, HB + .12, .05)); G.uLC.value[0].set(1, .6, .25).multiplyScalar(licht * .75); }
+  let li = 1;
+  for (const s of salvo) { const a = nu - s.t0; s.p.visible = a >= 0 && a < s.eind; if (!s.p.visible) continue; s.u.uA.value = a; const b = a - s.u.uStijg.value;
+    if (b > 0 && b < 2 && li < NL) { G.uLP.value[li].copy(s.u.uN.value); G.uLC.value[li++].copy(s.u.uK.value).multiplyScalar(1.05 * Math.exp(-b * 2.6) * Math.min(1, b * 25)); } }
+  G.uDim.value = mix(1, .4, zacht((o - .2) / 1.6)); { const f = mix(.92, .66, zacht((p - .8) / 1.5)) + Math.min(.12, licht * .06); foto.forEach(m => m.color.setScalar(f)); kraag.material.color.setRGB(f * .8, f * .87, f * .97); } scene.environmentIntensity = mix(.85, .5, zacht((p - .8) / 1.5)); zon.intensity = mix(1.7, .9, zacht((p - .8) / 1.5));
+  for (const k of knal) { const a = nu - k.t0; k.x.visible = a > 0 && a < 14; k.u.uA.value = a; }
+  regen.x.visible = !rust && p > 2.5; regen.u.uA.value = p - 2.5; regen.u.uIn.value = 1;
+
+  /* letters stijgen op uit de doos naar hun plek */
+  if (open && p > -.01) { tmp.copy(MOND());
+    letters.forEach((l, i) => { const k = rust ? zacht(p / 1) : cl((p - .4 - i * .07) / 1.35), e = rust ? 1 : 1 - Math.pow(1 - k, 3.2), v = l.v; v.visible = k > 0; if (!v.visible) return;
+      const na = rust ? 0 : Math.sin(t * .9 + i * .55) * .012 * k;
+      v.position.lerpVectors(tmp, l.doel, e); v.position.y += Math.sin(Math.PI * e) * .22 + na; v.scale.setScalar(l.s * mix(.06, 1, e) * (1 + Math.sin(Math.PI * cl(k * 1.15 - .15)) * .12)); v.rotation.set((1 - e) * l.spin * 2, (1 - e) * 4 * l.spin, (1 - e) * l.spin * 1.6); v.material.uniforms.uA.value = rust ? k : cl(k * 6); });
+    const ko = zacht((p - (rust ? .4 : 2.1)) / 1.1); onder.v.visible = ko > 0; onder.v.position.copy(onder.doel); onder.v.position.y -= (1 - ko) * .08; onder.v.scale.setScalar(onder.s); onder.v.material.uniforms.uA.value = ko; G.uSchA.value = .72 * zacht((p - 1) / 1.2); }
+
+  /* de knop volgt het pakje op het scherm */
+  if (!open) { const m = tmp.copy(DOOS).add(V(0, S * .6, 0)).project(cam), r = H * S * 1.7 / (2 * TY * 2.95 * kSluit.h); knop.style.cssText = `left:${((m.x + 1) / 2 * W - r / 2).toFixed(1)}px;top:${((1 - m.y) / 2 * H - r / 2).toFixed(1)}px;width:${r.toFixed(0)}px;height:${r.toFixed(0)}px`; }
+  gl.render(scene, cam);
+}
+window.__beeld = beeld;
+beeld(klok()); T0 = klok(); doc.add('aan');
+if (!window.__t) gl.setAnimationLoop(() => beeld(klok()));
+}
+</script>
+</body>
+</html>
