@@ -1902,10 +1902,10 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   #tellers { position: fixed; z-index: 40; top: 14px; bottom: 14px; left: 14px; width: min(340px, calc(100vw - 28px)); display: flex; flex-direction: column; gap: 12px; padding: 18px;
     border-radius: 22px; background: rgba(28,30,33,.62); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); border: 1px solid rgba(255,255,255,.12);
     color: #efebe4; font: 400 13px "Montserrat", system-ui, sans-serif; box-shadow: 0 30px 80px rgba(0,0,0,.45); cursor: auto !important;
-    /* de lens zwelt open tot het paneel: een cirkel op de plek van de lens die groeit */
-    clip-path: circle(0px at var(--ox, 0px) var(--oy, 50%)); visibility: hidden; transition: clip-path .7s cubic-bezier(.3,.7,.2,1), visibility 0s .7s; }
+    /* het paneel schuift gewoon in van links */
+    transform: translateX(calc(-100% - 24px)); visibility: hidden; transition: transform .5s cubic-bezier(.3,.7,.2,1), visibility 0s .5s; }
   #tellers * { cursor: auto !important; } #tellers button { cursor: pointer !important; }
-  #tellers.open { clip-path: circle(150vmax at var(--ox, 0px) var(--oy, 50%)); visibility: visible; transition: clip-path .75s cubic-bezier(.3,.7,.2,1), visibility 0s; }
+  #tellers.open { transform: none; visibility: visible; transition: transform .5s cubic-bezier(.3,.7,.2,1), visibility 0s; }
   .tl-kop { display: flex; align-items: center; justify-content: space-between; font: 600 10px "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: rgba(239,235,228,.6); }
   .tl-x { border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; padding: 0 2px; }
   .tl-lijst { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
