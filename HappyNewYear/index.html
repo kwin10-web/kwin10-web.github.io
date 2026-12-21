@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Een pakje voor jou · Kwinten Diddens</title>
-<meta name="claude:search" content="Interactieve nieuwjaarswens. In een besneeuwde betonnen traphal vol kerstverlichting staat een rood 3D-pakje met gouden strik; het stijgt op, draait rond en landt in de sneeuw; klik erop en het vliegt open met vuurwerk en confetti, en Happy New Year met de beste wensen voor 2027 verschijnt. Een digitale nieuwjaarskaart.">
+<meta name="claude:search" content="Interactieve nieuwjaarswens. In een besneeuwde betonnen traphal vol kerstverlichting staat een rood 3D-pakje met gouden strik; na een eerste tik stijgt het op, met belletjes en wind op de achtergrond, draait rond en landt in de sneeuw; klik erop en het vliegt open met vuurwerk en confetti, en Happy New Year met de beste wensen voor 2027 verschijnt. Een digitale nieuwjaarskaart.">
 <meta name="description" content="Er staat een pakje voor je klaar.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kwinten Diddens">
@@ -32,6 +32,11 @@
   #tip { position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; pointer-events: none; opacity: 0; transition: opacity .8s; text-shadow: 0 1px 10px #000, 0 0 3px #000; }
   .geland #tip { opacity: 1; } .weg #tip { opacity: 0; }
   #naam { position: absolute; left: 22px; top: 16px; padding: 6px 0; font: 500 20px "Bodoni Moda", Georgia, serif; letter-spacing: -.02em; color: inherit; text-decoration: none; text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+  #geluid { position: absolute; right: 14px; top: 10px; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: rgba(20,20,22,.35); color: inherit; cursor: pointer; touch-action: manipulation; }
+  #geluid svg { display: block; width: 24px; height: 24px; } #geluid:focus-visible { outline: 2px solid #f0cf86; outline-offset: 2px; }
+  #geluid .uit, .stil #geluid .aanx { display: none; } .stil #geluid .uit { display: inline; } .plat #geluid { display: none; }
+  .wacht #hal { cursor: pointer; } .wacht #tip { opacity: 1; animation: adem 2.4s ease-in-out infinite; } @keyframes adem { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .wacht #tip { animation: none; } }
   #wens { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* zonder WebGL: de foto als achtergrond en de wens als gewone tekst */
   .plat #hal { background: #17181a url(og.jpg) center/cover; }
@@ -45,6 +50,7 @@
 <main id="hal">
   <canvas id="gl" aria-hidden="true"></canvas>
   <a id="naam" href="https://kwintendiddens.be/">Kwinten Diddens</a>
+ <button id="geluid" type="button" aria-label="Geluid" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="aanx" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="uit" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <button id="pakje" type="button" aria-label="Open het pakje"></button>
   <p id="tip">Klik op het pakje</p>
   <div id="wens" aria-live="polite"></div>
@@ -54,9 +60,33 @@
 const doc = document.documentElement.classList, $ = id => document.getElementById(id);
 const knop = $('pakje'), tip = $('tip'), hal = $('hal');
 const rust = matchMedia('(prefers-reduced-motion: reduce)').matches, vinger = matchMedia('(hover: none)').matches;
-tip.textContent = vinger ? 'Tik op het pakje' : 'Klik op het pakje';
+const TIP = vinger ? 'Tik op het pakje' : 'Klik op het pakje'; tip.textContent = TIP;
 const toonWens = () => { $('wens').innerHTML = '<h1>Happy New Year</h1><p>De beste wensen voor 2027</p>'; };
 const plat = e => { console.warn('geen 3D', e); doc.add('plat'); knop.onclick = () => { doc.add('open'); toonWens(); }; };
+
+/* ================= geluid =================
+   Alles in de map geluid/ is zelf gemaakt. Een browser laat pas geluid toe na een eerste tik; daarom start de animatie daarmee.
+   speel(naam, wanneer) krijgt een tijdstip op de klok van de animatie, zodat beeld en geluid gelijk lopen. */
+const snd = (() => {
+  const AC = window.AudioContext || window.webkitAudioContext, buf = {}, lussen = {}; let ac, uitgang, stil = false, vrij = false;
+  try { stil = localStorage.getItem('hny-stil') === '1'; } catch (e) {}
+  const nu = () => window.__t ?? performance.now() / 1000;
+  const NAMEN = ['opvliegen', 'landen', 'lus-belletjes', 'lus-wind', 'rammelen', 'open', 'toeters', 'pijl', 'knal1', 'knal2', 'knal3', 'nieuwjaar'], VOL = { opvliegen: .6, landen: .85, 'lus-belletjes': .3, 'lus-wind': .34, rammelen: .6, open: .85, toeters: .42, pijl: .16, nieuwjaar: .5 }, later = {};
+  const toon = () => { doc.toggle('stil', stil); $('geluid').setAttribute('aria-pressed', String(!stil)); };
+  function maak() { if (ac || !AC) return; ac = new AC(); uitgang = ac.createGain(); uitgang.gain.value = stil ? 0 : 1; const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .004; c.release.value = .25; uitgang.connect(c).connect(ac.destination); }
+  async function laadAlles() { maak(); if (!ac) return; await Promise.all(NAMEN.map(async n => { try { const d = await (await fetch('geluid/' + n + '.mp3')).arrayBuffer(); buf[n] = await new Promise((ok, nok) => ac.decodeAudioData(d, ok, nok)); if (later[n]) { const f = later[n]; delete later[n]; f(); } } catch (e) { console.warn('geluid', n, e); } })); }
+  function bron(n, vol, pan, toonh) { const b = ac.createBufferSource(), g = ac.createGain(); b.buffer = buf[n]; b.playbackRate.value = toonh; g.gain.value = vol; let e = b.connect(g); if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); e = g.connect(p); } e.connect(uitgang); return { b, g }; }
+  const kan = () => ac && vrij && ac.state === 'running';
+  function speel(n, wanneer = nu(), { vol = 1, pan = 0, toonh = 1 } = {}) { if (!kan() || !buf[n]) return; const w = wanneer - nu(); if (w < -.6) return;
+    const x = bron(n, (VOL[n] ?? .7) * vol, pan, toonh); x.b.start(ac.currentTime + Math.max(0, w), Math.max(0, -w)); return x; }
+  function lus(n, periode, inn = 2.5) { if (!kan() || lussen[n]) return; if (!buf[n]) { later[n] = () => lus(n, periode, inn); return; }
+    const x = bron(n, 0, 0, 1); x.b.loop = true; x.b.loopStart = .15; x.b.loopEnd = .15 + periode; x.b.start(0, .15); lussen[n] = x; zwel(n, 1, inn); }
+  function zwel(n, k, duur) { const x = lussen[n]; if (!x) return; const g = x.g.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime((VOL[n] ?? .5) * k, t + duur); }
+  async function ontgrendel() { maak(); if (!ac) return; vrij = true; if (ac.state !== 'running') { try { await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]); } catch (e) {} } }
+  $('geluid').addEventListener('click', e => { e.stopPropagation(); stil = !stil; toon(); try { localStorage.setItem('hny-stil', stil ? '1' : '0'); } catch (x) {} if (uitgang) uitgang.gain.setTargetAtTime(stil ? 0 : 1, ac.currentTime, .06); });
+  document.addEventListener('visibilitychange', () => { if (!ac || !vrij) return; document.hidden ? ac.suspend() : ac.resume(); });
+  toon(); return { laadAlles, speel, lus, zwel, ontgrendel, kan };
+})();
 
 try { await bouw(); } catch (e) { plat(e); }
 
@@ -231,6 +261,8 @@ function pijl(t, u, v, z, soort = kies(['goud', 'rood', 'ivoor', 'goud', 'ijs'])
   const s = salvo[kiesS++ % salvo.length], q = s.u, wil = soort === 'goud' && Math.random() < .55;
   s.t0 = t; q.uV.value.copy(MOND()); q.uN.value.copy(punt(u, v, z)); q.uK.value.copy(KLEUR[soort]); q.uK2.value.copy(KLEUR[kies(soort === 'goud' ? ['goud', 'ivoor'] : ['goud', soort, 'ivoor'])]);
   q.uKr.value = tussen(.95, 1.3) * groot * z / 5.2 * (cam.aspectScherm < .8 ? .72 : 1); q.uWil.value = wil ? 1 : 0; q.uStijg.value = tussen(.62, .85); q.uLeef.value = wil ? 2.9 : 1.9; s.eind = q.uStijg.value + q.uLeef.value * 1.2 + .4;
+  const ver = cl(5.4 / z, .55, 1.1), pan = (u - .5) * 1.5, b = t + q.uStijg.value; snd.speel('pijl', t, { vol: ver, pan, toonh: tussen(.85, 1.25) * .8 / q.uStijg.value });
+  snd.speel(wil ? 'knal3' : kies(['knal1', 'knal1', 'knal2']), b + z * .012, { vol: ver * tussen(.75, 1.05), pan, toonh: tussen(.86, 1.16) });
   s.p.renderOrder = z > 6.2 ? .8 : 2.2;                               // ver vuurwerk zit achter de trap, dichter vuurwerk ervoor
 }
 
@@ -328,12 +360,28 @@ function kader(k) {
 }
 
 /* ================= bediening ================= */
-let T0 = klok(), tO = 1e9, volgende = 1e9, zweef = 0, zweefD = 0, wensKlaar = false; const muis = { x: 0, y: 0 }, par = { x: 0, y: 0 };
+let T0 = klok(), T1 = rust ? T0 : 1e9, tO = 1e9, sfeerAan = false, volgende = 1e9, zweef = 0, zweefD = 0, wensKlaar = false; const muis = { x: 0, y: 0 }, par = { x: 0, y: 0 };
 hal.addEventListener('pointermove', e => { muis.x = e.clientX / W * 2 - 1; muis.y = e.clientY / H * 2 - 1; });
 knop.addEventListener('pointerenter', () => zweefD = 1); knop.addEventListener('pointerleave', () => zweefD = 0);
 const POP = rust ? 0 : .85, LAND = rust ? 0 : 4.4, VAN = punt(.5, 1.13, 4), TOP = punt(.5, .645, 3.5), programma = [];
-knop.addEventListener('click', e => {
-  if (tO < 1e8) return; e.stopPropagation(); tO = Math.max(klok(), T0 + LAND + .15); doc.add('open', 'weg'); setTimeout(toonWens, 900 + (tO - klok()) * 1000);
+/* wind en belletjes op de achtergrond */
+function sfeer() { if (sfeerAan || !snd.kan()) return; sfeerAan = true; snd.lus('lus-wind', 14, 2); if (tO > 1e8) snd.lus('lus-belletjes', 19.2, 3); }
+/* de eerste tik: geluid aan en het pakje vertrekt */
+function begin() { if (T1 < 1e8) return; T1 = klok(); doc.remove('wacht');
+  snd.speel('opvliegen', T1 + .5); snd.speel('landen', T1 + LAND); sfeer(); }
+hal.addEventListener('click', async e => { if (e.target.closest('a, #geluid')) return;
+  if (!doc.contains('aan')) return;
+  if (T1 > 1e8) { e.stopPropagation(); e.preventDefault(); await snd.ontgrendel(); begin(); }
+  else if (!snd.kan()) snd.ontgrendel().then(sfeer); else sfeer(); }, true);
+function feest(p) {
+  snd.speel('rammelen', p - POP); snd.speel('open', p); snd.speel('toeters', p + .35); snd.zwel('lus-belletjes', 0, 1.2);
+  const M = 32 * 60 / 104, start = p + 3.6;                          // Auld Lang Syne, drie keer; daarna weer de rustige belletjes
+  [0, 1, 2].forEach(i => programma.push([start + i * M - .3, () => snd.speel('nieuwjaar', start + i * M, { vol: 1 - i * .18 })]));
+  programma.push([start + 3.1 * M, () => { snd.lus('lus-belletjes', 19.2, 4); snd.zwel('lus-belletjes', 1, 4); }]);
+}
+knop.addEventListener('click', async e => {
+  if (tO < 1e8 || T1 > 1e8) return; e.stopPropagation(); tO = Math.max(klok(), T1 + LAND + .15); doc.add('open', 'weg'); setTimeout(toonWens, 900 + (tO - klok()) * 1000);
+  const pf = tO + POP; if (!snd.kan()) await snd.ontgrendel(); sfeer(); feest(pf);
   if (rust) return;
   const p = tO + POP, sm = asp < .8, X = u => sm ? .5 + (u - .5) * .42 : u;
   programma.push([p, () => strooi(p)], [p + .1, () => strooi(p + .1)], [p + .9, () => strooi(p + .9)]);
@@ -356,13 +404,13 @@ function beeld(nu) {
   cam.position.set(par.x * .16 + zw, -par.y * .07, inz); cam.lookAt(par.x * .04 + zw * .3, -par.y * .02, -8); cam.updateMatrixWorld();
 
   /* aankomst: van achter de balustrade omhoog, een paar keer rond, en dan landen in de sneeuw */
-  const op = zacht((t - .5) / 1.6), neer = Math.pow(cl((t - LAND + 1.05) / 1.05), 2.1), draai = rust ? 0 : (1 - uit((t - .5) / (LAND - .9))) * Math.PI * 4, l = t - LAND, geland = rust || l >= 0;
-  if (geland) pak.position.copy(DOOS); else { pak.position.lerpVectors(VAN, TOP, op); pak.position.y += Math.sin(Math.max(0, t - 1.6) * 2.4) * .02; if (neer > 0) pak.position.lerp(DOOS, neer); }
+  const ti = nu - T1; const op = zacht((ti - .5) / 1.6), neer = Math.pow(cl((ti - LAND + 1.05) / 1.05), 2.1), draai = rust ? 0 : (1 - uit((ti - .5) / (LAND - .9))) * Math.PI * 4, l = ti - LAND, geland = rust || l >= 0;
+  if (geland) pak.position.copy(DOOS); else { pak.position.lerpVectors(VAN, TOP, op); pak.position.y += Math.sin(Math.max(0, ti - 1.6) * 2.4) * .02; if (neer > 0) pak.position.lerp(DOOS, neer); }
   pak.rotation.set(geland ? 0 : .1 * op * (1 - neer), RUST - draai, 0);
-  const orde = geland || t > LAND - 1.05 ? 5 : 2.6; if (pak.userData.orde !== orde) { pak.userData.orde = orde; pak.traverse(m => { if (m.isMesh) m.renderOrder = orde + (m.userData.plus || 0); }); }
+  const orde = geland || ti > LAND - 1.05 ? 5 : 2.6; if (pak.userData.orde !== orde) { pak.userData.orde = orde; pak.traverse(m => { if (m.isMesh) m.renderOrder = orde + (m.userData.plus || 0); }); }
   const echt = rust ? 1 : zacht((.42 - draai) / .3); strikFoto.visible = echt > .01; strikFoto.material.opacity = echt; strik.visible = echt < .99; goud.opacity = echt > .5 ? 2 - 2 * echt : 1;
   schaduw.material.opacity = geland ? 1 : neer * neer; const kr = rust ? 1 : cl(l / .22); kraag.visible = kr > 0; kraag.material.opacity = kr; kraagG.scale.set(1, mix(.5, 1, uit(kr)), 1); stuif.u.uA.value = rust ? -1 : l; stuif.x.visible = l > 0 && l < 2;
-  if (geland && !tip.dataset.klaar) { tip.dataset.klaar = 1; doc.add('geland'); }
+  if (geland && !tip.dataset.klaar) { tip.dataset.klaar = 1; tip.textContent = TIP; doc.add('geland'); }
 
   /* het pakje: huppelt af en toe, siddert na de klik, en dan vliegt het deksel eraf */
   let rek = 1, rz = 0, dy = 0;
@@ -400,7 +448,10 @@ function beeld(nu) {
   gl.render(scene, cam);
 }
 window.__beeld = beeld;
-beeld(klok()); T0 = klok(); doc.add('aan');
+snd.laadAlles();
+if (!rust) { tip.textContent = vinger ? 'Tik om te beginnen, met geluid' : 'Klik om te beginnen, met geluid'; doc.add('wacht'); }
+beeld(klok()); T0 = klok(); if (rust) T1 = T0; doc.add('aan');
+if (!rust && !window.__t) setTimeout(begin, 9000);                    // wie niets doet, krijgt het pakje toch te zien (dan zonder geluid tot de eerste tik)
 if (!window.__t) gl.setAnimationLoop(() => beeld(klok()));
 }
 </script>
