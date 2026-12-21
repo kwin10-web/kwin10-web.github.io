@@ -476,15 +476,13 @@
       hal.zet = zet; zet(hal.nu);
       addEventListener('DOMContentLoaded', () => zet(hal.nu));
       const knop = document.getElementById('dagnacht');
-      const wissel = async () => {
-        const v = hal.nu === 'dag' ? 'avond' : 'dag';
-        if (hal.wissel && !(await hal.wissel(v))) return;
-        hal.nu = v; hal.zelf = true; zet(v);
-      };
-      /* met de lens erover: hij zwelt op en wisselt (een keer per keer dat je erover gaat); tikken kan ook */
-      let net = 0;
-      knop.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { net = performance.now(); wissel(); } });
-      knop.addEventListener('click', () => { if (performance.now() - net > 600) wissel(); });
+      /* de lens toont bij de knop al de andere versie; klikken laat ze over het hele scherm openzwellen */
+      hal.gewisseld = v => { hal.nu = v; hal.zelf = true; zet(v); };
+      knop.addEventListener('click', async () => {
+        if (hal.klik) return hal.klik();
+        const v = hal.nu === 'dag' ? 'avond' : 'dag';   // zonder 3D (oude toestellen): gewoon wisselen
+        if (hal.wissel && !(await hal.wissel(v))) return; hal.gewisseld(v);
+      });
       addEventListener('scroll', () => knop.classList.toggle('weg', scrollY > 40), { passive: true });
       /* blijft de pagina open (je klok), dan volgt ze de zon, tot je zelf wisselt */
       setInterval(async () => { if (hal.zelf) return; const v = avondNu() ? 'avond' : 'dag'; if (v !== hal.nu && hal.wissel && await hal.wissel(v)) { hal.nu = v; zet(v); } }, 60000);
@@ -761,7 +759,7 @@ function laag(kanaal, soort, tex) {
   const g = new THREE.PlaneGeometry(1, 1, 480, 270);
   const m = new THREE.ShaderMaterial({
     transparent: voor || midden, depthTest: false, depthWrite: false,
-    uniforms: { uFoto: { value: tex.foto }, uFotoB: { value: tex.foto }, uMix: gedeeld.uMix, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
+    uniforms: { uFoto: { value: tex.foto }, uFotoB: { value: tex.foto }, uMix: gedeeld.uMix, uNabij: gedeeld.uNabij, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
                 uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
                 uNaamC: gedeeld.uNaamC, uNaamIn: gedeeld.uNaamIn, uNaamH: gedeeld.uNaamH, uLicht: { value: LICHT } },
     vertexShader: `
@@ -777,7 +775,7 @@ function laag(kanaal, soort, tex) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
       }`,
     fragmentShader: `
-      uniform sampler2D uFoto, uFotoB, uSchets, uNaam; uniform float uMix; uniform vec3 uNaamC, uLicht; uniform vec2 uNaamH; uniform float uNaamIn;
+      uniform sampler2D uFoto, uFotoB, uSchets, uNaam; uniform float uMix, uNabij; uniform vec3 uNaamC, uLicht; uniform vec2 uNaamH; uniform float uNaamIn;
       varying vec2 vUv; varying vec3 vPos; varying float vD;
       ${GEDEELD}
       void main(){
@@ -785,6 +783,10 @@ function laag(kanaal, soort, tex) {
         float L = inLens(p);
         vec4 f = mix(texture2D(uFoto, vUv), texture2D(uFotoB, vUv), uMix);   /* dag en avond vloeien in elkaar over */
         vec3 c = sfeer(f.rgb, s, vD);
+        /* bij de zon/maan: in de lens verschijnt de andere versie, hoe dichter bij de knop hoe scherper */
+        vec4 fB = texture2D(uFotoB, vUv, (1. - uNabij) * 4.5);
+        vec3 cB = sfeer(fB.rgb, s, vD);
+        float n = uNabij * L;
         ${voor ? '' : `
         /* schaduw van de naam: volg het licht vanaf dit punt tot het naamvlak */
         float t = (uNaamC.z - vPos.z) / uLicht.z;
@@ -799,15 +801,15 @@ function laag(kanaal, soort, tex) {
         vec3 l = mix(papier(vUv, p), ${INKT}, ink * .92);
         ${midden
           ? `/* middenlaag (de trap in het midden): in de lens toont de achterlaag de lijnen, dus hier niets */
-             float a = f.a * (1. - L);
+             float a = mix(f.a * (1. - L), fB.a, n);
              if (a < .01) discard;
-             gl_FragColor = vec4(c, a);`
+             gl_FragColor = vec4(mix(c, cB, L), a);`
           : voor
           ? `/* voorlaag: buiten de lens de foto, in de lens enkel de lijnen (röntgenblik) */
-             float a = mix(f.a, ink * .95, L);
+             float a = mix(mix(f.a, ink * .95, L), fB.a, n);
              if (a < .01) discard;
-             gl_FragColor = vec4(mix(c, ${INKT}, L), a);`
-          : `gl_FragColor = vec4(mix(c, l, L), 1.);`}
+             gl_FragColor = vec4(mix(mix(c, ${INKT}, L), cB, n), a);`
+          : `gl_FragColor = vec4(mix(c, mix(l, cB, uNabij), L), 1.);`}
       }`
   });
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = voor ? 2 : midden ? .5 : 0; mesh.frustumCulled = false;
@@ -819,10 +821,10 @@ function naamVlak() {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
     uniforms: { uNaam: { value: naamTex }, uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
-                uKanaal: { value: new THREE.Vector2(1, 0) }, uIn: { value: 1 }, uDag: gedeeld.uDag },
+                uKanaal: { value: new THREE.Vector2(1, 0) }, uIn: { value: 1 }, uDag: gedeeld.uDag, uNabij: gedeeld.uNabij },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `
-      uniform sampler2D uNaam; uniform vec2 uKanaal; uniform float uIn, uDag; varying vec2 vUv;
+      uniform sampler2D uNaam; uniform vec2 uKanaal; uniform float uIn, uDag, uNabij; varying vec2 vUv;
       ${GEDEELD}
       void main(){
         vec2 p = schermPx();
@@ -836,11 +838,12 @@ function naamVlak() {
         vec3 dag = licht * mix(vec3(.88, .88, .89), vec3(1.06, 1.02, .9), straal);
         /* 's avonds: een warme gloed van onder, van de lampjes in de trap */
         vec3 avond = licht * vec3(.78, .76, .78) + vec3(.30, .17, .05) * smoothstep(.65, .0, vUv.y);
+        vec3 lichtB = mix(avond, dag, 1. - uDag);
         licht = mix(avond, dag, uDag);
         vec3 lens = mix(${INKT}, ${BLAUW}, uKanaal.y);
         a *= (1. - uRust) * uIn;
         if (a < .004) discard;
-        gl_FragColor = vec4(mix(licht, lens, inLens(p)), a);
+        gl_FragColor = vec4(mix(licht, mix(lens, lichtB, uNabij), inLens(p)), a);
       }`
   });
   /* twee vlakken uit dezelfde textuur: Kwinten (rood kanaal) en Diddens (groen), zodat ze elk apart kunnen invliegen */
@@ -854,7 +857,7 @@ function naamVlak() {
 
 const gedeeld = { uScherm: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector2(.5, .5) }, uR: { value: 0 }, uDpr: { value: 1 }, uT: { value: 0 }, uRust: { value: 0 },
                   uNaamC: { value: new THREE.Vector3() }, uNaamH: { value: new THREE.Vector2() }, uNaamIn: { value: 1 },
-                  uMix: { value: 0 }, uDag: { value: 1 } };
+                  uMix: { value: 0 }, uDag: { value: 1 }, uNabij: { value: 0 } };
 let naam, klaar = false, ctaIn = 0;
 
 function maat() {
@@ -882,7 +885,19 @@ addEventListener('resize', maat);
 
 /* ---- dag en avond: dezelfde hal, in drie lagen geknipt op de naden (voorgrond, de trap in het midden, de achtergrond) ---- */
 const halLagen = v => ['achter', 'midden', 'voor'].map(l => `img/hal-${v}-${l}.webp`);
-const halTex = {}; let halMesh = [], halBezig = false;
+const halTex = {}; let halMesh = [], halBezig = false, halNabij = 0, halGroei = null, halTerug = 0;
+const ander = v => v === 'dag' ? 'avond' : 'dag', dagNacht = document.getElementById('dagnacht');
+async function halVoorladen() {   // de andere versie alvast klaarzetten, voor de lens
+  const v = ander(window.kdHal.nu); if (halTex[v]) return;
+  halTex[v] = await Promise.all(halLagen(v).map(laad)); halTex[v].forEach(t => { t.anisotropy = 4; });
+  if (!halBezig && !halGroei) halMesh.forEach((m, i) => { m.material.uniforms.uFotoB.value = halTex[ander(window.kdHal.nu)][i]; });
+}
+/* klik op de zon/maan: de lens zwelt open over het hele scherm, en daarmee is de andere versie er */
+function halKlik() {
+  const v = ander(window.kdHal.nu);
+  if (halBezig || halGroei || !halTex[v]) return;
+  halGroei = { t: tel(), v };
+}
 async function halWissel(v) {
   if (halBezig || !halMesh.length) return false; halBezig = true;
   try {
@@ -891,7 +906,7 @@ async function halWissel(v) {
     const van = gedeeld.uDag.value, naar = v === 'dag' ? 1 : 0, t1 = performance.now(), duur = rust ? 1 : 1400;
     await new Promise(ok => { const stap = n => { const q = Math.min(1, (n - t1) / duur), e = q * q * (3 - 2 * q);
       gedeeld.uMix.value = e; gedeeld.uDag.value = van + (naar - van) * e; if (q < 1) requestAnimationFrame(stap); else ok(); }; requestAnimationFrame(stap); });
-    halMesh.forEach((m, i) => { m.material.uniforms.uFoto.value = halTex[v][i]; }); gedeeld.uMix.value = 0;
+    halMesh.forEach((m, i) => { m.material.uniforms.uFoto.value = halTex[v][i]; m.material.uniforms.uFotoB.value = (halTex[ander(v)] || halTex[v])[i]; }); gedeeld.uMix.value = 0;
   } finally { halBezig = false; }
   return true;
 }
@@ -911,7 +926,8 @@ async function start() {
   naam = naamVlak(); scene.add(naam);
   halMesh.push(laag('g', 'voor', { foto: lagen[2], diep, schets })); scene.add(halMesh[2]);
   gedeeld.uDag.value = v === 'dag' ? 1 : 0;
-  window.kdHal.wissel = halWissel;
+  window.kdHal.wissel = halWissel; window.kdHal.klik = halKlik;
+  setTimeout(() => halVoorladen().catch(() => {}), 2500);
   plaatsNaam();
   klaar = true; t0 = tel(); st.classList.add('on');
   document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { tekenNaam(); plaatsNaam(); });
@@ -953,7 +969,28 @@ renderer.setAnimationLoop(() => {
   const groei = s * s * (3 - 2 * s);
   const o0 = Math.max(0, Math.min(1, (scrollY - VH() * 1.6) / (VH() * .9)));
   const sluit = 1 - (1 - Math.min(1, o0 * 1.8)) ** 2;     // lens trekt terug naar een punt
-  const R = sR ?? ((klaar ? R0 * open : 0) + groei * Math.hypot(W, H)) * (1 - sluit);
+  let R = sR ?? ((klaar ? R0 * open : 0) + groei * Math.hypot(W, H)) * (1 - sluit);
+  { /* zon/maan: hoe dichter de lens bij de knop, hoe scherper de andere versie erin */
+    let doelN = 0;
+    if (dagNacht && klaar && s === 0 && !sprong && halTex[ander(window.kdHal.nu)]) {
+      const b = dagNacht.getBoundingClientRect(), sb = st.getBoundingClientRect();
+      const d = Math.hypot(lens.x * W - (b.left + b.width / 2 - sb.left), lens.y * H - (b.top + b.height / 2 - sb.top));
+      doelN = cl01(1 - (d - R0 * .4) / (R0 * 3.2)); doelN = doelN * doelN * (3 - 2 * doelN);
+    }
+    if (halGroei) {
+      const q = Math.min(1, (nu - halGroei.t) / 1.15), e = q * q * q * (q * (q * 6 - 15) + 10);
+      doelN = 1; R = R + (Math.hypot(W, H) * 1.2 - R) * e;
+      if (q >= 1) {   // het scherm is helemaal de nieuwe versie: wissel en laat de lens terugkomen
+        const v = halGroei.v, oud = ander(v);
+        halMesh.forEach((m, i) => { m.material.uniforms.uFoto.value = halTex[v][i]; m.material.uniforms.uFotoB.value = halTex[oud][i]; });
+        gedeeld.uDag.value = v === 'dag' ? 1 : 0; window.kdHal.gewisseld(v);
+        halGroei = null; halNabij = 0; doelN = 0; halTerug = nu;
+      }
+    }
+    halNabij += (doelN - halNabij) * (halGroei ? 1 : rust ? 1 : 1 - Math.pow(.02, dt));
+    if (halTerug) { const q = Math.min(1, (nu - halTerug) / .6); R *= 1 - (1 - q) ** 3; halNabij *= q; if (q >= 1) halTerug = 0; }
+    gedeeld.uNabij.value = halNabij;
+  }
   root.setProperty('--x', lens.x * W + 'px'); root.setProperty('--y', lens.y * H + 'px'); root.setProperty('--r', R + 'px');
   ring.style.opacity = klaar ? (1 - groei) * (1 - sk) : 0;
   cta.style.opacity = Math.max(0, 1 - s * 5) * ctaIn; cta.style.pointerEvents = s < .1 ? '' : 'none';
