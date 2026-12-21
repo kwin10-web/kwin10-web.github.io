@@ -415,6 +415,12 @@
   body.stil #stage, body.stil #stage * { cursor: none !important; }
   body.stil #ring, body.stil #dot { opacity: 0 !important; transition: opacity 1.2s; }
   h1.naam span { font-variant-numeric: lining-nums; }
+  /* always-on: aan de lader op de gsm */
+  body.aod #stage { background: #000 !important; }
+  body.aod #gl, body.aod #lqip, body.aod #achtergsm, body.aod .grain, body.aod #ring, body.aod #dot, body.aod #amb, body.aod #donker, body.aod .vig { visibility: hidden !important; }
+  body.aod #stage .naam { opacity: .62 !important; color: #d9d3c9; text-shadow: none; font-size: 27vw; letter-spacing: -.02em; transition: opacity 1.2s, transform 2s;
+    transform: translate(var(--aodx, 0px), var(--aody, 0px)); }
+  body.aod #stage .naam span:last-child { font-size: .15em; margin: 1.1em 0 0; letter-spacing: .01em; line-height: 1; }
 </style>
 </head>
 <body>
@@ -674,7 +680,7 @@ async function haalWeer() {
 }
 // (het weer staat uit: haalWeer(); setInterval(haalWeer, 15 * 60 * 1000);)
 const nuTijd = () => { const d = new Date(); return [String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), DAG[d.getDay()] + ' ' + d.getDate() + ' ' + MND[d.getMonth()] + ' ' + d.getFullYear() + (WEER.tekst ? '  ·  ' + WEER.tekst : '')]; };
-const KLDUUR = .95, KLSTAP = .09;
+const KLDUUR = 1.25, KLSTAP = .11;
 if (location.hash === '#test') window.__klok = { KL, teken: n => tekenNaam(n), nc };
 function klokNodig(nu) {   // true zolang er iets beweegt
   const [t, d] = nuTijd();
@@ -682,7 +688,7 @@ function klokNodig(nu) {   // true zolang er iets beweegt
   if (t !== KL.tijd) { KL.oud = KL.tijd; KL.tijd = t; KL.van = nu; }
   if (d !== KL.datum) { KL.dOud = KL.datum; KL.datum = d; KL.dVan = nu; }
   const hk = document.querySelector('#hklok span'); if (hk && hk.textContent !== t) { hk.textContent = t; hk.nextElementSibling.textContent = d; }
-  return nu - KL.van < KLDUUR + 5 * KLSTAP + .05 || nu - KL.dVan < 1.2;
+  return nu - KL.van < KLDUUR + 5 * KLSTAP + .1 || nu - KL.dVan < 1.2;
 }
 function tekenNaam(nu = performance.now() / 1000) {
   const x = nc.getContext('2d'), fs = 560, cx = nc.width / 2, base = nc.height / 2 + fs * .2;
@@ -702,11 +708,17 @@ function tekenNaam(nu = performance.now() / 1000) {
   for (let i = 0; i < 5; i++) {
     const n = KL.tijd[i], o = KL.oud[i] ?? n;
     if (i === 2) { tekens.push([':', slots[i], base - fs * .04, 1, 1, fT]); continue; }   // het dubbelpunt staat stil
-    const q = e3((nu - KL.van - (4 - i) * KLSTAP) / KLDUUR);   // de minuten eerst, dan schuift het naar links
-    if (n === o || q >= 1) { tekens.push([n, slots[i], base, 1, 1, fT]); continue; }
-    flip = Math.max(flip, Math.sin(Math.PI * q));
-    tekens.push([o, slots[i], base - q * fs * .62, 1 - q, 1 - q * .18, fT]);
-    tekens.push([n, slots[i], base + (1 - q) * fs * .62, q, .82 + q * .18, fT]);
+    // het nieuwe cijfer valt van boven op het oude en stuitert even; het oude krijgt de klap en valt naar beneden weg
+    const t = (nu - KL.van - (4 - i) * KLSTAP) / KLDUUR;   // de minuten eerst, dan schuift het naar links
+    if (n === o || t >= 1) { tekens.push([n, slots[i], base, 1, 1, fT]); continue; }
+    if (t <= 0) { tekens.push([o, slots[i], base, 1, 1, fT]); continue; }
+    const RAAK = .42, cl1 = v => Math.max(0, Math.min(1, v));
+    const val = t < RAAK ? (t / RAAK) ** 2 : 1, stuit = t < RAAK ? 0 : Math.sin(Math.PI * cl1((t - RAAK) / .3)) * Math.exp(-3 * cl1((t - RAAK) / .3)) * .07;
+    const yN = base - (1 - val) * fs * 1.05 - stuit * fs, aN = cl1(t / .12);
+    const vo = cl1((t - RAAK) / (1 - RAAK)), yO = base + vo * vo * fs * 1.15, aO = 1 - cl1((t - RAAK - .08) / .25);
+    if (t >= RAAK) flip = Math.max(flip, Math.sin(Math.PI * cl1((t - RAAK) / .35)) * .8);
+    if (aO > 0) tekens.push([o, slots[i], yO, aO, 1, fT]);
+    tekens.push([n, slots[i], yN, aN, t >= RAAK && t < RAAK + .08 ? .94 : 1, fT]);
   }
   KL.flip = flip;
   const zet = (kleur, schaduw) => {
@@ -892,7 +904,7 @@ let t0 = tel(), vorige = tel(), zichtbaar = true;
 new IntersectionObserver(([e]) => { zichtbaar = e.isIntersecting; }).observe(st);
 const doel = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
-  if (!zichtbaar) return;
+  if (!zichtbaar || document.body.classList.contains('aod')) return;   // always-on: de hal niet tekenen
   const nu = tel(), dt = Math.min(.05, nu - vorige); vorige = nu;
   const s = Math.max(0, Math.min(1, scrollY / (VH() * 1.5)));
   /* sprong: de lens krimpt even (aanloop), barst dan open vanaf waar ze staat, en de camera duikt de hal in */
@@ -1410,12 +1422,13 @@ const jumps = P.map((x, i) => { if (x.groep && (i === 0 || P[i - 1].groep !== x.
 // lijstweergave met filters
 { const L = document.getElementById('lijst'), kaarten = L.querySelector('.kaarten'), filt = L.querySelector('.filters');
   const groepen = [...new Set(P.map(x => x.groep).filter(Boolean))]; let actief = 'Alles';
+  try { const g = localStorage.getItem('kd-lijstfilter'); if (g && groepen.includes(g)) actief = g; } catch (e) {}   /* de gekozen filter onthouden */
   const teken = () => { kaarten.innerHTML = ''; let vorige = null;
     P.forEach((x, i) => { if (actief !== 'Alles' && x.groep !== actief) return;
       if (actief === 'Alles' && x.groep !== vorige) { const h = document.createElement('div'); h.className = 'gkop'; h.textContent = x.groep; kaarten.append(h); vorige = x.groep; }
       const a = document.createElement('a'); a.className = 'lk'; a.href = x.href; a.innerHTML = `<img src="img/p${i + 1}-t.webp" alt="" loading="lazy"><div><small>${x.no} · ${x.cat}</small><b>${x.title}</b><span>${x.meta || ''}</span></div>`;
       a.addEventListener('click', () => { try { sessionStorage.setItem('kd-project', i); } catch (e) {} }); kaarten.append(a); }); };
-  ['Alles', ...groepen].forEach(g => { const b = document.createElement('button'); b.textContent = g; b.classList.toggle('on', g === actief); b.addEventListener('click', () => { actief = g; filt.querySelectorAll('button').forEach(k => k.classList.toggle('on', k === b)); teken(); }); filt.append(b); });
+  ['Alles', ...groepen].forEach(g => { const b = document.createElement('button'); b.textContent = g; b.classList.toggle('on', g === actief); b.addEventListener('click', () => { actief = g; try { localStorage.setItem('kd-lijstfilter', g); } catch (e) {} filt.querySelectorAll('button').forEach(k => k.classList.toggle('on', k === b)); teken(); }); filt.append(b); });
   teken();
   const open = () => { L.classList.add('open'); document.documentElement.style.overflow = 'hidden'; L.querySelector('.sluit').focus({ preventScroll: true }); };
   const dicht = () => { L.classList.remove('open'); document.documentElement.style.overflow = ''; };
@@ -1666,15 +1679,138 @@ requestAnimationFrame(lus);
 <script>/* een foto die niet laadt (netwerkhapering): nog twee keer opnieuw proberen */
 document.addEventListener('error', e => { const im = e.target; if (!(im instanceof HTMLImageElement)) return; const n = +(im.dataset.opnieuw || 0); if (n >= 2) return;
   im.dataset.opnieuw = n + 1; const src = im.getAttribute('src').split('?')[0]; setTimeout(() => { im.src = src + '?r=' + (n + 1); }, 700 + n * 1500); }, true);</script>
+<aside id="tellers" aria-label="Tellers" hidden>
+  <div class="tl-kop"><span>Tellers</span><button type="button" class="tl-x" aria-label="Sluiten">×</button></div>
+  <div class="tl-lijst"></div>
+  <form class="tl-nieuw">
+    <input name="naam" placeholder="Nieuwe teller, bv. Reis naar Japan" required maxlength="60" autocomplete="off">
+    <div class="tl-rij"><div class="tl-soort"><button type="button" data-s="af" class="on">aftellen tot</button><button type="button" data-s="op">optellen sinds</button></div><input name="datum" type="date" required></div>
+    <button type="submit" class="tl-ok">Toevoegen</button>
+    <p class="tl-hint">Komt als project in je journal.</p>
+  </form>
+</aside>
+<style>
+  #tellers { position: fixed; z-index: 40; top: 14px; bottom: 14px; left: 14px; width: min(340px, calc(100vw - 28px)); display: flex; flex-direction: column; gap: 12px; padding: 18px;
+    border-radius: 22px; background: rgba(28,30,33,.62); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); border: 1px solid rgba(255,255,255,.12);
+    color: #efebe4; font: 400 13px "Montserrat", system-ui, sans-serif; transform: translateX(calc(-100% - 30px)); transition: transform .55s cubic-bezier(.2,.8,.2,1); box-shadow: 0 30px 80px rgba(0,0,0,.45); cursor: auto !important; }
+  #tellers * { cursor: auto !important; } #tellers button { cursor: pointer !important; }
+  #tellers.open { transform: none; }
+  .tl-kop { display: flex; align-items: center; justify-content: space-between; font: 600 10px "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: rgba(239,235,228,.6); }
+  .tl-x { border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; padding: 0 2px; }
+  .tl-lijst { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
+  .tl-item { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); }
+  .tl-item b { font: 500 14px "Montserrat", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tl-item em { font: italic 500 26px "Bodoni Moda", Georgia, serif; grid-row: span 2; align-self: center; text-align: right; white-space: nowrap; }
+  .tl-item em small { font-size: 13px; margin-left: 3px; color: rgba(239,235,228,.6); }
+  .tl-item span { font-size: 11px; color: rgba(239,235,228,.5); }
+  .tl-item.soon em { color: #f3c58f; } .tl-item.late em { color: #ef8f7d; }
+  .tl-leeg { color: rgba(239,235,228,.55); font-size: 12px; line-height: 1.5; padding: 6px 2px; }
+  .tl-nieuw { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+  .tl-nieuw input { width: 100%; box-sizing: border-box; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #efebe4; border-radius: 10px; padding: 9px 11px; font: 13px "Montserrat", sans-serif; color-scheme: dark; }
+  .tl-rij { display: flex; gap: 8px; } .tl-rij input { flex: 1; min-width: 0; }
+  .tl-soort { display: flex; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; overflow: hidden; flex: 0 0 auto; }
+  .tl-soort button { border: 0; background: none; color: rgba(239,235,228,.6); font: 12px "Montserrat", sans-serif; padding: 0 9px; white-space: nowrap; }
+  .tl-soort button.on { background: rgba(255,255,255,.14); color: #efebe4; }
+  .tl-ok { border: 0; border-radius: 10px; padding: 9px; background: #efebe4; color: #1d1b18; font: 600 13px "Montserrat", sans-serif; }
+  .tl-hint { margin: 0; font-size: 11px; color: rgba(239,235,228,.45); }
+  #tl-greep { position: fixed; z-index: 39; left: 0; top: 0; bottom: 0; width: 18px; }
+  body.aod #tellers, body.aod #tl-greep { display: none !important; }
+</style>
+<script>
+/* Tellers: beweeg de lens helemaal naar links (of veeg van de linkerrand) en een paneel schuift open met je aftellers.
+   Ze komen uit de projecten van je journal (zelfde site, dus zelfde opslag): enkel op een toestel waar je journal gekoppeld is.
+   Een bezoeker ziet hier dus niets. */
+{
+  const url = (() => { try { return localStorage.getItem('journal-notes-url') || ''; } catch { return ''; } })();
+  const pan = document.getElementById('tellers');
+  if (url && pan) {
+    pan.hidden = false;
+    const lijst = pan.querySelector('.tl-lijst'), form = pan.querySelector('.tl-nieuw');
+    const greep = document.createElement('div'); greep.id = 'tl-greep'; document.body.append(greep);
+    const vraag = (extra, body) => fetch(url + (url.includes('?') ? '&' : '?') + extra, body ? { method: 'POST', body: JSON.stringify(body) } : {}).then(r => r.json());
+    const dag = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+    const vandaag = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+    const fmt = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return d + ' ' + ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'][m - 1] + ' ' + y; };
+    let items = [];
+    const teller = p => {   // zelfde logica als in je journal (pjWhen), plus optellen sinds een start zonder einde
+      const t = vandaag();
+      if (p.start && p.end) { const a = dag(p.start), e = dag(p.end);
+        if (t < a) return { n: a - t, u: a - t === 1 ? 'dag' : 'dagen', s: 'tot ' + fmt(p.start), k: a - t <= 7 ? 'soon' : '', o: a - t };
+        if (t <= e) return { n: t - a + 1, u: '/' + (e - a + 1), s: 'dag ' + (t - a + 1) + ' van ' + (e - a + 1), k: 'soon', o: -1 };
+        return null; }
+      if (p.deadline) { const l = dag(p.deadline) - t;
+        return l < 0 ? { n: -l, u: 'te laat', s: 'deadline ' + fmt(p.deadline), k: 'late', o: -2 } : { n: l, u: l === 1 ? 'dag' : 'dagen', s: l === 0 ? 'vandaag' : 'tot ' + fmt(p.deadline), k: l <= 7 ? 'soon' : '', o: l }; }
+      if (p.start && !p.end && t >= dag(p.start)) { const n = t - dag(p.start); return { n, u: n === 1 ? 'dag' : 'dagen', s: 'sinds ' + fmt(p.start), k: '', o: 1e5 + n }; }
+      if (p.start && !p.end) { const n = dag(p.start) - t; return { n, u: n === 1 ? 'dag' : 'dagen', s: 'tot ' + fmt(p.start), k: n <= 7 ? 'soon' : '', o: n }; }
+      return null;
+    };
+    const teken = () => {
+      lijst.replaceChildren();
+      const rij = items.filter(p => !p.del && !String(p.id).startsWith('_') && (p.status || 'lopend') !== 'klaar').map(p => ({ p, t: teller(p) })).filter(x => x.t).sort((a, b) => a.t.o - b.t.o);
+      if (!rij.length) { const e = document.createElement('p'); e.className = 'tl-leeg'; e.textContent = 'Nog geen tellers. Geef een project in je journal een deadline of een periode, of maak er hieronder een.'; lijst.append(e); return; }
+      for (const { p, t } of rij) {
+        const d = document.createElement('div'); d.className = 'tl-item ' + t.k;
+        const b = document.createElement('b'); b.textContent = p.name || 'Project';
+        const em = document.createElement('em'); em.textContent = t.n; const sm = document.createElement('small'); sm.textContent = t.u; em.append(sm);
+        const sp = document.createElement('span'); sp.textContent = t.s;
+        d.append(b, em, sp); lijst.append(d);
+      }
+    };
+    const laad = () => vraag('log=projects&t=' + Date.now()).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken(); } }).catch(() => {});
+    laad(); setInterval(() => { if (pan.classList.contains('open')) laad(); else teken(); }, 5 * 60 * 1000);
+    let soort = 'af';
+    pan.querySelectorAll('.tl-soort button').forEach(b => b.addEventListener('click', () => { soort = b.dataset.s; pan.querySelectorAll('.tl-soort button').forEach(x => x.classList.toggle('on', x === b)); }));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const naam = form.naam.value.trim(), datum = form.datum.value; if (!naam || !datum) return;
+      const nu = new Date().toISOString(), id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const p = { id, name: naam, tags: ['teller'], status: 'lopend', todos: [], days: [], created: nu, updated: nu };
+      if (soort === 'af') p.deadline = datum; else p.start = datum;
+      items.push(p); teken(); form.reset();
+      vraag('log=projects', { log: { items: [p], pages: [] } }).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken(); } }).catch(() => {});
+    });
+    const open = () => { if (!pan.classList.contains('open')) { pan.classList.add('open'); laad(); } };
+    const dicht = () => pan.classList.remove('open');
+    pan.querySelector('.tl-x').addEventListener('click', dicht);
+    addEventListener('keydown', e => { if (e.key === 'Escape') dicht(); });
+    let t0 = 0;   // de lens (muis) aan de linkerrand houden
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      if (e.clientX < 16) { if (!t0) t0 = performance.now(); else if (performance.now() - t0 > 250) open(); }
+      else { t0 = 0; if (pan.classList.contains('open') && e.clientX > pan.getBoundingClientRect().right + 120 && !pan.contains(document.activeElement)) dicht(); }
+    });
+    greep.addEventListener('click', open);
+    let tx = null;   // vegen van de linkerrand
+    addEventListener('touchstart', e => { const x = e.touches[0].clientX; tx = x < 28 || pan.classList.contains('open') ? x : null; }, { passive: true });
+    addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (dx > 50) open(); else if (dx < -50) dicht(); tx = null; }, { passive: true });
+    addEventListener('pointerdown', e => { if (pan.classList.contains('open') && !pan.contains(e.target)) dicht(); });
+  }
+}
+</script>
 <script>
 {
-  let lock = null;
-  const wakker = async () => { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch {} };
-  wakker(); document.addEventListener('visibilitychange', wakker);
+  /* scherm wakker houden. Op de gsm enkel als hij aan de lader hangt: dan wordt de klok een soort always-on display
+     (donker, en elke minuut een paar pixels verschoven zodat er niets inbrandt) */
+  const gsm = matchMedia('(pointer: coarse)').matches;
+  let lock = null, laden = !gsm, bat = null;
+  const wakker = async () => {
+    try {
+      if (laden && !lock && 'wakeLock' in navigator && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+      if (!laden && lock) { await lock.release(); lock = null; }
+    } catch {}
+  };
+  const aod = () => { document.body.classList.toggle('aod', gsm && laden); wakker(); };
+  if (gsm && navigator.getBattery) navigator.getBattery().then(b => { bat = b; laden = b.charging; aod(); b.addEventListener('chargingchange', () => { laden = b.charging; aod(); }); }).catch(() => {});
+  aod(); document.addEventListener('visibilitychange', wakker);
+  setInterval(() => { if (!document.body.classList.contains('aod')) return; const k = () => (Math.random() * 2 - 1) * 7; document.documentElement.style.setProperty('--aodx', k().toFixed(1) + 'px'); document.documentElement.style.setProperty('--aody', k().toFixed(1) + 'px'); }, 60000);
   addEventListener('dblclick', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
   let t; const wek = () => { document.body.classList.remove('stil'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('stil'), 3500); };
   addEventListener('pointermove', wek); addEventListener('pointerdown', wek); wek();
-  setInterval(() => { const d = new Date(), h = document.querySelector('#hklok span'); if (h && !document.getElementById('stage').classList.contains('on')) { h.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } }, 1000);
+  const DG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'], MD = ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'];
+  const platte = () => { const d = new Date(), h = document.querySelectorAll('#hklok span'); if (!h.length) return;
+    const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), dt = DG[d.getDay()] + ' ' + d.getDate() + ' ' + MD[d.getMonth()] + ' ' + d.getFullYear();
+    if (h[0].textContent !== t) h[0].textContent = t; if (h[1] && h[1].textContent !== dt) h[1].textContent = dt; };
+  platte(); setInterval(platte, 1000);
 }
 </script>
 </body>
