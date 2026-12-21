@@ -860,7 +860,7 @@ function laag(kanaal, soort, tex) {
   const g = new THREE.PlaneGeometry(1, 1, 480, 270);
   const m = new THREE.ShaderMaterial({
     transparent: voor || midden, depthTest: false, depthWrite: false,
-    uniforms: { uFoto: { value: tex.foto }, uFotoB: { value: tex.foto }, uMix: gedeeld.uMix, uNabij: gedeeld.uNabij, uGrijs: gedeeld.uGrijs, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
+    uniforms: { uFoto: { value: tex.foto }, uFotoB: { value: tex.foto }, uMix: gedeeld.uMix, uNabij: gedeeld.uNabij, uGrijs: gedeeld.uGrijs, uRegenM: { value: tex.regen || null }, uRegen: gedeeld.uRegen, uSneeuw: gedeeld.uSneeuw, uPar: gedeeld.uPar, uDag: gedeeld.uDag, uGsm: { value: GSM_GL ? 1 : 0 }, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
                 uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
                 uNaamC: gedeeld.uNaamC, uNaamIn: gedeeld.uNaamIn, uNaamH: gedeeld.uNaamH, uLicht: { value: LICHT } },
     vertexShader: `
@@ -876,9 +876,10 @@ function laag(kanaal, soort, tex) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
       }`,
     fragmentShader: `
-      uniform sampler2D uFoto, uFotoB, uSchets, uNaam; uniform float uMix, uNabij; uniform vec3 uNaamC, uLicht; uniform vec2 uNaamH; uniform float uNaamIn;
+      uniform sampler2D uFoto, uFotoB, uSchets, uNaam, uRegenM; uniform float uMix, uNabij, uDag, uGsm; uniform vec3 uNaamC, uLicht; uniform vec2 uNaamH; uniform float uNaamIn;
       varying vec2 vUv; varying vec3 vPos; varying float vD;
       ${GEDEELD}
+      ${voor || midden ? '' : NEERSLAG}
       void main(){
         vec2 p = schermPx(), s = p / uScherm;
         float L = inLens(p);
@@ -910,7 +911,15 @@ function laag(kanaal, soort, tex) {
              float a = mix(mix(f.a, ink * .95, L), fB.a, n);
              if (a < .01) discard;
              gl_FragColor = vec4(mix(mix(c, ${INKT}, L), cB, n), a);`
-          : `gl_FragColor = vec4(mix(c, mix(l, cB, uNabij), L), 1.);`}
+          : `/* regen en sneeuw vallen enkel in de open ruimte in het midden; de trappen ervoor dekken ze af */
+             if (uRust < .99 && uRegen + uSneeuw > .01) {
+               vec2 sn = gl_FragCoord.xy / (uScherm * uDpr); float as = uScherm.x / uScherm.y, rr = 0., vv = 0., nn = uGsm > .5 ? 2. : 3.;
+               for (float i = 0.; i < 3.; i++) { if (i >= nn) break; rr += druppels(sn, as, i, uT) * uRegen; vv += vlokken(sn, as, i, uT) * uSneeuw; }
+               float m = texture2D(uRegenM, vUv).r * (1. - uRust);
+               c = mix(c, mix(vec3(.95, .85, .70), vec3(.86, .9, .95), uDag), clamp(rr, 0., 1.) * .32 * m);
+               c = mix(c, mix(vec3(1., .95, .88), vec3(.97, .98, 1.), uDag), clamp(vv, 0., 1.) * .85 * m);
+             }
+             gl_FragColor = vec4(mix(c, mix(l, cB, uNabij), L), 1.);`}
       }`
   });
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = voor ? 2 : midden ? .5 : 0; mesh.frustumCulled = false;
@@ -919,15 +928,8 @@ function laag(kanaal, soort, tex) {
 
 /* ---------- de naam: een vlak dat in de ruimte hangt ---------- */
 /* ---------- regen en sneeuw: vallen in een paar lagen tussen de naam en de voorgrond (de trap en plafonds vooraan dekken ze af) ---------- */
-function neerslagVlak() {
-  const m = new THREE.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
-                uRegen: gedeeld.uRegen, uSneeuw: gedeeld.uSneeuw, uDag: gedeeld.uDag, uPar: gedeeld.uPar, uGsm: { value: GSM_GL ? 1 : 0 } },
-    vertexShader: `void main(){ gl_Position = vec4(position.xy * 2., 0., 1.); }`,
-    fragmentShader: `
-      uniform float uRegen, uSneeuw, uDag, uGsm; uniform vec2 uPar;
-      ${GEDEELD}
+const NEERSLAG = `
+      uniform float uRegen, uSneeuw; uniform vec2 uPar;
       float druppels(vec2 s, float a, float laag, float t){
         float sc = 1. + laag * .8;                                   // verder = dichter en fijner
         vec2 p = vec2((s.x * a + s.y * .1 + uPar.x * .03 / sc) * 95. * sc, s.y * 2.2 * sc + t * (2.7 - laag * .6));
@@ -944,6 +946,17 @@ function neerslagVlak() {
         float r = .07 + .06 * hash(id + 3.1) - laag * .015;
         return smoothstep(r, r * .25, length(f)) * step(.35, hash(id + laag + 11.)) * (1. - laag * .25);
       }
+`;
+function neerslagVlak() {
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false,
+    uniforms: { uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
+                uRegen: gedeeld.uRegen, uSneeuw: gedeeld.uSneeuw, uDag: gedeeld.uDag, uPar: gedeeld.uPar, uGsm: { value: GSM_GL ? 1 : 0 } },
+    vertexShader: `void main(){ gl_Position = vec4(position.xy * 2., 0., 1.); }`,
+    fragmentShader: `
+      uniform float uDag, uGsm;
+      ${GEDEELD}
+      ${NEERSLAG}
       void main(){
         if (uRust > .99 || uRegen + uSneeuw < .01) discard;
         vec2 s = gl_FragCoord.xy / (uScherm * uDpr); float a = uScherm.x / uScherm.y, t = uT;
@@ -1069,14 +1082,14 @@ async function start() {
   const groot = Math.max(W, H) * DPR > 1400;
   const fonts = Promise.all([document.fonts.load('500 100px "Bodoni Moda"'), document.fonts.load('italic 500 100px "Bodoni Moda"')]).catch(() => {});
   const v = window.kdHal.nu, k0 = nuKey();
-  const [diep, schets, ...lagen] = await Promise.all(['img/diepte3.png', 'img/schets.webp', ...halLagen(k0)].map(laad));
+  const [diep, schets, regen, ...lagen] = await Promise.all(['img/diepte3.png', 'img/schets.webp', 'img/regen-masker.png', ...halLagen(k0)].map(laad));
   for (const t of [schets, ...lagen]) t.anisotropy = 4;
   halTex[k0] = lagen;
   await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]);
   klokNodig(tel()); tekenNaam();
-  halMesh = [laag('r', 'achter', { foto: lagen[0], diep, schets }), laag('b', 'midden', { foto: lagen[1], diep, schets })];
+  halMesh = [laag('r', 'achter', { foto: lagen[0], diep, schets, regen }), laag('b', 'midden', { foto: lagen[1], diep, schets })];
   halMesh.forEach(m => scene.add(m));
-  naam = naamVlak(); scene.add(naam); scene.add(neerslagVlak());
+  naam = naamVlak(); scene.add(naam);
   halMesh.push(laag('g', 'voor', { foto: lagen[2], diep, schets })); scene.add(halMesh[2]);
   gedeeld.uDag.value = v === 'dag' ? 1 : 0;
   window.kdHal.wissel = halWissel; window.kdHal.klik = halKlik;
