@@ -1718,13 +1718,7 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   .tl-ok { border: 0; border-radius: 10px; padding: 9px; background: #efebe4; color: #1d1b18; font: 600 13px "Montserrat", sans-serif; }
   .tl-hint { margin: 0; font-size: 11px; color: rgba(239,235,228,.45); }
   #tl-greep { position: fixed; z-index: 39; left: 0; top: 0; bottom: 0; width: 18px; }
-  /* gsm: van de rand vegen is daar 'terug', dus een klein lipje om het paneel te openen */
-  @media (pointer: coarse) {
-    #tl-greep { top: 50%; bottom: auto; width: 26px; height: 72px; margin-top: -36px; border-radius: 0 14px 14px 0; background: rgba(28,30,33,.45);
-      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.14); border-left: 0; display: grid; place-items: center; color: rgba(239,235,228,.8); font: 18px/1 "Montserrat", sans-serif; }
-    #tl-greep::after { content: '›'; }
-    #tellers.open ~ #tl-greep, body.stil #tl-greep { opacity: .35; }
-  }
+  @media (pointer: coarse) { #tl-greep { display: none; } }   /* gsm: geen lipje, de lens tegen de linkerkant tikken of slepen opent het paneel */
   body.aod #tellers, body.aod #tl-greep, body.aod #pins { display: none !important; }
   .tl-item { touch-action: pan-y; user-select: none; -webkit-user-select: none; } .tl-item.gepind { border-color: rgba(243,197,143,.45); }
   #pins { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
@@ -1892,6 +1886,7 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
       if (e.clientX < rand) { if (!t0) t0 = performance.now(); else if (performance.now() - t0 > (e.pointerType === 'mouse' ? 250 : 120)) open(); }
       else t0 = 0;   // dicht met ×, Escape of een klik ernaast (niet bij wegbewegen: dan kan je rustig tellers in beeld slepen)
     });
+    addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.clientX < 40 && !pan.contains(e.target) && !e.target.closest('.pin')) { lx = e.clientX; ly = e.clientY; setTimeout(open, 120); } });   // vinger: tik tegen de linkerkant
     greep.addEventListener('click', () => { const r = greep.getBoundingClientRect(); lx = r.left + r.width / 2; ly = r.top + r.height / 2; open(); });
     let tx = null;   // vegen van de linkerrand
     addEventListener('touchstart', e => { const x = e.touches[0].clientX; tx = x < 28 || pan.classList.contains('open') ? x : null; }, { passive: true });
