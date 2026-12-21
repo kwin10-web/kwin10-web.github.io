@@ -701,7 +701,7 @@ function tekenNaam(nu = performance.now() / 1000) {
   let flip = 0;
   for (let i = 0; i < 5; i++) {
     const n = KL.tijd[i], o = KL.oud[i] ?? n;
-    if (i === 2) { const p = .62 + .38 * Math.cos(sec * Math.PI * 2) ** 2; tekens.push([':', slots[i], base - fs * .04, p, 1, fT]); continue; }
+    if (i === 2) { tekens.push([':', slots[i], base - fs * .04, 1, 1, fT]); continue; }   // het dubbelpunt staat stil
     const q = e3((nu - KL.van - (4 - i) * KLSTAP) / KLDUUR);   // de minuten eerst, dan schuift het naar links
     if (n === o || q >= 1) { tekens.push([n, slots[i], base, 1, 1, fT]); continue; }
     flip = Math.max(flip, Math.sin(Math.PI * q));
@@ -966,7 +966,7 @@ renderer.setAnimationLoop(() => {
     if (ci > 0 && !cta.classList.contains('puls')) cta.classList.add('puls');
     ctaIn = ci;
   }
-  if (klokNodig(nu) || (nu - (KL.laatst || 0)) > 1 / 24) { tekenNaam(nu); KL.laatst = nu; }
+  if (klokNodig(nu)) tekenNaam(nu);   // enkel tekenen als er iets beweegt
   naam.userData.k.rotation.x += KL.flip * .22; naam.userData.k.position.z += KL.flip * .25;
   gedeeld.uLens.value.set(lens.x, lens.y); gedeeld.uR.value = R; gedeeld.uT.value = nu - t0;
   renderer.render(scene, cam);
