@@ -1728,6 +1728,10 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   .pin.sleep { cursor: grabbing !important; opacity: .85; } .pin.weg { opacity: .3; }
   .tl-geest { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -50%); padding: 8px 12px; border-radius: 12px; background: rgba(28,30,33,.7); color: #efebe4; font: 500 13px "Montserrat", sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
   body.stil .pin:hover { background: none; }
+  .tl-weg { grid-column: 1 / -1; justify-self: start; margin-top: 6px; border: 1px solid rgba(239,143,125,.45); background: rgba(239,143,125,.12); color: #f2b3a6; border-radius: 9px; padding: 4px 10px; font: 600 11px "Montserrat", sans-serif; }
+  .tl-weg:hover { background: rgba(239,143,125,.25); }
+  .pin-weg { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(28,30,33,.75); color: #efebe4; font: 16px/1 "Montserrat", sans-serif; display: grid; place-items: center; padding: 0; cursor: pointer !important; }
+  body.stil .pin-weg { opacity: 0; } .pin:hover .pin-weg { opacity: 1; }
 </style>
 <script>
 /* Tellers: beweeg de lens helemaal naar links (of veeg van de linkerrand) en een paneel schuift open met je aftellers.
@@ -1776,11 +1780,20 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
         const b = document.createElement('b'); b.textContent = p.name || 'Project';
         const em = document.createElement('em'); em.textContent = t.n; const sm = document.createElement('small'); sm.textContent = t.u; em.append(sm);
         const sp = document.createElement('span'); sp.textContent = t.s;
-        d.append(b, em, sp); lijst.append(d);
+        d.append(b, em, sp);
+        if (t.k === 'late') { const x = document.createElement('button'); x.type = 'button'; x.className = 'tl-weg'; x.textContent = '✓ klaar'; x.title = 'Wegklikken: zet het project op klaar';
+          x.addEventListener('pointerdown', e => e.stopPropagation()); x.addEventListener('click', () => afvinken(p)); d.append(x); }
+        lijst.append(d);
         d.classList.toggle('gepind', pins.some(x => x.id === p.id));
         sleepbaar(d, p);
       }
       tekenPins();
+    };
+    /* een afgelopen teller wegklikken: het project gaat op klaar in je journal, en de teller verdwijnt (ook uit beeld) */
+    const afvinken = p => {
+      const nu = new Date().toISOString(), q = { ...p, status: 'klaar', doneAt: nu, updated: nu };
+      items = items.map(x => x.id === p.id ? q : x); pins = pins.filter(z => z.id !== p.id); bewaarPins(); teken();
+      vraag('log=projects', { log: { items: [q], pages: [] } }).catch(() => {});
     };
     /* tellers in beeld slepen: ze blijven op de klok staan (op dit toestel). Terug naar links slepen haalt ze weg. */
     let pins = []; try { pins = JSON.parse(localStorage.getItem('kd-klok-pins') || '[]'); } catch {}
@@ -1819,6 +1832,8 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
         const em = document.createElement('em'); em.textContent = t.n; const sm = document.createElement('small'); sm.textContent = t.u; em.append(sm);
         const b = document.createElement('b'); b.textContent = p.name || 'Teller';
         el.append(em, b); pinLaag.append(el);
+        if (t.k === 'late') { const x = document.createElement('button'); x.type = 'button'; x.className = 'pin-weg'; x.textContent = '×'; x.title = 'Afgelopen: wegklikken';
+          x.addEventListener('pointerdown', e => e.stopPropagation()); x.addEventListener('click', () => afvinken(p)); el.append(x); }
         el.addEventListener('pointerdown', e => {
           if (e.button) return; e.stopPropagation(); if (e.pointerType === 'mouse') e.preventDefault();   // geen tekst selecteren of meeslepen
           slepen(e, () => el.classList.add('sleep'),
