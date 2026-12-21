@@ -1688,7 +1688,7 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
     <input name="naam" placeholder="Nieuwe teller, bv. Reis naar Japan" required maxlength="60" autocomplete="off">
     <div class="tl-soort"><button type="button" data-s="af" class="on">aftellen tot</button><button type="button" data-s="op">optellen sinds</button></div>
     <div class="tl-rij"><input name="datum" type="date" required><input name="tijd" type="time" title="Uur (mag leeg)"></div>
-    <button type="submit" class="tl-ok">Toevoegen</button>
+    <div class="tl-knoppen"><button type="button" class="tl-annuleer" hidden>Annuleren</button><button type="submit" class="tl-ok">Toevoegen</button></div>
     <p class="tl-hint">Komt als project in je journal.</p>
   </form>
 </aside>
@@ -1717,6 +1717,9 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   .tl-soort button { border: 0; background: none; color: rgba(239,235,228,.6); font: 12px "Montserrat", sans-serif; padding: 0 9px; white-space: nowrap; }
   .tl-soort button.on { background: rgba(255,255,255,.14); color: #efebe4; }
   .tl-ok { border: 0; border-radius: 10px; padding: 9px; background: #efebe4; color: #1d1b18; font: 600 13px "Montserrat", sans-serif; }
+  .tl-knoppen { display: flex; gap: 8px; } .tl-knoppen .tl-ok { flex: 1; }
+  .tl-annuleer { border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 9px 12px; background: none; color: #efebe4; font: 500 13px "Montserrat", sans-serif; }
+  .tl-item { cursor: pointer !important; } .tl-item.bewerk { border-color: rgba(239,235,228,.6); background: rgba(255,255,255,.1); }
   .tl-hint { margin: 0; font-size: 11px; color: rgba(239,235,228,.45); }
   .tl-pin { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 0; }
   .tl-dots { display: flex; gap: 12px; } .tl-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(239,235,228,.6); } .tl-dots i.on { background: #efebe4; }
@@ -1801,7 +1804,7 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
           x.addEventListener('pointerdown', e => e.stopPropagation()); x.addEventListener('click', () => afvinken(p)); d.append(x); }
         lijst.append(d);
         d.classList.toggle('gepind', pins.some(x => x.id === p.id));
-        sleepbaar(d, p);
+        sleepbaar(d, p); if (p.id === bewerkId) d.classList.add('bewerk');
       }
       tekenPins();
     };
@@ -1826,13 +1829,13 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
     }).catch(() => {});
     const pinLaag = document.createElement('div'); pinLaag.id = 'pins'; document.body.append(pinLaag);
     const wegZone = x => x < 60 || (pan.classList.contains('open') && x < pan.getBoundingClientRect().right);
-    function slepen(e, start, beweeg, los, lang) {   // muis: meteen; vinger: eerst even vasthouden
+    function slepen(e, start, beweeg, los, lang, tik) {   // muis: meteen; vinger: eerst even vasthouden. Niet bewogen: een tik
       const x0 = e.clientX, y0 = e.clientY, aanraak = e.pointerType !== 'mouse'; let bezig = false, lp = 0;
       const ga = () => { bezig = true; start(); if (navigator.vibrate && aanraak) navigator.vibrate(10); };
       if (aanraak && lang) lp = setTimeout(ga, 330);
       const mv = ev => { if (!bezig) { if (aanraak && lang) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) stop(); return; } if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6) ga(); else return; }
         ev.preventDefault(); beweeg(ev.clientX, ev.clientY); };
-      const op = ev => { stop(); if (bezig) los(ev.clientX, ev.clientY); };
+      const op = ev => { stop(); if (bezig) los(ev.clientX, ev.clientY); else if (tik && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 10) tik(); };
       const stop = ev => { clearTimeout(lp); removeEventListener('pointermove', mv); removeEventListener('pointerup', op); removeEventListener('pointercancel', stop); if (ev && ev.type === 'pointercancel' && bezig) los(ev.clientX || x0, ev.clientY || y0); };
       const blok = ev => { if (bezig && ev.cancelable) ev.preventDefault(); };   // vinger: na het vasthouden niet meer scrollen
       addEventListener('touchmove', blok, { passive: false }); addEventListener('touchend', () => removeEventListener('touchmove', blok), { once: true });
@@ -1845,7 +1848,7 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
         slepen(e, () => { g = document.createElement('div'); g.className = 'tl-geest'; g.textContent = p.name || 'Teller'; document.body.append(g); pan.classList.remove('open'); },   // het paneel klapt dicht zodra je een teller vastneemt
           (x, y) => { Object.assign(g.style, { left: x + 'px', top: y + 'px' }); g.style.opacity = wegZone(x) ? .5 : 1; },
           (x, y) => { g.remove(); if (wegZone(x)) return;
-            pins = pins.filter(q => q.id !== p.id).concat({ id: p.id, x: x / innerWidth, y: y / innerHeight }); bewaarPins(); teken(); }, true);
+            pins = pins.filter(q => q.id !== p.id).concat({ id: p.id, x: x / innerWidth, y: y / innerHeight }); bewaarPins(); teken(); }, true, () => bewerk(p));   // tikken: aanpassen
       });
     }
     function tekenPins() {
@@ -1864,19 +1867,46 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
           if (e.button) return; e.stopPropagation(); if (e.pointerType === 'mouse') e.preventDefault();   // geen tekst selecteren of meeslepen
           slepen(e, () => el.classList.add('sleep'),
             (x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.toggle('weg', wegZone(x)); },
-            (x, y) => { if (wegZone(x)) pins = pins.filter(z => z.id !== q.id); else { q.x = x / innerWidth; q.y = y / innerHeight; } bewaarPins(); tekenPins(); teken(); }, false);
+            (x, y) => { if (wegZone(x)) pins = pins.filter(z => z.id !== q.id); else { q.x = x / innerWidth; q.y = y / innerHeight; } bewaarPins(); tekenPins(); teken(); }, false,
+            () => { const r = el.getBoundingClientRect(); lx = r.left; ly = r.top + r.height / 2; open(); bewerk(p); });   // tikken op een teller in beeld: het paneel opent om hem aan te passen
         });
       }
     }
-    const laad = () => vraag('log=projects&t=' + Date.now()).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken(); } }).catch(() => {});
+    // vanuit de widget: kwintendiddens.be/clock/#teller=<id> opent het paneel om die teller aan te passen
+    let wacht = (location.hash.match(/^#teller=([\w-]{1,40})$/) || [])[1] || null;
+    const laad = () => vraag('log=projects&t=' + Date.now()).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken();
+      if (wacht) { const p = items.find(x => x.id === wacht && !x.del); wacht = null; history.replaceState(null, '', location.pathname); if (p) bewerk(p); } } }).catch(() => {});
     laad(); setInterval(() => { if (pan.classList.contains('open')) laad(); else teken(); }, 5 * 60 * 1000);
     setTimeout(haalPins, 1500); setInterval(haalPins, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { laad(); haalPins(); } });
     setInterval(() => { if (document.body.classList.contains('aod')) return; if (pan.classList.contains('open')) teken(); else tekenPins(); }, 15000);   // uren en minuten lopen mee
-    let soort = 'af';
-    pan.querySelectorAll('.tl-soort button').forEach(b => b.addEventListener('click', () => { soort = b.dataset.s; pan.querySelectorAll('.tl-soort button').forEach(x => x.classList.toggle('on', x === b)); }));
+    let soort = 'af', bewerkId = null;
+    const zetSoort = s => { soort = s; pan.querySelectorAll('.tl-soort button').forEach(x => x.classList.toggle('on', x.dataset.s === s)); };
+    pan.querySelectorAll('.tl-soort button').forEach(b => b.addEventListener('click', () => zetSoort(b.dataset.s)));
+    const okKnop = form.querySelector('.tl-ok'), annuleer = form.querySelector('.tl-annuleer'), hint = form.querySelector('.tl-hint'), soortVak = form.querySelector('.tl-soort');
+    /* een teller aanpassen: tik erop (in het paneel, in beeld of vanuit de widget). Het formulier onderaan vult zich met die teller. */
+    function bewerk(p) {
+      bewerkId = p.id; const per = !!(p.start && p.end);
+      form.naam.value = p.name || ''; zetSoort(p.deadline ? 'af' : 'op'); soortVak.style.display = per ? 'none' : '';
+      form.datum.value = (p.deadline || p.start || '').slice(0, 10); form.tijd.value = p.tijd || '';
+      okKnop.textContent = 'Opslaan'; annuleer.hidden = false;
+      hint.textContent = per ? 'Een periode: je past de startdatum aan, het einde blijft.' : 'Wordt ook aangepast in je journal.';
+      teken();
+    }
+    const stopBewerk = () => { bewerkId = null; form.reset(); zetSoort('af'); soortVak.style.display = ''; okKnop.textContent = 'Toevoegen'; annuleer.hidden = true; hint.textContent = 'Komt als project in je journal.'; teken(); };
+    annuleer.addEventListener('click', stopBewerk);
     form.addEventListener('submit', e => {
       e.preventDefault();
       const naam = form.naam.value.trim(), datum = form.datum.value; if (!naam || !datum) return;
+      if (bewerkId) {
+        const oud = items.find(x => x.id === bewerkId); if (!oud) { stopBewerk(); return; }
+        const q = { ...oud, name: naam, updated: new Date().toISOString() };
+        if (q.start && q.end) q.start = datum;
+        else if (soort === 'af') { q.deadline = datum; delete q.start; } else { q.start = datum; delete q.deadline; }
+        if (form.tijd.value) q.tijd = form.tijd.value; else delete q.tijd;
+        items = items.map(x => x.id === q.id ? q : x); stopBewerk();
+        vraag('log=projects', { log: { items: [q], pages: [] } }).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken(); } }).catch(() => {});
+        return;
+      }
       const nu = new Date().toISOString(), id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       const p = { id, name: naam, tags: ['teller'], status: 'lopend', todos: [], days: [], created: nu, updated: nu };
       if (soort === 'af') p.deadline = datum; else p.start = datum;
@@ -1916,7 +1946,8 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
       lijst.replaceChildren(pinVak); form.style.display = 'none';
     };
     const open = () => { if (!pan.classList.contains('open')) { vanaf(lx, ly); pan.classList.add('open'); if (url) laad(); else pinScherm(); } };
-    const dicht = () => pan.classList.remove('open');
+    const dicht = () => { pan.classList.remove('open'); if (bewerkId) stopBewerk(); };
+    if (wacht) setTimeout(() => { lx = 0; ly = innerHeight / 2; open(); }, 700);
     pan.querySelector('.tl-x').addEventListener('click', dicht);
     addEventListener('keydown', e => { if (e.key === 'Escape') dicht(); });
     let t0 = 0;   // de lens (muis) aan de linkerrand houden
