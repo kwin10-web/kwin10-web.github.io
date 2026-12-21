@@ -1268,7 +1268,8 @@ start().catch(e => console.warn(e));
    3,75 – 4,45 de druppel springt op en valt in het raster
    4,45 – 5,8 rimpels; vanuit het midden poppen de projecten op
    6 →       projecten één voor één (6 × 1 scherm), daarna contact            */
-const P = JSON.parse(document.getElementById('projecten').textContent);   /* projectkaarten: bewerkbaar via /edit */
+const P = JSON.parse(document.getElementById('projecten').textContent);
+const beeld = i => 'img/h-' + String(P[i].href || ('p' + (i + 1))).replace(/\.html$/, '');   // de beelden heten naar het project, niet naar de plek: herschikken kan zonder dat ze verspringen   /* projectkaarten: bewerkbaar via /edit */
 const GSM0 = matchMedia('(max-width: 820px)').matches;
 const N = P.length, PS = 6.0, OVER = 2.75, KLOK = .6;   /* KLOK: extra scrollruimte waarin de cirkel rond je hoofd getekend wordt */
 if (P.length < 2) document.getElementById('dock').style.display = 'none';
@@ -1296,7 +1297,7 @@ COLS.forEach((col, c) => { let y0 = 0; col.forEach((h, r) => {
     const b = document.createElement('button'); b.className = 'thumb'; b.tabIndex = -1;
     b.setAttribute('aria-label', 'Project ' + P[p].no + ' openen');
     b.style.width = CW + 'px'; b.style.height = h + 'px';
-    const lijst = P[p].beelden && P[p].beelden.length ? P[p].beelden : [`img/p${p + 1}-t.webp`];
+    const lijst = P[p].beelden && P[p].beelden.length ? P[p].beelden : [`${beeld(p)}-t.webp`];
     const bron = lijst[(7 * c + 3 * r + j * 5) % lijst.length];
     b.innerHTML = `<img data-src="${bron}" alt="" decoding="async">`;
     b.addEventListener('click', () => goU(PS + KLOK + p + .15));
@@ -1304,8 +1305,8 @@ COLS.forEach((col, c) => { let y0 = 0; col.forEach((h, r) => {
   }
   y0 += h + G; }); });
 const heroes = P.map((x, i) => { const d = document.createElement('div'); d.className = 'hero';
-  d.innerHTML = `<img alt="${x.alt}" decoding="async" data-src="img/p${i + 1}${GSM ? '-m.webp' : '.jpg'}"><div class="sheen"></div><span class="tag">${x.no} · ${x.cat}</span>`; heroesEl.append(d); return d; });
-const ambs = P.map((x, i) => { const im = new Image(); im.dataset.src = `img/p${i + 1}-a.jpg`; im.alt = ''; amb.append(im); return im; });
+  d.innerHTML = `<img alt="${x.alt}" decoding="async" data-src="${beeld(i)}${GSM ? '-m.webp' : '.jpg'}"><div class="sheen"></div><span class="tag">${x.no} · ${x.cat}</span>`; heroesEl.append(d); return d; });
+const ambs = P.map((x, i) => { const im = new Image(); im.dataset.src = `${beeld(i)}-a.jpg`; im.alt = ''; amb.append(im); return im; });
 const projs = P.map(x => { const d = document.createElement('article'); d.className = 'proj';
   d.innerHTML = `<span class="mono">${x.no} — ${x.cat}</span><h3>${x.title}</h3><p>${x.desc}</p><span class="meta">${x.meta || '[JAAR] · [ROL] · [SOFTWARE]'}</span><a class="btn" href="${x.href || '#'}">${x.knop || 'Bekijk het project'} →</a>`; info.append(d); return d; });
 /* gsm: alle projecten op één scherm, op een vaste collage, links/rechts vegen */
@@ -1318,7 +1319,7 @@ const gwOver = document.createElement('article'); gwOver.className = 'gs gs-over
   const lab = k.querySelector('.label'), h2 = k.querySelector('h2'); const tk = document.createElement('div'); tk.append(lab, h2); kop.append(tk);
   k.prepend(kop); gwOver.append(k); }
 const gwSlides = [gwOver].concat(P.map((x, i) => { const d = document.createElement('article'); d.className = 'gs';
-  d.innerHTML = `<a class="gs-beeld" href="${x.href || '#'}" tabindex="-1"><img alt="${x.alt}" decoding="async" data-src="img/p${i + 1}-m.webp"><span class="tag">${x.no} · ${x.cat}</span></a><span class="mono">${x.groep || x.cat}</span><h3>${x.title}</h3><p>${x.desc}</p><span class="meta">${x.meta || ''}</span><a class="btn" href="${x.href || '#'}">${x.knop || 'Bekijk het project'} →</a>`;
+  d.innerHTML = `<a class="gs-beeld" href="${x.href || '#'}" tabindex="-1"><img alt="${x.alt}" decoding="async" data-src="${beeld(i)}-m.webp"><span class="tag">${x.no} · ${x.cat}</span></a><span class="mono">${x.groep || x.cat}</span><h3>${x.title}</h3><p>${x.desc}</p><span class="meta">${x.meta || ''}</span><a class="btn" href="${x.href || '#'}">${x.knop || 'Bekijk het project'} →</a>`;
   gwRail.append(d); return d; }));
 gwRail.prepend(gwOver);
 gwSlides.forEach((d, i) => { const k = document.createElement('button'); k.type = 'button'; k.setAttribute('aria-label', i ? 'Project ' + P[i - 1].no : 'Over mij'); k.addEventListener('click', () => gwNaar(i)); gwDots.append(k); });
@@ -1354,7 +1355,7 @@ const jumps = P.map((x, i) => { if (x.groep && (i === 0 || P[i - 1].groep !== x.
   const teken = () => { kaarten.innerHTML = ''; let vorige = null;
     P.forEach((x, i) => { if (actief !== 'Alles' && x.groep !== actief) return;
       if (actief === 'Alles' && x.groep !== vorige) { const h = document.createElement('div'); h.className = 'gkop'; h.textContent = x.groep; kaarten.append(h); vorige = x.groep; }
-      const a = document.createElement('a'); a.className = 'lk'; a.href = x.href; a.innerHTML = `<img src="img/p${i + 1}-t.webp" alt="" loading="lazy"><div><small>${x.no} · ${x.cat}</small><b>${x.title}</b><span>${x.meta || ''}</span></div>`;
+      const a = document.createElement('a'); a.className = 'lk'; a.href = x.href; a.innerHTML = `<img src="${beeld(i)}-t.webp" alt="" loading="lazy"><div><small>${x.no} · ${x.cat}</small><b>${x.title}</b><span>${x.meta || ''}</span></div>`;
       a.addEventListener('click', () => { try { sessionStorage.setItem('kd-project', i); } catch (e) {} }); kaarten.append(a); }); };
   ['Alles', ...groepen].forEach(g => { const b = document.createElement('button'); b.textContent = g; b.classList.toggle('on', g === actief); b.addEventListener('click', () => { actief = g; try { localStorage.setItem('kd-lijstfilter', g); } catch (e) {} filt.querySelectorAll('button').forEach(k => k.classList.toggle('on', k === b)); teken(); }); filt.append(b); });
   teken();
