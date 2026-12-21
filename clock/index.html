@@ -419,7 +419,7 @@
   html, body { touch-action: manipulation; }   /* een dubbeltik zoomt niet in maar zet always-on aan */
   body.aod #stage { background: #000 !important; }
   body.aod #gl, body.aod #lqip, body.aod #achtergsm, body.aod .grain, body.aod #ring, body.aod #dot, body.aod #amb, body.aod #donker, body.aod .vig { visibility: hidden !important; }
-  body.aod #stage .naam { opacity: .62 !important; color: #d9d3c9; text-shadow: none; font-size: min(27vw, 38vh); letter-spacing: -.02em; transition: opacity 1.2s, transform 2s;
+  body.aod #stage .naam { opacity: .42 !important; color: #d9d3c9; text-shadow: none; font-size: min(27vw, 38vh); letter-spacing: -.02em; transition: opacity 1.2s, transform 2s;
     transform: translate(var(--aodx, 0px), var(--aody, 0px)); }
   body.aod #stage .naam span:last-child { font-size: .15em; margin: 1.1em 0 0; letter-spacing: .01em; line-height: 1; }
 </style>
@@ -1871,7 +1871,7 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
     const laad = () => vraag('log=projects&t=' + Date.now()).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken(); } }).catch(() => {});
     laad(); setInterval(() => { if (pan.classList.contains('open')) laad(); else teken(); }, 5 * 60 * 1000);
     setTimeout(haalPins, 1500); setInterval(haalPins, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { laad(); haalPins(); } });
-    setInterval(() => { if (pan.classList.contains('open')) teken(); else tekenPins(); }, 15000);   // uren en minuten lopen mee
+    setInterval(() => { if (document.body.classList.contains('aod')) return; if (pan.classList.contains('open')) teken(); else tekenPins(); }, 15000);   // uren en minuten lopen mee
     let soort = 'af';
     pan.querySelectorAll('.tl-soort button').forEach(b => b.addEventListener('click', () => { soort = b.dataset.s; pan.querySelectorAll('.tl-soort button').forEach(x => x.classList.toggle('on', x === b)); }));
     form.addEventListener('submit', e => {
@@ -1953,27 +1953,30 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   if (gsm && navigator.getBattery) navigator.getBattery().then(b => { bat = b; laden = b.charging; aod(); b.addEventListener('chargingchange', () => { laden = b.charging; hand = null; aod(); }); }).catch(() => {});
   aod(); document.addEventListener('visibilitychange', wakker);
   setInterval(() => { if (!document.body.classList.contains('aod')) return; const k = () => (Math.random() * 2 - 1) * 7; document.documentElement.style.setProperty('--aodx', k().toFixed(1) + 'px'); document.documentElement.style.setProperty('--aody', k().toFixed(1) + 'px'); }, 60000);
-  /* dubbel klikken of dubbel tikken: always-on aan of uit, en volledig scherm mee */
-  const wissel = () => {
-    hand = !aan(); aod();
-    try { if (hand && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else if (!hand && document.fullscreenElement) document.exitFullscreen(); } catch {}
-  };
+  /* 2 keer tikken of klikken: volledig scherm aan of uit. 3 keer: de donkere always-on stand aan of uit (met volledig scherm erbij) */
+  const scherm = aan => { try { if (aan && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else if (!aan && document.fullscreenElement) document.exitFullscreen(); } catch {} };
+  const wissel = () => { hand = !aan(); aod(); scherm(hand); };
   const negeer = e => e.target.closest && e.target.closest('#tellers, #pins, button, input, form, a');
-  let vorige = { t: 0, x: 0, y: 0 };
-  addEventListener('pointerup', e => {
-    if (e.pointerType !== 'touch' || negeer(e)) return;
+  let tikken = 0, tt, vorige = { t: 0, x: 0, y: 0 };
+  const telTik = (x, y) => {
     const nu = performance.now();
-    if (nu - vorige.t < 320 && Math.hypot(e.clientX - vorige.x, e.clientY - vorige.y) < 40) { vorige.t = 0; wissel(); }
-    else vorige = { t: nu, x: e.clientX, y: e.clientY };
-  });
-  addEventListener('dblclick', e => { if (!gsm && !negeer(e)) wissel(); });
+    tikken = nu - vorige.t < 380 && Math.hypot(x - vorige.x, y - vorige.y) < 50 ? tikken + 1 : 1;
+    vorige = { t: nu, x, y }; clearTimeout(tt);
+    if (tikken >= 3) { tikken = 0; wissel(); return; }
+    tt = setTimeout(() => { if (tikken === 2) scherm(!document.fullscreenElement); tikken = 0; }, 380);
+  };
+  addEventListener('pointerup', e => { if (e.button || negeer(e)) return; telTik(e.clientX, e.clientY); });
   let t; const wek = () => { document.body.classList.remove('stil'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('stil'), 3500); };
   addEventListener('pointermove', wek); addEventListener('pointerdown', wek); wek();
   const DG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'], MD = ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'];
   const platte = () => { const d = new Date(), h = document.querySelectorAll('#hklok span'); if (!h.length) return;
     const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), dt = DG[d.getDay()] + ' ' + d.getDate() + ' ' + MD[d.getMonth()] + ' ' + d.getFullYear();
     if (h[0].textContent !== t) h[0].textContent = t; if (h[1] && h[1].textContent !== dt) h[1].textContent = dt; };
-  platte(); setInterval(platte, 1000);
+  // gewoon elke seconde; in de donkere stand enkel nog op de minuut (zuiniger)
+  let pt; const plan = () => { clearTimeout(pt); platte(); const d = new Date();
+    pt = setTimeout(plan, document.body.classList.contains('aod') ? 60000 - d.getSeconds() * 1000 - d.getMilliseconds() + 50 : 1000); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') plan(); });
+  plan(); new MutationObserver(plan).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 }
 </script>
 </body>
