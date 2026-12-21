@@ -470,16 +470,24 @@
     /* dag of avond: volgens de zon in Mechelen (op- en ondergang), tenzij je zelf wisselt met de zon/maan rechtsboven */
     (() => {
       const LQ = {"dag": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAbADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDjbdw68AH2JxXRaTNZkG3lj8tmMZzng7WJ6/jiseHSLiWQFHjVCADmtvSLW0jhSdCJuxeTna3pjoP1rCSLVzqtR/0iJFSEEsCC44rm3tpZJnt7xNzKQR7jvg/jVi88QxxKy22JZBwTngUzTbq51eQSMiq0YIyOh/OocbosxNVsDbuXjU+STwTyR6ZrHdMdzXYate2tvbSR3J3FwRt7muLkus5whx65qop2EzcS7k8gptRcjrhh+uaz7S6e1kkjfDo42yJnh1/x96fp5Mlzsbgf7Pyn8xVXUyVvFC9j+P51dhFyOJEu820gnhfBAJAYexHr9K1k1JbeExw3CQSj7oK/n9K5c85+hpif61fx/lSauK5f1K2uTctLIwmZ+d4fIP41nXMcqjDxla0tPlcT+VuPltuJXt92pb1RlTjnC/yojfqJn//Z", "avond": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAbADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDj7KA3Kny9uR2Y4zV+CKON/InTy2YrhsjHBz1/GqdpZXBlBiZQCMHNaNq6CJWQiQZ+8/JB9MdqxSkpaGl01qXL+GVmXy4gxbOSO9Y09tNJOquCOehrTmv2j8wRgtIoyxbt9ahgnkun8x0C7R1FaXT0uS1Yyrm2kiG4qNuSM1SZMV0F9PBFAyynO4dO5rnnnznCHH1pNWeg09NTatLk/dbCD1w3+NQyo1o2BuKOOQePMX19qq2bFrjbnA/2eP5VdmjURCTGX37dx5OMGs56O5cdVYhiwbglJRIrf3m5/EVYkvhHH5UZCt6HtWM/U/jSJ/rVqyWTywXMpaTHmdyQc1TlEg4ZCK0bV2EpQE7WLZHrxT75FDJgdVBoTE0f/9k="};
-      const avondNu = () => {   // eenvoudige zonnestand (NOAA-benadering), Mechelen 51.03 N, 4.48 O
+      /* waar: Mechelen; op de klok (enkel voor jezelf) mag het toestel zijn eigen plek geven */
+      const KLOK = /^\/clock/.test(location.pathname);
+      const plek = (() => { try { return (KLOK && JSON.parse(localStorage.getItem('kd-plek') || 'null')) || { lat: 51.03, lon: 4.48 }; } catch { return { lat: 51.03, lon: 4.48 }; } })();
+      const avondNu = () => {   // eenvoudige zonnestand (NOAA-benadering) voor die plek
         const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), r = Math.PI / 180, B = 2 * Math.PI * (n - 81) / 364;
-        const decl = 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365) * r, lat = 51.03 * r;
+        const decl = 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365) * r, lat = plek.lat * r;
         const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-        const noon = 12 - 4.48 / 15 - eot / 60, ch = (Math.sin(-1.5 * r) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+        const noon = 12 - plek.lon / 15 - eot / 60, ch = (Math.sin(-1.5 * r) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
         const h0 = Math.acos(Math.max(-1, Math.min(1, ch))) / r / 15, u = d.getUTCHours() + d.getUTCMinutes() / 60;
         return u < noon - h0 || u > noon + h0;
       };
-      const hal = window.kdHal = { nu: avondNu() ? 'avond' : 'dag', zelf: false, avondNu };
-      const zet = v => { document.documentElement.dataset.hal = v; const g = document.getElementById('achtergsm'); if (g) g.src = 'img/achter-gsm-' + v + '.webp';
+      /* het weer in Mechelen (open-meteo, zonder sleutel): regen, sneeuw of bewolkt. Met ?weer=regen|sneeuw|sneeuwhard|bewolkt|zon kan je het forceren. */
+      const WEER = ['regen', 'sneeuw', 'sneeuwhard', 'bewolkt'], vraagW = new URLSearchParams(location.search).get('weer');
+      const vast = vraagW === 'zon' ? '' : WEER.includes(vraagW) ? vraagW : null;
+      const bewaard = (() => { try { const x = JSON.parse(localStorage.getItem('kd-weer') || 'null'); return x && Date.now() - x.t < 45 * 6e4 ? x.w : ''; } catch { return ''; } })();
+      const hal = window.kdHal = { nu: avondNu() ? 'avond' : 'dag', weer: vast ?? bewaard, zelf: false, avondNu };
+      const sl = (t, w) => t + (w === 'regen' ? '-regen' : w === 'sneeuw' ? '-sneeuw' : w === 'sneeuwhard' ? (t === 'avond' ? '-sneeuw-hard' : '-sneeuw') : '');
+      const zet = v => { document.documentElement.dataset.hal = v; const g = document.getElementById('achtergsm'); if (g) g.src = 'img/achter-gsm-' + sl(v, hal.weer) + '.webp';
         const q = document.getElementById('lqip'); if (q && !document.getElementById('stage').classList.contains('on')) q.src = LQ[v]; };
       hal.zet = zet; zet(hal.nu);
       addEventListener('DOMContentLoaded', () => zet(hal.nu));
@@ -494,6 +502,22 @@
       addEventListener('scroll', () => knop.classList.toggle('weg', scrollY > 40), { passive: true });
       /* blijft de pagina open (je klok), dan volgt ze de zon, tot je zelf wisselt */
       setInterval(async () => { if (hal.zelf) return; const v = avondNu() ? 'avond' : 'dag'; if (v !== hal.nu && hal.wissel && await hal.wissel(v)) { hal.nu = v; zet(v); } }, 60000);
+      const code = (c, sn) => [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(c) ? 'regen'
+        : [71, 73, 75, 77, 85, 86].includes(c) ? (c === 75 || c === 86 || sn >= 1 ? 'sneeuwhard' : 'sneeuw') : [2, 3, 45, 48].includes(c) ? 'bewolkt' : '';
+      const haalWeer = () => fetch(`https://api.open-meteo.com/v1/forecast?latitude=${plek.lat.toFixed(2)}&longitude=${plek.lon.toFixed(2)}&current=weather_code,snowfall`)
+        .then(r => r.json()).then(async d => {
+          const w = code(d.current.weather_code, d.current.snowfall || 0);
+          try { localStorage.setItem('kd-weer', JSON.stringify({ w, t: Date.now() })); } catch {}
+          if (w === hal.weer) return;
+          if (hal.wissel) { if (await hal.wissel(hal.nu, w)) zet(hal.nu); } else { hal.weer = w; zet(hal.nu); }
+        }).catch(() => {});
+      if (vast === null) { setTimeout(haalWeer, 1200); setInterval(haalWeer, 15 * 6e4); }
+      if (KLOK && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => {   // grof (2 decimalen, ~1 km) en enkel op dit toestel bewaard
+        const n = { lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) };
+        if (n.lat === plek.lat && n.lon === plek.lon) return;
+        Object.assign(plek, n); try { localStorage.setItem('kd-plek', JSON.stringify(n)); } catch {}
+        if (vast === null) haalWeer();
+      }, () => {}, { maximumAge: 6 * 36e5, timeout: 15000 });
     })();
     </script>
     <div id="amb" aria-hidden="true"></div><div id="donker"></div>
@@ -799,7 +823,7 @@ function tekenNaam(nu = performance.now() / 1000) {
 }
 /* ---------- gedeelde shaderstukken ---------- */
 const GEDEELD = `
-uniform vec2 uScherm, uLens; uniform float uR, uDpr, uT, uRust;
+uniform vec2 uScherm, uLens; uniform float uR, uDpr, uT, uRust, uGrijs;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruis(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
@@ -813,6 +837,7 @@ vec3 sfeer(vec3 c, vec2 s, float d){
   vec2 gi = floor(g); vec2 gf = fract(g) - .5 - (vec2(hash(gi), hash(gi + 7.)) - .5) * .8;
   c += smoothstep(.06, .0, length(gf)) * step(.86, hash(gi + 3.1)) * smoothstep(.45, .9, lum) * (1. - d) * .22;
   c = pow(c, vec3(1.12)) * vec3(.93, .96, 1.0);
+  c = mix(c, vec3(dot(c, vec3(.3, .59, .11))) * vec3(.94, .97, 1.03), .45 * uGrijs) * (1. - .1 * uGrijs);   /* bewolkt: grijzer, vlakker */
   return c * mix(.42, .88, smoothstep(1.15, .25, length((s - .5) * vec2(1.1, 1.3))));
 }
 vec3 papier(vec2 uv, vec2 p){
@@ -830,7 +855,7 @@ function laag(kanaal, soort, tex) {
   const g = new THREE.PlaneGeometry(1, 1, 480, 270);
   const m = new THREE.ShaderMaterial({
     transparent: voor || midden, depthTest: false, depthWrite: false,
-    uniforms: { uFoto: { value: tex.foto }, uFotoB: { value: tex.foto }, uMix: gedeeld.uMix, uNabij: gedeeld.uNabij, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
+    uniforms: { uFoto: { value: tex.foto }, uFotoB: { value: tex.foto }, uMix: gedeeld.uMix, uNabij: gedeeld.uNabij, uGrijs: gedeeld.uGrijs, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
                 uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
                 uNaamC: gedeeld.uNaamC, uNaamIn: gedeeld.uNaamIn, uNaamH: gedeeld.uNaamH, uLicht: { value: LICHT } },
     vertexShader: `
@@ -888,14 +913,55 @@ function laag(kanaal, soort, tex) {
 }
 
 /* ---------- de naam: een vlak dat in de ruimte hangt ---------- */
+/* ---------- regen en sneeuw: vallen in een paar lagen tussen de naam en de voorgrond (de trap en plafonds vooraan dekken ze af) ---------- */
+function neerslagVlak() {
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false,
+    uniforms: { uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
+                uRegen: gedeeld.uRegen, uSneeuw: gedeeld.uSneeuw, uDag: gedeeld.uDag, uPar: gedeeld.uPar, uGsm: { value: GSM_GL ? 1 : 0 } },
+    vertexShader: `void main(){ gl_Position = vec4(position.xy * 2., 0., 1.); }`,
+    fragmentShader: `
+      uniform float uRegen, uSneeuw, uDag, uGsm; uniform vec2 uPar;
+      ${GEDEELD}
+      float druppels(vec2 s, float a, float laag, float t){
+        float sc = 1. + laag * .8;                                   // verder = dichter en fijner
+        vec2 p = vec2((s.x * a + s.y * .1 + uPar.x * .03 / sc) * 95. * sc, s.y * 2.2 * sc + t * (2.7 - laag * .6));
+        float k = floor(p.x), h = hash(vec2(k, laag + 1.));
+        float y = fract(p.y + h * 13.), x = fract(p.x) - .5;
+        float streep = smoothstep(.0, .05, y) * smoothstep(.32, .04, y) * smoothstep(.16, .02, abs(x));
+        return streep * step(.62 - .1 * laag, h) * (1. - laag * .3);
+      }
+      float vlokken(vec2 s, float a, float laag, float t){
+        float d = 7. + laag * 7.;
+        vec2 p = vec2(s.x * a + uPar.x * .02 / (1. + laag), s.y) * d;
+        p.y += t * (.55 - laag * .12); p.x += sin(p.y * 1.3 + t * .7 + laag * 2.) * .35;
+        vec2 id = floor(p), f = fract(p) - .5 - (vec2(hash(id + laag), hash(id + laag + 7.)) - .5) * .6;
+        float r = .07 + .06 * hash(id + 3.1) - laag * .015;
+        return smoothstep(r, r * .25, length(f)) * step(.35, hash(id + laag + 11.)) * (1. - laag * .25);
+      }
+      void main(){
+        if (uRust > .99 || uRegen + uSneeuw < .01) discard;
+        vec2 s = gl_FragCoord.xy / (uScherm * uDpr); float a = uScherm.x / uScherm.y, t = uT;
+        float L = inLens(schermPx());
+        float r = 0., v = 0., n = uGsm > .5 ? 2. : 3.;
+        for (float i = 0.; i < 3.; i++) { if (i >= n) break; r += druppels(s, a, i, t) * uRegen; v += vlokken(s, a, i, t) * uSneeuw; }
+        vec3 kleurR = mix(vec3(.95, .85, .70), vec3(.86, .9, .95), uDag), kleurV = mix(vec3(1., .95, .88), vec3(.97, .98, 1.), uDag);
+        float al = (clamp(r, 0., 1.) * .32 + clamp(v, 0., 1.) * .85) * (1. - L) * (1. - uRust);
+        if (al < .004) discard;
+        gl_FragColor = vec4(mix(kleurR, kleurV, clamp(v / max(r * .4 + v, .001), 0., 1.)), al);
+      }`
+  });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); q.renderOrder = 1.5; q.frustumCulled = false; return q;
+}
+
 function naamVlak() {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
     uniforms: { uNaam: { value: naamTex }, uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
-                uKanaal: { value: new THREE.Vector2(1, 0) }, uIn: { value: 1 }, uDag: gedeeld.uDag, uNabij: gedeeld.uNabij },
+                uKanaal: { value: new THREE.Vector2(1, 0) }, uIn: { value: 1 }, uDag: gedeeld.uDag, uNabij: gedeeld.uNabij, uZon: gedeeld.uZon },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `
-      uniform sampler2D uNaam; uniform vec2 uKanaal; uniform float uIn, uDag, uNabij; varying vec2 vUv;
+      uniform sampler2D uNaam; uniform vec2 uKanaal; uniform float uIn, uDag, uNabij, uZon; varying vec2 vUv;
       ${GEDEELD}
       void main(){
         vec2 p = schermPx();
@@ -906,7 +972,7 @@ function naamVlak() {
         /* overdag: schuine zonnestralen (zoals in de foto) glijden traag over de letters; daartussen wat schaduw */
         vec2 s = p / uScherm; float q = dot(s * vec2(uScherm.x / uScherm.y, 1.), vec2(.94, -.34));
         float straal = smoothstep(.45, .8, ruis(vec2(q * 13. + uT * .05, uT * .02))) * .75 + .25 * smoothstep(.55, .9, ruis(vec2(q * 31. - uT * .07, 3.)));
-        vec3 dag = licht * mix(vec3(.88, .88, .89), vec3(1.06, 1.02, .9), straal);
+        vec3 dag = licht * mix(vec3(.88, .88, .89), vec3(1.06, 1.02, .9), mix(.45, straal, uZon));   /* zonder zon: geen stralen */
         /* 's avonds: een warme gloed van onder, van de lampjes in de trap */
         vec3 avond = licht * vec3(.78, .76, .78) + vec3(.30, .17, .05) * smoothstep(.65, .0, vUv.y);
         vec3 lichtB = mix(avond, dag, 1. - uDag);
@@ -928,7 +994,8 @@ function naamVlak() {
 
 const gedeeld = { uScherm: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector2(.5, .5) }, uR: { value: 0 }, uDpr: { value: 1 }, uT: { value: 0 }, uRust: { value: 0 },
                   uNaamC: { value: new THREE.Vector3() }, uNaamH: { value: new THREE.Vector2() }, uNaamIn: { value: 1 },
-                  uMix: { value: 0 }, uDag: { value: 1 }, uNabij: { value: 0 } };
+                  uMix: { value: 0 }, uDag: { value: 1 }, uNabij: { value: 0 },
+                  uRegen: { value: 0 }, uSneeuw: { value: 0 }, uGrijs: { value: 0 }, uZon: { value: 1 }, uPar: { value: new THREE.Vector2() } };
 let naam, klaar = false, ctaIn = 0;
 
 function maat() {
@@ -956,30 +1023,37 @@ function plaatsNaam() {
 addEventListener('resize', maat);
 
 /* ---- dag en avond: dezelfde hal, in drie lagen geknipt op de naden (voorgrond, de trap in het midden, de achtergrond) ---- */
-const halLagen = v => ['achter', 'midden', 'voor'].map(l => `img/hal-${v}-${l}.webp`);
-const halTex = {}; let halMesh = [], halBezig = false, halNabij = 0, halGroei = null, halTerug = 0;
+/* elke variant: tijd (dag/avond) + weer ('', regen, sneeuw, sneeuwhard, bewolkt). Bewolkt gebruikt de gewone foto, grijzer. */
+const sleutel = (tijd, weer) => tijd + (weer === 'regen' ? '-regen' : weer === 'sneeuw' ? '-sneeuw' : weer === 'sneeuwhard' ? (tijd === 'avond' ? '-sneeuw-hard' : '-sneeuw') : '');
 const ander = v => v === 'dag' ? 'avond' : 'dag', dagNacht = document.getElementById('dagnacht');
+const nuKey = () => sleutel(window.kdHal.nu, window.kdHal.weer), anderKey = () => sleutel(ander(window.kdHal.nu), window.kdHal.weer);
+const halLagen = k => ['achter', 'midden', 'voor'].map(l => `img/hal-${k}-${l}.webp`);
+const halTex = {}; let halMesh = [], halBezig = false, halNabij = 0, halGroei = null, halTerug = 0;
+const halHaal = async k => { if (!halTex[k]) { const t = await Promise.all(halLagen(k).map(laad)); t.forEach(x => { x.anisotropy = 4; }); halTex[k] = t; } return halTex[k]; };
 async function halVoorladen() {   // de andere versie alvast klaarzetten, voor de lens
-  const v = ander(window.kdHal.nu); if (halTex[v]) return;
-  halTex[v] = await Promise.all(halLagen(v).map(laad)); halTex[v].forEach(t => { t.anisotropy = 4; });
-  if (!halBezig && !halGroei) halMesh.forEach((m, i) => { m.material.uniforms.uFotoB.value = halTex[ander(window.kdHal.nu)][i]; });
+  const k = anderKey(); await halHaal(k);
+  if (!halBezig && !halGroei && k === anderKey()) halMesh.forEach((m, i) => { m.material.uniforms.uFotoB.value = halTex[k][i]; });
 }
 /* klik op de zon/maan: de lens zwelt open over het hele scherm, en daarmee is de andere versie er */
 function halKlik() {
-  const v = ander(window.kdHal.nu);
-  if (halBezig || halGroei || !halTex[v]) return;
-  halGroei = { t: tel(), v };
+  const k = anderKey();
+  if (halBezig || halGroei || !halTex[k]) return;
+  halGroei = { t: tel(), k };
 }
-async function halWissel(v) {
-  if (halBezig || !halMesh.length) return false; halBezig = true;
+/* overvloeien naar een andere tijd en/of ander weer (de zon die ondergaat, of het weer dat omslaat) */
+async function halWissel(tijd, weer = window.kdHal.weer) {
+  if (halBezig || halGroei || !halMesh.length) return false; halBezig = true;
   try {
-    if (!halTex[v]) { halTex[v] = await Promise.all(halLagen(v).map(laad)); halTex[v].forEach(t => { t.anisotropy = 4; }); }
-    halMesh.forEach((m, i) => { m.material.uniforms.uFotoB.value = halTex[v][i]; });
-    const van = gedeeld.uDag.value, naar = v === 'dag' ? 1 : 0, t1 = performance.now(), duur = rust ? 1 : 1400;
+    const k = sleutel(tijd, weer), tex = await halHaal(k);
+    halMesh.forEach((m, i) => { m.material.uniforms.uFotoB.value = tex[i]; });
+    const van = gedeeld.uDag.value, naar = tijd === 'dag' ? 1 : 0, t1 = performance.now(), duur = rust ? 1 : 1400;
+    window.kdHal.weer = weer;   // neerslag en licht schuiven mee
     await new Promise(ok => { const stap = n => { const q = Math.min(1, (n - t1) / duur), e = q * q * (3 - 2 * q);
       gedeeld.uMix.value = e; gedeeld.uDag.value = van + (naar - van) * e; if (q < 1) requestAnimationFrame(stap); else ok(); }; requestAnimationFrame(stap); });
-    halMesh.forEach((m, i) => { m.material.uniforms.uFoto.value = halTex[v][i]; m.material.uniforms.uFotoB.value = (halTex[ander(v)] || halTex[v])[i]; }); gedeeld.uMix.value = 0;
+    halMesh.forEach((m, i) => { m.material.uniforms.uFoto.value = tex[i]; m.material.uniforms.uFotoB.value = tex[i]; }); gedeeld.uMix.value = 0;
+    window.kdHal.nu = tijd;
   } finally { halBezig = false; }
+  halVoorladen().catch(() => {});
   return true;
 }
 
@@ -987,15 +1061,15 @@ async function start() {
   maat();
   const groot = Math.max(W, H) * DPR > 1400;
   const fonts = Promise.all([document.fonts.load('500 100px "Bodoni Moda"'), document.fonts.load('italic 500 100px "Bodoni Moda"')]).catch(() => {});
-  const v = window.kdHal.nu;
-  const [diep, schets, ...lagen] = await Promise.all(['img/diepte3.png', 'img/schets.webp', ...halLagen(v)].map(laad));
+  const v = window.kdHal.nu, k0 = nuKey();
+  const [diep, schets, ...lagen] = await Promise.all(['img/diepte3.png', 'img/schets.webp', ...halLagen(k0)].map(laad));
   for (const t of [schets, ...lagen]) t.anisotropy = 4;
-  halTex[v] = lagen;
+  halTex[k0] = lagen;
   await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]);
   klokNodig(tel()); tekenNaam();
   halMesh = [laag('r', 'achter', { foto: lagen[0], diep, schets }), laag('b', 'midden', { foto: lagen[1], diep, schets })];
   halMesh.forEach(m => scene.add(m));
-  naam = naamVlak(); scene.add(naam);
+  naam = naamVlak(); scene.add(naam); scene.add(neerslagVlak());
   halMesh.push(laag('g', 'voor', { foto: lagen[2], diep, schets })); scene.add(halMesh[2]);
   gedeeld.uDag.value = v === 'dag' ? 1 : 0;
   window.kdHal.wissel = halWissel; window.kdHal.klik = halKlik;
@@ -1044,7 +1118,7 @@ renderer.setAnimationLoop(() => {
   let R = sR ?? ((klaar ? R0 * open : 0) + groei * Math.hypot(W, H)) * (1 - sluit);
   { /* zon/maan: hoe dichter de lens bij de knop, hoe scherper de andere versie erin */
     let doelN = 0;
-    if (dagNacht && klaar && s === 0 && !sprong && halTex[ander(window.kdHal.nu)]) {
+    if (dagNacht && klaar && s === 0 && !sprong && !halBezig && halTex[anderKey()]) {
       const b = dagNacht.getBoundingClientRect(), sb = st.getBoundingClientRect();
       const d = Math.hypot(lens.x * W - (b.left + b.width / 2 - sb.left), lens.y * H - (b.top + b.height / 2 - sb.top));
       doelN = cl01(1 - (d - R0 * .4) / (R0 * 3.2)); doelN = doelN * doelN * (3 - 2 * doelN);
@@ -1053,8 +1127,8 @@ renderer.setAnimationLoop(() => {
       const q = Math.min(1, (nu - halGroei.t) / 1.15), e = q * q * q * (q * (q * 6 - 15) + 10);
       doelN = 1; R = R + (Math.hypot(W, H) * 1.2 - R) * e;
       if (q >= 1) {   // het scherm is helemaal de nieuwe versie: wissel en laat de lens terugkomen
-        const v = halGroei.v, oud = ander(v);
-        halMesh.forEach((m, i) => { m.material.uniforms.uFoto.value = halTex[v][i]; m.material.uniforms.uFotoB.value = halTex[oud][i]; });
+        const k = halGroei.k, oud = nuKey(), v = ander(window.kdHal.nu);
+        halMesh.forEach((m, i) => { m.material.uniforms.uFoto.value = halTex[k][i]; m.material.uniforms.uFotoB.value = halTex[oud][i]; });
         gedeeld.uDag.value = v === 'dag' ? 1 : 0; window.kdHal.gewisseld(v);
         halGroei = null; halNabij = 0; doelN = 0; halTerug = nu;
       }
@@ -1062,6 +1136,11 @@ renderer.setAnimationLoop(() => {
     halNabij += (doelN - halNabij) * (halGroei ? 1 : rust ? 1 : 1 - Math.pow(.02, dt));
     if (halTerug) { const q = Math.min(1, (nu - halTerug) / .6); R *= 1 - (1 - q) ** 3; halNabij *= q; if (q >= 1) halTerug = 0; }
     gedeeld.uNabij.value = halNabij;
+    /* het weer: regen, sneeuw en grijs schuiven traag naar wat er nu is */
+    const w = window.kdHal.weer || '', z = 1 - Math.pow(.25, dt);
+    const doelW = { uRegen: w === 'regen' ? 1 : 0, uSneeuw: w === 'sneeuwhard' ? 1 : w === 'sneeuw' ? .55 : 0, uGrijs: w === 'bewolkt' ? 1 : 0, uZon: w === '' ? 1 : 0 };
+    for (const k in doelW) gedeeld[k].value += (doelW[k] - gedeeld[k].value) * z;
+    gedeeld.uPar.value.set(par.x, par.y);
   }
   root.setProperty('--x', lens.x * W + 'px'); root.setProperty('--y', lens.y * H + 'px'); root.setProperty('--r', R + 'px');
   ring.style.opacity = klaar ? (1 - groei) * (1 - sk) : 0;
