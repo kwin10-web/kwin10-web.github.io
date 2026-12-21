@@ -990,8 +990,10 @@ function naamVlak() {
   });
   /* twee vlakken uit dezelfde textuur: Kwinten (rood kanaal) en Diddens (groen), zodat ze elk apart kunnen invliegen */
   const groep = new THREE.Group(), vlak = new THREE.PlaneGeometry(1, 1);
-  const k = new THREE.Mesh(vlak, m), d = new THREE.Mesh(vlak, m.clone());
-  d.material.uniforms.uKanaal.value.set(0, 1);
+  /* Diddens krijgt een eigen materiaal, maar deelt dezelfde gedeelde uniforms (anders bevriezen die op het moment van kopiëren:
+     herlaad je de pagina terwijl je naar beneden gescrold stond, dan bleef Diddens voor altijd onzichtbaar) */
+  const m2 = m.clone(); m2.uniforms = { ...m.uniforms, uKanaal: { value: new THREE.Vector2(0, 1) }, uIn: { value: 1 } };
+  const k = new THREE.Mesh(vlak, m), d = new THREE.Mesh(vlak, m2);
   for (const x of [k, d]) { x.renderOrder = 1; groep.add(x); }
   groep.userData = { k, d };
   return groep;
