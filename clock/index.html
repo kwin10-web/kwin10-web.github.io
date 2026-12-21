@@ -1694,9 +1694,11 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
 <style>
   #tellers { position: fixed; z-index: 40; top: 14px; bottom: 14px; left: 14px; width: min(340px, calc(100vw - 28px)); display: flex; flex-direction: column; gap: 12px; padding: 18px;
     border-radius: 22px; background: rgba(28,30,33,.62); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); border: 1px solid rgba(255,255,255,.12);
-    color: #efebe4; font: 400 13px "Montserrat", system-ui, sans-serif; transform: translateX(calc(-100% - 30px)); transition: transform .55s cubic-bezier(.2,.8,.2,1); box-shadow: 0 30px 80px rgba(0,0,0,.45); cursor: auto !important; }
+    color: #efebe4; font: 400 13px "Montserrat", system-ui, sans-serif; box-shadow: 0 30px 80px rgba(0,0,0,.45); cursor: auto !important;
+    /* de lens zwelt open tot het paneel: een cirkel op de plek van de lens die groeit */
+    clip-path: circle(0px at var(--ox, 0px) var(--oy, 50%)); visibility: hidden; transition: clip-path .7s cubic-bezier(.3,.7,.2,1), visibility 0s .7s; }
   #tellers * { cursor: auto !important; } #tellers button { cursor: pointer !important; }
-  #tellers.open { transform: none; }
+  #tellers.open { clip-path: circle(150vmax at var(--ox, 0px) var(--oy, 50%)); visibility: visible; transition: clip-path .75s cubic-bezier(.3,.7,.2,1), visibility 0s; }
   .tl-kop { display: flex; align-items: center; justify-content: space-between; font: 600 10px "Montserrat", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: rgba(239,235,228,.6); }
   .tl-x { border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; padding: 0 2px; }
   .tl-lijst { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
@@ -1876,17 +1878,21 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
       items.push(p); teken(); form.reset();
       vraag('log=projects', { log: { items: [p], pages: [] } }).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken(); } }).catch(() => {});
     });
-    const open = () => { if (!pan.classList.contains('open')) { pan.classList.add('open'); laad(); } };
+    const vanaf = (x, y) => { pan.style.setProperty('--ox', (x - 14) + 'px'); pan.style.setProperty('--oy', (y - 14) + 'px'); };
+    let lx = 0, ly = innerHeight / 2;   // waar de lens nu is
+    addEventListener('pointermove', e => { lx = e.clientX; ly = e.clientY; }, true);
+    const open = () => { if (!pan.classList.contains('open')) { vanaf(lx, ly); pan.classList.add('open'); laad(); } };
     const dicht = () => pan.classList.remove('open');
     pan.querySelector('.tl-x').addEventListener('click', dicht);
     addEventListener('keydown', e => { if (e.key === 'Escape') dicht(); });
     let t0 = 0;   // de lens (muis) aan de linkerrand houden
-    addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      if (e.clientX < 16) { if (!t0) t0 = performance.now(); else if (performance.now() - t0 > 250) open(); }
+    addEventListener('pointermove', e => {   // muis en vinger: de lens naar de linkerrand brengen
+      if (e.target.closest && (e.target.closest('#tellers') || e.target.closest('.pin'))) return;
+      const rand = e.pointerType === 'mouse' ? 16 : 34;
+      if (e.clientX < rand) { if (!t0) t0 = performance.now(); else if (performance.now() - t0 > (e.pointerType === 'mouse' ? 250 : 120)) open(); }
       else t0 = 0;   // dicht met ×, Escape of een klik ernaast (niet bij wegbewegen: dan kan je rustig tellers in beeld slepen)
     });
-    greep.addEventListener('click', open);
+    greep.addEventListener('click', () => { const r = greep.getBoundingClientRect(); lx = r.left + r.width / 2; ly = r.top + r.height / 2; open(); });
     let tx = null;   // vegen van de linkerrand
     addEventListener('touchstart', e => { const x = e.touches[0].clientX; tx = x < 28 || pan.classList.contains('open') ? x : null; }, { passive: true });
     addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (dx > 50) open(); else if (dx < -50) dicht(); tx = null; }, { passive: true });
