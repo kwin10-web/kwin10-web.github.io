@@ -11,7 +11,7 @@
 <meta property="og:title" content="Een pakje voor jou">
 <meta property="og:description" content="Klik om het open te maken.">
 <meta property="og:url" content="https://kwintendiddens.be/HappyNewYear/">
-<meta property="og:image" content="https://kwintendiddens.be/HappyNewYear/og.jpg">
+<meta property="og:image" content="https://kwintendiddens.be/HappyNewYear/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -384,7 +384,7 @@ function beeld(nu) {
   let li = 1;
   for (const s of salvo) { const a = nu - s.t0; s.p.visible = a >= 0 && a < s.eind; if (!s.p.visible) continue; s.u.uA.value = a; const b = a - s.u.uStijg.value;
     if (b > 0 && b < 2 && li < NL) { G.uLP.value[li].copy(s.u.uN.value); G.uLC.value[li++].copy(s.u.uK.value).multiplyScalar(1.05 * Math.exp(-b * 2.6) * Math.min(1, b * 25)); } }
-  G.uDim.value = mix(1, .4, zacht((o - .2) / 1.6)); { const f = mix(.92, .66, zacht((p - .8) / 1.5)) + Math.min(.12, licht * .06); foto.forEach(m => m.color.setScalar(f)); kraag.material.color.setRGB(f * .8, f * .87, f * .97); } scene.environmentIntensity = mix(.85, .5, zacht((p - .8) / 1.5)); zon.intensity = mix(1.7, .9, zacht((p - .8) / 1.5));
+  G.uDim.value = mix(1, .4, zacht((o - .2) / 1.6)); { const f = mix(.92, .66, zacht((p - .8) / 1.5)) + Math.min(.12, licht * .06); foto.forEach(m => m.color.setScalar(f)); const kd = f * mix(1, .62, zacht((p - .8) / 1.5)); kraag.material.color.setRGB(kd * .44, kd * .53, kd * .7);     /* zelfde blauwe avondsneeuw als op de balustrade */ } scene.environmentIntensity = mix(.85, .5, zacht((p - .8) / 1.5)); zon.intensity = mix(1.7, .9, zacht((p - .8) / 1.5));
   for (const k of knal) { const a = nu - k.t0; k.x.visible = a > 0 && a < 14; k.u.uA.value = a; }
   regen.x.visible = !rust && p > 2.5; regen.u.uA.value = p - 2.5; regen.u.uIn.value = 1;
 
