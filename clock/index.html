@@ -30,6 +30,16 @@
   #lqip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.62); transform: scale(1.06); transition: opacity 1s; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
   #stage.on #gl { opacity: 1; }
+  #dagnacht { position: absolute; z-index: 6; top: calc(22px + env(safe-area-inset-top)); right: 24px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+    background: rgba(28,30,33,.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #efebe4; cursor: none;
+    transition: transform .45s cubic-bezier(.3,1.6,.5,1), background .4s, opacity .4s; }
+  #dagnacht:hover { transform: scale(1.6); background: rgba(28,30,33,.45); }
+  #dagnacht svg { position: absolute; inset: 9px; width: 26px; height: 26px; transition: opacity .6s, transform .8s cubic-bezier(.3,.7,.2,1); }
+  #dagnacht .zon circle { fill: currentColor; } #dagnacht .zon line { stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+  #dagnacht .maan path { fill: currentColor; }
+  html[data-hal="dag"] #dagnacht .maan, html[data-hal="avond"] #dagnacht .zon { opacity: 0; transform: rotate(-90deg) scale(.4); }
+  #dagnacht.weg { opacity: 0; pointer-events: none; }
+  @media (hover: none) { #dagnacht { cursor: pointer; } }
   #gl { will-change: filter; } #stage.on #lqip { opacity: 0; }
   .naam { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .82; letter-spacing: -.035em;
           font: 500 clamp(64px, 15vw, 290px) "Bodoni Moda", Georgia, serif; color: #efebe4; text-align: center; pointer-events: none; text-shadow: 0 12px 60px rgba(0,0,0,.45); transition: opacity .8s; }
@@ -54,6 +64,12 @@
   .cta.puls { animation: gloei 1.6s .35s ease-out both; }
   @keyframes puls { 0% { opacity: .9; transform: translate(-50%, -50%) scale(.7); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35, 1.9); } }
   @keyframes gloei { 0% { text-shadow: 0 0 0 rgba(255,138,91,0), 0 2px 14px rgba(0,0,0,.85); } 30% { text-shadow: 0 0 18px rgba(255,138,91,.9), 0 2px 14px rgba(0,0,0,.85); } 100% { text-shadow: 0 2px 14px rgba(0,0,0,.85); } }
+  /* af en toe licht de tekst zelf even op (twee keer pinken), bovenop de druppel die altijd loopt */
+  .cta.pink:not(.klaar) { animation: pinken 1.5s ease-in-out both; }
+  @keyframes pinken { 0%, 100% { text-shadow: 0 2px 14px rgba(0,0,0,.85); filter: none; }
+    18% { text-shadow: 0 0 10px rgba(255,160,110,.95), 0 0 26px rgba(255,138,91,.6), 0 2px 14px rgba(0,0,0,.85); filter: brightness(1.45); }
+    36% { text-shadow: 0 2px 14px rgba(0,0,0,.85); filter: none; }
+    52% { text-shadow: 0 0 12px rgba(255,170,120,1), 0 0 34px rgba(255,138,91,.7), 0 2px 14px rgba(0,0,0,.85); filter: brightness(1.6); } }
   .cta::after { content: ''; width: 1.5px; height: 28px; background: linear-gradient(var(--acc), transparent); animation: drip 1.8s ease-in-out infinite; transform-origin: top; }
   @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { opacity: 0; } }
   .grain { position: absolute; inset: -50%; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -443,9 +459,45 @@
 <main>
 <div id="flow">
   <section id="stage" aria-label="Kwinten Diddens">
-    <img id="achtergsm" src="img/achter-gsm.webp" alt="" aria-hidden="true">
-    <img id="lqip" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCholopijnE8QuRyscke5c9q6J576809RJIllIrfO+A2APQ9q524vzBZo9omxkYFjgdPp3HqKrahdT6iY8Sf6OeGhTqh+n8Q9DUFGqujpdTSGW689v+egOc5rndQtHs7l4ZfvL3HQjsa0Tqa6TZC106A7jy0r+vrisKfz7pmnlMkrN1cg4pAbUXMMuecdKyYeYOecZ/nRRTYIeoHl9O1bikmxjyf4BRRQgZ/9k=" alt="" aria-hidden="true">
+    <img id="achtergsm" alt="" aria-hidden="true">
+    <img id="lqip" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAbADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDjbdw68AH2JxXRaTNZkG3lj8tmMZzng7WJ6/jiseHSLiWQFHjVCADmtvSLW0jhSdCJuxeTna3pjoP1rCSLVzqtR/0iJFSEEsCC44rm3tpZJnt7xNzKQR7jvg/jVi88QxxKy22JZBwTngUzTbq51eQSMiq0YIyOh/OocbosxNVsDbuXjU+STwTyR6ZrHdMdzXYate2tvbSR3J3FwRt7muLkus5whx65qop2EzcS7k8gptRcjrhh+uaz7S6e1kkjfDo42yJnh1/x96fp5Mlzsbgf7Pyn8xVXUyVvFC9j+P51dhFyOJEu820gnhfBAJAYexHr9K1k1JbeExw3CQSj7oK/n9K5c85+hpif61fx/lSauK5f1K2uTctLIwmZ+d4fIP41nXMcqjDxla0tPlcT+VuPltuJXt92pb1RlTjnC/yojfqJn//Z" alt="" aria-hidden="true">
     <canvas id="gl" aria-hidden="true"></canvas>
+    <button type="button" id="dagnacht" aria-label="Wissel tussen dag en avond">
+      <svg class="zon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="8.5"/><g><line x1="24" y1="6" x2="24" y2="11" transform="rotate(0 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(45 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(90 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(135 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(180 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(225 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(270 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(315 24 24)"/></g></svg>
+      <svg class="maan" viewBox="0 0 48 48" aria-hidden="true"><path d="M30.5 8.5a16 16 0 1 0 9 26.5A13 13 0 0 1 30.5 8.5z"/></svg>
+    </button>
+    <script>
+    /* dag of avond: volgens de zon in Mechelen (op- en ondergang), tenzij je zelf wisselt met de zon/maan rechtsboven */
+    (() => {
+      const LQ = {"dag": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAbADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDjbdw68AH2JxXRaTNZkG3lj8tmMZzng7WJ6/jiseHSLiWQFHjVCADmtvSLW0jhSdCJuxeTna3pjoP1rCSLVzqtR/0iJFSEEsCC44rm3tpZJnt7xNzKQR7jvg/jVi88QxxKy22JZBwTngUzTbq51eQSMiq0YIyOh/OocbosxNVsDbuXjU+STwTyR6ZrHdMdzXYate2tvbSR3J3FwRt7muLkus5whx65qop2EzcS7k8gptRcjrhh+uaz7S6e1kkjfDo42yJnh1/x96fp5Mlzsbgf7Pyn8xVXUyVvFC9j+P51dhFyOJEu820gnhfBAJAYexHr9K1k1JbeExw3CQSj7oK/n9K5c85+hpif61fx/lSauK5f1K2uTctLIwmZ+d4fIP41nXMcqjDxla0tPlcT+VuPltuJXt92pb1RlTjnC/yojfqJn//Z", "avond": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAbADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDj7KA3Kny9uR2Y4zV+CKON/InTy2YrhsjHBz1/GqdpZXBlBiZQCMHNaNq6CJWQiQZ+8/JB9MdqxSkpaGl01qXL+GVmXy4gxbOSO9Y09tNJOquCOehrTmv2j8wRgtIoyxbt9ahgnkun8x0C7R1FaXT0uS1Yyrm2kiG4qNuSM1SZMV0F9PBFAyynO4dO5rnnnznCHH1pNWeg09NTatLk/dbCD1w3+NQyo1o2BuKOOQePMX19qq2bFrjbnA/2eP5VdmjURCTGX37dx5OMGs56O5cdVYhiwbglJRIrf3m5/EVYkvhHH5UZCt6HtWM/U/jSJ/rVqyWTywXMpaTHmdyQc1TlEg4ZCK0bV2EpQE7WLZHrxT75FDJgdVBoTE0f/9k="};
+      const avondNu = () => {   // eenvoudige zonnestand (NOAA-benadering), Mechelen 51.03 N, 4.48 O
+        const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), r = Math.PI / 180, B = 2 * Math.PI * (n - 81) / 364;
+        const decl = 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365) * r, lat = 51.03 * r;
+        const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+        const noon = 12 - 4.48 / 15 - eot / 60, ch = (Math.sin(-1.5 * r) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+        const h0 = Math.acos(Math.max(-1, Math.min(1, ch))) / r / 15, u = d.getUTCHours() + d.getUTCMinutes() / 60;
+        return u < noon - h0 || u > noon + h0;
+      };
+      const hal = window.kdHal = { nu: avondNu() ? 'avond' : 'dag', zelf: false, avondNu };
+      const zet = v => { document.documentElement.dataset.hal = v; const g = document.getElementById('achtergsm'); if (g) g.src = 'img/achter-gsm-' + v + '.webp';
+        const q = document.getElementById('lqip'); if (q && !document.getElementById('stage').classList.contains('on')) q.src = LQ[v]; };
+      hal.zet = zet; zet(hal.nu);
+      addEventListener('DOMContentLoaded', () => zet(hal.nu));
+      const knop = document.getElementById('dagnacht');
+      const wissel = async () => {
+        const v = hal.nu === 'dag' ? 'avond' : 'dag';
+        if (hal.wissel && !(await hal.wissel(v))) return;
+        hal.nu = v; hal.zelf = true; zet(v);
+      };
+      /* met de lens erover: hij zwelt op en wisselt (een keer per keer dat je erover gaat); tikken kan ook */
+      let net = 0;
+      knop.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { net = performance.now(); wissel(); } });
+      knop.addEventListener('click', () => { if (performance.now() - net > 600) wissel(); });
+      addEventListener('scroll', () => knop.classList.toggle('weg', scrollY > 40), { passive: true });
+      /* blijft de pagina open (je klok), dan volgt ze de zon, tot je zelf wisselt */
+      setInterval(async () => { if (hal.zelf) return; const v = avondNu() ? 'avond' : 'dag'; if (v !== hal.nu && hal.wissel && await hal.wissel(v)) { hal.nu = v; zet(v); } }, 60000);
+    })();
+    </script>
     <div id="amb" aria-hidden="true"></div><div id="donker"></div>
     <div class="persp" id="persp">
       <div id="plane">
@@ -775,11 +827,12 @@ vec3 papier(vec2 uv, vec2 p){
 const INKT = 'vec3(.09, .10, .11)', BLAUW = 'vec3(.145, .388, .922)';
 
 /* ---------- een laag: vlak dat met de dieptekaart in de ruimte geduwd wordt ---------- */
-function laag(kanaal, voor, tex) {
+function laag(kanaal, soort, tex) {
+  const voor = soort === 'voor', midden = soort === 'midden';
   const g = new THREE.PlaneGeometry(1, 1, 480, 270);
   const m = new THREE.ShaderMaterial({
-    transparent: voor, depthTest: false, depthWrite: false,
-    uniforms: { uFoto: { value: tex.foto }, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
+    transparent: voor || midden, depthTest: false, depthWrite: false,
+    uniforms: { uFoto: { value: tex.foto }, uFotoB: { value: tex.foto }, uMix: gedeeld.uMix, uDiep: { value: tex.diep }, uSchets: { value: tex.schets }, uNaam: { value: naamTex },
                 uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
                 uNaamC: gedeeld.uNaamC, uNaamIn: gedeeld.uNaamIn, uNaamH: gedeeld.uNaamH, uLicht: { value: LICHT } },
     vertexShader: `
@@ -795,13 +848,13 @@ function laag(kanaal, voor, tex) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
       }`,
     fragmentShader: `
-      uniform sampler2D uFoto, uSchets, uNaam; uniform vec3 uNaamC, uLicht; uniform vec2 uNaamH; uniform float uNaamIn;
+      uniform sampler2D uFoto, uFotoB, uSchets, uNaam; uniform float uMix; uniform vec3 uNaamC, uLicht; uniform vec2 uNaamH; uniform float uNaamIn;
       varying vec2 vUv; varying vec3 vPos; varying float vD;
       ${GEDEELD}
       void main(){
         vec2 p = schermPx(), s = p / uScherm;
         float L = inLens(p);
-        vec4 f = texture2D(uFoto, vUv);
+        vec4 f = mix(texture2D(uFoto, vUv), texture2D(uFotoB, vUv), uMix);   /* dag en avond vloeien in elkaar over */
         vec3 c = sfeer(f.rgb, s, vD);
         ${voor ? '' : `
         /* schaduw van de naam: volg het licht vanaf dit punt tot het naamvlak */
@@ -812,10 +865,15 @@ function laag(kanaal, voor, tex) {
           if (all(greaterThan(nuv, vec2(0.))) && all(lessThan(nuv, vec2(1.))))
             c *= 1. - texture2D(uNaam, nuv).b * .6 * uNaamIn * smoothstep(0., 1.5, t) * (1. - smoothstep(4., 9., t));
         }`}
-        float ink = texture2D(uSchets, vUv).${kanaal === 'r' ? 'r' : 'g'};
+        float ink = texture2D(uSchets, vUv).${voor ? 'g' : 'r'};
         ink *= 1. - .75 * uRust;
         vec3 l = mix(papier(vUv, p), ${INKT}, ink * .92);
-        ${voor
+        ${midden
+          ? `/* middenlaag (de trap in het midden): in de lens toont de achterlaag de lijnen, dus hier niets */
+             float a = f.a * (1. - L);
+             if (a < .01) discard;
+             gl_FragColor = vec4(c, a);`
+          : voor
           ? `/* voorlaag: buiten de lens de foto, in de lens enkel de lijnen (röntgenblik) */
              float a = mix(f.a, ink * .95, L);
              if (a < .01) discard;
@@ -823,7 +881,7 @@ function laag(kanaal, voor, tex) {
           : `gl_FragColor = vec4(mix(c, l, L), 1.);`}
       }`
   });
-  const mesh = new THREE.Mesh(g, m); mesh.renderOrder = voor ? 2 : 0; mesh.frustumCulled = false;
+  const mesh = new THREE.Mesh(g, m); mesh.renderOrder = voor ? 2 : midden ? .5 : 0; mesh.frustumCulled = false;
   return mesh;
 }
 
@@ -832,10 +890,10 @@ function naamVlak() {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
     uniforms: { uNaam: { value: naamTex }, uScherm: gedeeld.uScherm, uLens: gedeeld.uLens, uR: gedeeld.uR, uDpr: gedeeld.uDpr, uT: gedeeld.uT, uRust: gedeeld.uRust,
-                uKanaal: { value: new THREE.Vector2(1, 0) }, uIn: { value: 1 } },
+                uKanaal: { value: new THREE.Vector2(1, 0) }, uIn: { value: 1 }, uDag: gedeeld.uDag },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `
-      uniform sampler2D uNaam; uniform vec2 uKanaal; uniform float uIn; varying vec2 vUv;
+      uniform sampler2D uNaam; uniform vec2 uKanaal; uniform float uIn, uDag; varying vec2 vUv;
       ${GEDEELD}
       void main(){
         vec2 p = schermPx();
@@ -843,6 +901,13 @@ function naamVlak() {
         float a = clamp(dot(N.rg, uKanaal), 0., 1.);
         if (a < .004) discard;
         vec3 licht = mix(vec3(.80, .78, .75), vec3(.97, .955, .93), smoothstep(.25, .75, vUv.y));
+        /* overdag: schuine zonnestralen (zoals in de foto) glijden traag over de letters; daartussen wat schaduw */
+        vec2 s = p / uScherm; float q = dot(s * vec2(uScherm.x / uScherm.y, 1.), vec2(.94, -.34));
+        float straal = smoothstep(.45, .8, ruis(vec2(q * 13. + uT * .05, uT * .02))) * .75 + .25 * smoothstep(.55, .9, ruis(vec2(q * 31. - uT * .07, 3.)));
+        vec3 dag = licht * mix(vec3(.88, .88, .89), vec3(1.06, 1.02, .9), straal);
+        /* 's avonds: een warme gloed van onder, van de lampjes in de trap */
+        vec3 avond = licht * vec3(.78, .76, .78) + vec3(.30, .17, .05) * smoothstep(.65, .0, vUv.y);
+        licht = mix(avond, dag, uDag);
         vec3 lens = mix(${INKT}, ${BLAUW}, uKanaal.y);
         a *= (1. - uRust) * uIn;
         if (a < .004) discard;
@@ -859,7 +924,8 @@ function naamVlak() {
 }
 
 const gedeeld = { uScherm: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector2(.5, .5) }, uR: { value: 0 }, uDpr: { value: 1 }, uT: { value: 0 }, uRust: { value: 0 },
-                  uNaamC: { value: new THREE.Vector3() }, uNaamH: { value: new THREE.Vector2() }, uNaamIn: { value: 1 } };
+                  uNaamC: { value: new THREE.Vector3() }, uNaamH: { value: new THREE.Vector2() }, uNaamIn: { value: 1 },
+                  uMix: { value: 0 }, uDag: { value: 1 } };
 let naam, klaar = false, ctaIn = 0;
 
 function maat() {
@@ -886,17 +952,38 @@ function plaatsNaam() {
 }
 addEventListener('resize', maat);
 
+/* ---- dag en avond: dezelfde hal, in drie lagen geknipt op de naden (voorgrond, de trap in het midden, de achtergrond) ---- */
+const halLagen = v => ['achter', 'midden', 'voor'].map(l => `img/hal-${v}-${l}.webp`);
+const halTex = {}; let halMesh = [], halBezig = false;
+async function halWissel(v) {
+  if (halBezig || !halMesh.length) return false; halBezig = true;
+  try {
+    if (!halTex[v]) { halTex[v] = await Promise.all(halLagen(v).map(laad)); halTex[v].forEach(t => { t.anisotropy = 4; }); }
+    halMesh.forEach((m, i) => { m.material.uniforms.uFotoB.value = halTex[v][i]; });
+    const van = gedeeld.uDag.value, naar = v === 'dag' ? 1 : 0, t1 = performance.now(), duur = rust ? 1 : 1400;
+    await new Promise(ok => { const stap = n => { const q = Math.min(1, (n - t1) / duur), e = q * q * (3 - 2 * q);
+      gedeeld.uMix.value = e; gedeeld.uDag.value = van + (naar - van) * e; if (q < 1) requestAnimationFrame(stap); else ok(); }; requestAnimationFrame(stap); });
+    halMesh.forEach((m, i) => { m.material.uniforms.uFoto.value = halTex[v][i]; }); gedeeld.uMix.value = 0;
+  } finally { halBezig = false; }
+  return true;
+}
+
 async function start() {
   maat();
   const groot = Math.max(W, H) * DPR > 1400;
   const fonts = Promise.all([document.fonts.load('500 100px "Bodoni Moda"'), document.fonts.load('italic 500 100px "Bodoni Moda"')]).catch(() => {});
-  const [achter, voor, diep, schets] = await Promise.all(['img/achter.webp', 'img/voor.webp', 'img/diepte.png', 'img/schets.webp'].map(laad));
-  for (const t of [achter, voor, schets]) t.anisotropy = 4;
+  const v = window.kdHal.nu;
+  const [diep, schets, ...lagen] = await Promise.all(['img/diepte3.png', 'img/schets.webp', ...halLagen(v)].map(laad));
+  for (const t of [schets, ...lagen]) t.anisotropy = 4;
+  halTex[v] = lagen;
   await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]);
   klokNodig(tel()); tekenNaam();
-  scene.add(laag('r', false, { foto: achter, diep, schets }));
+  halMesh = [laag('r', 'achter', { foto: lagen[0], diep, schets }), laag('b', 'midden', { foto: lagen[1], diep, schets })];
+  halMesh.forEach(m => scene.add(m));
   naam = naamVlak(); scene.add(naam);
-  scene.add(laag('g', true, { foto: voor, diep, schets }));
+  halMesh.push(laag('g', 'voor', { foto: lagen[2], diep, schets })); scene.add(halMesh[2]);
+  gedeeld.uDag.value = v === 'dag' ? 1 : 0;
+  window.kdHal.wissel = halWissel;
   plaatsNaam();
   klaar = true; t0 = tel(); st.classList.add('on');
   document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { tekenNaam(); plaatsNaam(); });
@@ -977,7 +1064,9 @@ renderer.setAnimationLoop(() => {
     k.material.uniforms.uIn.value = Math.min(1, kk * 1.8); d.material.uniforms.uIn.value = Math.min(1, kd * 1.8);
     gedeeld.uNaamIn.value = Math.min(kk, kd);
     const ci = rust ? 1 : Math.max(0, Math.min(1, (t - 2.5) / .7));
-    if (ci > 0 && !cta.classList.contains('puls')) cta.classList.add('puls');
+    if (ci > 0 && !cta.classList.contains('puls')) { cta.classList.add('puls');
+      const pink = () => { if (!rust && scrollY < 40 && !document.hidden) { cta.classList.remove('pink'); void cta.offsetWidth; cta.classList.add('pink'); } setTimeout(pink, 7000 + Math.random() * 6000); };
+      setTimeout(pink, 6000); }
     ctaIn = ci;
   }
   if (klokNodig(nu)) tekenNaam(nu);   // enkel tekenen als er iets beweegt
@@ -991,6 +1080,252 @@ start().catch(e => console.warn(e));
 </script>
 <script type="application/json" id="projecten">
 [
+  {
+    "no": "01",
+    "cat": "Grafisch",
+    "title": "AZ Sint-Maarten <em>wandprints<\/em>",
+    "desc": "Zes grote wandprints voor de gangen van het ziekenhuis, opgebouwd uit wat je er elke dag ziet: naalden, pillen, ampullen en pleisters.",
+    "alt": "Groene wandprint met 72 bpm in een ziekenhuisgang",
+    "meta": "2022 · PG21 · Thomas More",
+    "href": "azsintmaarten.html",
+    "beelden": [
+      "img/azsintmaarten/t01.webp",
+      "img/azsintmaarten/t02.webp",
+      "img/azsintmaarten/t03.webp",
+      "img/azsintmaarten/t04.webp",
+      "img/azsintmaarten/t05.webp",
+      "img/azsintmaarten/t06.webp",
+      "img/azsintmaarten/t07.webp"
+    ],
+    "groep": "PG21"
+  },
+  {
+    "no": "02",
+    "cat": "Tentoonstelling",
+    "title": "Rebelle <em>gaat bloot<\/em>",
+    "desc": "Honderd jaar vrouwenvereniging in een circulaire, reizende tentoonstelling die in één bestelwagen past. Gecureerd, ontworpen en zelf gebouwd met PG21.",
+    "alt": "Overzicht van de tentoonstelling in Lamot",
+    "meta": "2022 · PG21 · Thomas More",
+    "href": "rebelle.html",
+    "beelden": [
+      "img/rebelle/t01.webp",
+      "img/rebelle/t02.webp",
+      "img/rebelle/t03.webp",
+      "img/rebelle/t04.webp",
+      "img/rebelle/t05.webp",
+      "img/rebelle/t06.webp",
+      "img/rebelle/t07.webp",
+      "img/rebelle/t08.webp",
+      "img/rebelle/t09.webp",
+      "img/rebelle/t10.webp",
+      "img/rebelle/t11.webp",
+      "img/rebelle/t12.webp",
+      "img/rebelle/t13.webp",
+      "img/rebelle/t14.webp",
+      "img/rebelle/t15.webp",
+      "img/rebelle/t16.webp",
+      "img/rebelle/t17.webp",
+      "img/rebelle/t18.webp",
+      "img/rebelle/t19.webp",
+      "img/rebelle/t20.webp"
+    ],
+    "groep": "PG21"
+  },
+  {
+    "no": "03",
+    "cat": "Interieur",
+    "title": "'t moNUment <em>inloophuis<\/em>",
+    "desc": "Een warm, huiselijk inloophuis voor mensen met jongdementie in Mechelen, ontworpen in co-creatie en opgevolgd tot op de werf.",
+    "alt": "De rustzone van 't moNUment",
+    "meta": "2021 – 2022 · PG21 · Thomas More",
+    "href": "monument.html",
+    "beelden": [
+      "img/monument/t01.webp",
+      "img/monument/t02.webp",
+      "img/monument/t03.webp",
+      "img/monument/t04.webp",
+      "img/monument/t05.webp"
+    ],
+    "groep": "PG21"
+  },
+  {
+    "cat": "Horeca",
+    "title": "Holy <em>Bagel<\/em>",
+    "desc": "Mijn bachelorproef: een bagelbar met winkel naast de Sint-Romboutskathedraal, met bagels genoemd naar de apostelen en een vide tot aan de open dakconstructie.",
+    "alt": "Onthaal van Holy Bagel met trap en ronde toog",
+    "meta": "2021 · Bachelorproef · Interieurvormgeving",
+    "href": "holybagel.html",
+    "beelden": [
+      "img/holybagel/t01.webp",
+      "img/holybagel/t02.webp",
+      "img/holybagel/t09.webp",
+      "img/holybagel/t03.webp",
+      "img/holybagel/t04.webp",
+      "img/holybagel/t06.webp",
+      "img/holybagel/t07.webp",
+      "img/holybagel/t08.webp"
+    ],
+    "no": "04",
+    "groep": "Interieurvormgeving"
+  },
+  {
+    "cat": "Maatwerk",
+    "title": "Scheidingswand <em>op maat<\/em>",
+    "desc": "Eén maatwerkwand met drie functies: slapen, werken en een douche. Schuif de deur dicht en de slaapkamer krijgt een eigen en-suite badkamertje.",
+    "alt": "Bed tegen het verlichte houten hoofdbord van de scheidingswand",
+    "meta": "2021 · Interieur op maat",
+    "href": "scheidingswand.html",
+    "beelden": [
+      "img/scheidingswand/t02.webp",
+      "img/scheidingswand/t01.webp",
+      "img/scheidingswand/t03.webp",
+      "img/scheidingswand/t04.webp"
+    ],
+    "no": "05",
+    "groep": "Interieurvormgeving"
+  },
+  {
+    "cat": "Wonen",
+    "title": "Confiserie <em>Roodthooft<\/em>",
+    "desc": "Een warm interieur in notenhout voor een nieuwbouwwoning op de vroegere snoepfabriek Roodthooft in Antwerpen.",
+    "alt": "Render van een leefruimte met zithoek en verlaagd plafond",
+    "meta": "2020 – 2021 · Thomas More · Interieurvormgeving",
+    "href": "roodthooft.html",
+    "beelden": [
+      "img/roodthooft/t01.webp",
+      "img/roodthooft/t02.webp",
+      "img/roodthooft/t03.webp",
+      "img/roodthooft/t04.webp",
+      "img/roodthooft/t05.webp",
+      "img/roodthooft/t06.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "06"
+  },
+  {
+    "cat": "Retail",
+    "title": "Concept <em>Store<\/em>",
+    "desc": "Een schoenwinkel voor ontwerpster Ellen Verbeek: haar houten hakken werden volumes in de ruimte om te etaleren, te zitten en te verlichten.",
+    "alt": "Render van de winkel met houten volumes in de vorm van hakken",
+    "meta": "2020 – 2021 · Thomas More · Interieurvormgeving",
+    "href": "conceptstore.html",
+    "beelden": [
+      "img/conceptstore/t01.webp",
+      "img/conceptstore/t02.webp",
+      "img/conceptstore/t03.webp",
+      "img/conceptstore/t04.webp",
+      "img/conceptstore/t05.webp",
+      "img/conceptstore/t06.webp",
+      "img/conceptstore/t07.webp",
+      "img/conceptstore/t08.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "07"
+  },
+  {
+    "cat": "Herbestemming",
+    "title": "Peaceful <em>Pastures<\/em>",
+    "desc": "Koepels voor yoga en meditatie in de Predikherenkerk in Mechelen: een rustige plek onder de gewelven, ontworpen in één week voor GIDE.",
+    "alt": "Render van koepels in aluminium en acrylaat in het schip van de Predikherenkerk",
+    "meta": "2020 – 2021 · GIDE · Interieurvormgeving",
+    "href": "peacefulpastures.html",
+    "beelden": [
+      "img/peacefulpastures/t01.webp",
+      "img/peacefulpastures/t02.webp",
+      "img/peacefulpastures/t03.webp",
+      "img/peacefulpastures/t04.webp",
+      "img/peacefulpastures/t05.webp",
+      "img/peacefulpastures/t06.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "08"
+  },
+  {
+    "cat": "Wonen",
+    "title": "Hang <em>On<\/em>",
+    "desc": "Een oude schuur in Roosdaal wordt een woning voor een jong, avontuurlijk koppel, met een vide-net boven de leefruimte.",
+    "alt": "Render van de leefruimte in de schuur met keukeneiland, zetel en houten kast",
+    "meta": "2019 – 2020 · Thomas More · Interieurvormgeving",
+    "href": "hangon.html",
+    "beelden": [
+      "img/hangon/t01.webp",
+      "img/hangon/t02.webp",
+      "img/hangon/t03.webp",
+      "img/hangon/t04.webp",
+      "img/hangon/t05.webp",
+      "img/hangon/t06.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "09"
+  },
+  {
+    "cat": "Trap",
+    "title": "Meander",
+    "desc": "Een buitentrap in cortenstaal voor het Zuiderpershuis in Antwerpen, met de bochten van de Schelde als vorm.",
+    "alt": "Render van een kronkelende trap in cortenstaal naast een boom en fietsen",
+    "meta": "2019 – 2020 · Thomas More · Interieurvormgeving",
+    "href": "meander.html",
+    "beelden": [
+      "img/meander/t01.webp",
+      "img/meander/t02.webp",
+      "img/meander/t03.webp",
+      "img/meander/t04.webp",
+      "img/meander/t05.webp",
+      "img/meander/t06.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "10"
+  },
+  {
+    "cat": "Meubel",
+    "title": "Flip Up <em>Seat<\/em>",
+    "desc": "Een modulair, opklapbaar zitmeubel voor de zijtuin van campus Faydherbe: ingeklapt een houten wand, uitgeklapt een zitje.",
+    "alt": "Fotomontage van de klapzitjes tegen de muur van de zijtuin",
+    "meta": "2019 – 2020 · Thomas More · Interieurvormgeving",
+    "href": "flipupseat.html",
+    "beelden": [
+      "img/flipupseat/t05.webp",
+      "img/flipupseat/t01.webp",
+      "img/flipupseat/t02.webp",
+      "img/flipupseat/t03.webp",
+      "img/flipupseat/t04.webp"
+    ],
+    "no": "11",
+    "groep": "Interieurvormgeving"
+  },
+  {
+    "cat": "Buitenverblijf",
+    "title": "Weekendhuis",
+    "desc": "Een weekendhuis in de Ardennen voor een vader en zoon die samen motorrijden, met de motoren midden in de woning.",
+    "alt": "Render van een leefruimte met twee motoren en zicht op het landschap",
+    "meta": "2018 – 2019 · Thomas More · Interieurvormgeving",
+    "href": "weekendhuis.html",
+    "beelden": [
+      "img/weekendhuis/t01.webp",
+      "img/weekendhuis/t02.webp",
+      "img/weekendhuis/t03.webp",
+      "img/weekendhuis/t04.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "12"
+  },
+  {
+    "cat": "Meubel",
+    "title": "Screenagers <em>Chair<\/em>",
+    "desc": "Een kartonnen stoel zonder lijm, met een voetenbank die uitschuift zodat je laptop in de juiste hoek ligt.",
+    "alt": "Render van een kartonnen stoel met een figuur en een laptop",
+    "meta": "2018 – 2019 · Thomas More · Interieurvormgeving",
+    "href": "screenagers.html",
+    "beelden": [
+      "img/screenagers/t01.webp",
+      "img/screenagers/t02.webp",
+      "img/screenagers/t03.webp",
+      "img/screenagers/t04.webp",
+      "img/screenagers/t05.webp"
+    ],
+    "groep": "Interieurvormgeving",
+    "no": "13"
+  },
   {
     "cat": "Fotografie",
     "title": "Roadtrip <em>Portugal<\/em>",
@@ -1028,7 +1363,7 @@ start().catch(e => console.warn(e));
       "img/foto/g/dsc03229.webp"
     ],
     "knop": "Bekijk de foto's",
-    "no": "01",
+    "no": "14",
     "groep": "Fotografie"
   },
   {
@@ -1046,7 +1381,7 @@ start().catch(e => console.warn(e));
       "img/foto/g/dsc07088.webp"
     ],
     "knop": "Bekijk de foto's",
-    "no": "02",
+    "no": "15",
     "groep": "Fotografie"
   },
   {
@@ -1081,254 +1416,8 @@ start().catch(e => console.warn(e));
       "img/foto/g/dsc04920.webp"
     ],
     "knop": "Bekijk de foto's",
-    "no": "03",
+    "no": "16",
     "groep": "Fotografie"
-  },
-  {
-    "no": "04",
-    "cat": "Grafisch",
-    "title": "AZ Sint-Maarten <em>wandprints<\/em>",
-    "desc": "Zes grote wandprints voor de gangen van het ziekenhuis, opgebouwd uit wat je er elke dag ziet: naalden, pillen, ampullen en pleisters.",
-    "alt": "Groene wandprint met 72 bpm in een ziekenhuisgang",
-    "meta": "2022 · PG21 · Thomas More",
-    "href": "azsintmaarten.html",
-    "beelden": [
-      "img/azsintmaarten/t01.webp",
-      "img/azsintmaarten/t02.webp",
-      "img/azsintmaarten/t03.webp",
-      "img/azsintmaarten/t04.webp",
-      "img/azsintmaarten/t05.webp",
-      "img/azsintmaarten/t06.webp",
-      "img/azsintmaarten/t07.webp"
-    ],
-    "groep": "PG21"
-  },
-  {
-    "no": "05",
-    "cat": "Tentoonstelling",
-    "title": "Rebelle <em>gaat bloot<\/em>",
-    "desc": "Honderd jaar vrouwenvereniging in een circulaire, reizende tentoonstelling die in één bestelwagen past. Gecureerd, ontworpen en zelf gebouwd met PG21.",
-    "alt": "Overzicht van de tentoonstelling in Lamot",
-    "meta": "2022 · PG21 · Thomas More",
-    "href": "rebelle.html",
-    "beelden": [
-      "img/rebelle/t01.webp",
-      "img/rebelle/t02.webp",
-      "img/rebelle/t03.webp",
-      "img/rebelle/t04.webp",
-      "img/rebelle/t05.webp",
-      "img/rebelle/t06.webp",
-      "img/rebelle/t07.webp",
-      "img/rebelle/t08.webp",
-      "img/rebelle/t09.webp",
-      "img/rebelle/t10.webp",
-      "img/rebelle/t11.webp",
-      "img/rebelle/t12.webp",
-      "img/rebelle/t13.webp",
-      "img/rebelle/t14.webp",
-      "img/rebelle/t15.webp",
-      "img/rebelle/t16.webp",
-      "img/rebelle/t17.webp",
-      "img/rebelle/t18.webp",
-      "img/rebelle/t19.webp",
-      "img/rebelle/t20.webp"
-    ],
-    "groep": "PG21"
-  },
-  {
-    "no": "06",
-    "cat": "Interieur",
-    "title": "'t moNUment <em>inloophuis<\/em>",
-    "desc": "Een warm, huiselijk inloophuis voor mensen met jongdementie in Mechelen, ontworpen in co-creatie en opgevolgd tot op de werf.",
-    "alt": "De rustzone van 't moNUment",
-    "meta": "2021 – 2022 · PG21 · Thomas More",
-    "href": "monument.html",
-    "beelden": [
-      "img/monument/t01.webp",
-      "img/monument/t02.webp",
-      "img/monument/t03.webp",
-      "img/monument/t04.webp",
-      "img/monument/t05.webp"
-    ],
-    "groep": "PG21"
-  },
-  {
-    "cat": "Horeca",
-    "title": "Holy <em>Bagel<\/em>",
-    "desc": "Mijn bachelorproef: een bagelbar met winkel naast de Sint-Romboutskathedraal, met bagels genoemd naar de apostelen en een vide tot aan de open dakconstructie.",
-    "alt": "Onthaal van Holy Bagel met trap en ronde toog",
-    "meta": "2021 · Bachelorproef · Interieurvormgeving",
-    "href": "holybagel.html",
-    "beelden": [
-      "img/holybagel/t01.webp",
-      "img/holybagel/t02.webp",
-      "img/holybagel/t09.webp",
-      "img/holybagel/t03.webp",
-      "img/holybagel/t04.webp",
-      "img/holybagel/t06.webp",
-      "img/holybagel/t07.webp",
-      "img/holybagel/t08.webp"
-    ],
-    "no": "07",
-    "groep": "Interieurvormgeving"
-  },
-  {
-    "cat": "Maatwerk",
-    "title": "Scheidingswand <em>op maat<\/em>",
-    "desc": "Eén maatwerkwand met drie functies: slapen, werken en een douche. Schuif de deur dicht en de slaapkamer krijgt een eigen en-suite badkamertje.",
-    "alt": "Bed tegen het verlichte houten hoofdbord van de scheidingswand",
-    "meta": "2021 · Interieur op maat",
-    "href": "scheidingswand.html",
-    "beelden": [
-      "img/scheidingswand/t02.webp",
-      "img/scheidingswand/t01.webp",
-      "img/scheidingswand/t03.webp",
-      "img/scheidingswand/t04.webp"
-    ],
-    "no": "08",
-    "groep": "Interieurvormgeving"
-  },
-  {
-    "cat": "Wonen",
-    "title": "Confiserie <em>Roodthooft<\/em>",
-    "desc": "Een warm interieur in notenhout voor een nieuwbouwwoning op de vroegere snoepfabriek Roodthooft in Antwerpen.",
-    "alt": "Render van een leefruimte met zithoek en verlaagd plafond",
-    "meta": "2020 – 2021 · Thomas More · Interieurvormgeving",
-    "href": "roodthooft.html",
-    "beelden": [
-      "img/roodthooft/t01.webp",
-      "img/roodthooft/t02.webp",
-      "img/roodthooft/t03.webp",
-      "img/roodthooft/t04.webp",
-      "img/roodthooft/t05.webp",
-      "img/roodthooft/t06.webp"
-    ],
-    "groep": "Interieurvormgeving",
-    "no": "09"
-  },
-  {
-    "cat": "Retail",
-    "title": "Concept <em>Store<\/em>",
-    "desc": "Een schoenwinkel voor ontwerpster Ellen Verbeek: haar houten hakken werden volumes in de ruimte om te etaleren, te zitten en te verlichten.",
-    "alt": "Render van de winkel met houten volumes in de vorm van hakken",
-    "meta": "2020 – 2021 · Thomas More · Interieurvormgeving",
-    "href": "conceptstore.html",
-    "beelden": [
-      "img/conceptstore/t01.webp",
-      "img/conceptstore/t02.webp",
-      "img/conceptstore/t03.webp",
-      "img/conceptstore/t04.webp",
-      "img/conceptstore/t05.webp",
-      "img/conceptstore/t06.webp",
-      "img/conceptstore/t07.webp",
-      "img/conceptstore/t08.webp"
-    ],
-    "groep": "Interieurvormgeving",
-    "no": "10"
-  },
-  {
-    "cat": "Herbestemming",
-    "title": "Peaceful <em>Pastures<\/em>",
-    "desc": "Koepels voor yoga en meditatie in de Predikherenkerk in Mechelen: een rustige plek onder de gewelven, ontworpen in één week voor GIDE.",
-    "alt": "Render van koepels in aluminium en acrylaat in het schip van de Predikherenkerk",
-    "meta": "2020 – 2021 · GIDE · Interieurvormgeving",
-    "href": "peacefulpastures.html",
-    "beelden": [
-      "img/peacefulpastures/t01.webp",
-      "img/peacefulpastures/t02.webp",
-      "img/peacefulpastures/t03.webp",
-      "img/peacefulpastures/t04.webp",
-      "img/peacefulpastures/t05.webp",
-      "img/peacefulpastures/t06.webp"
-    ],
-    "groep": "Interieurvormgeving",
-    "no": "11"
-  },
-  {
-    "cat": "Wonen",
-    "title": "Hang <em>On<\/em>",
-    "desc": "Een oude schuur in Roosdaal wordt een woning voor een jong, avontuurlijk koppel, met een vide-net boven de leefruimte.",
-    "alt": "Render van de leefruimte in de schuur met keukeneiland, zetel en houten kast",
-    "meta": "2019 – 2020 · Thomas More · Interieurvormgeving",
-    "href": "hangon.html",
-    "beelden": [
-      "img/hangon/t01.webp",
-      "img/hangon/t02.webp",
-      "img/hangon/t03.webp",
-      "img/hangon/t04.webp",
-      "img/hangon/t05.webp",
-      "img/hangon/t06.webp"
-    ],
-    "groep": "Interieurvormgeving",
-    "no": "12"
-  },
-  {
-    "cat": "Trap",
-    "title": "Meander",
-    "desc": "Een buitentrap in cortenstaal voor het Zuiderpershuis in Antwerpen, met de bochten van de Schelde als vorm.",
-    "alt": "Render van een kronkelende trap in cortenstaal naast een boom en fietsen",
-    "meta": "2019 – 2020 · Thomas More · Interieurvormgeving",
-    "href": "meander.html",
-    "beelden": [
-      "img/meander/t01.webp",
-      "img/meander/t02.webp",
-      "img/meander/t03.webp",
-      "img/meander/t04.webp",
-      "img/meander/t05.webp",
-      "img/meander/t06.webp"
-    ],
-    "groep": "Interieurvormgeving",
-    "no": "13"
-  },
-  {
-    "cat": "Meubel",
-    "title": "Flip Up <em>Seat<\/em>",
-    "desc": "Een modulair, opklapbaar zitmeubel voor de zijtuin van campus Faydherbe: ingeklapt een houten wand, uitgeklapt een zitje.",
-    "alt": "Fotomontage van de klapzitjes tegen de muur van de zijtuin",
-    "meta": "2019 – 2020 · Thomas More · Interieurvormgeving",
-    "href": "flipupseat.html",
-    "beelden": [
-      "img/flipupseat/t05.webp",
-      "img/flipupseat/t01.webp",
-      "img/flipupseat/t02.webp",
-      "img/flipupseat/t03.webp",
-      "img/flipupseat/t04.webp"
-    ],
-    "no": "14",
-    "groep": "Interieurvormgeving"
-  },
-  {
-    "cat": "Buitenverblijf",
-    "title": "Weekendhuis",
-    "desc": "Een weekendhuis in de Ardennen voor een vader en zoon die samen motorrijden, met de motoren midden in de woning.",
-    "alt": "Render van een leefruimte met twee motoren en zicht op het landschap",
-    "meta": "2018 – 2019 · Thomas More · Interieurvormgeving",
-    "href": "weekendhuis.html",
-    "beelden": [
-      "img/weekendhuis/t01.webp",
-      "img/weekendhuis/t02.webp",
-      "img/weekendhuis/t03.webp",
-      "img/weekendhuis/t04.webp"
-    ],
-    "groep": "Interieurvormgeving",
-    "no": "15"
-  },
-  {
-    "cat": "Meubel",
-    "title": "Screenagers <em>Chair<\/em>",
-    "desc": "Een kartonnen stoel zonder lijm, met een voetenbank die uitschuift zodat je laptop in de juiste hoek ligt.",
-    "alt": "Render van een kartonnen stoel met een figuur en een laptop",
-    "meta": "2018 – 2019 · Thomas More · Interieurvormgeving",
-    "href": "screenagers.html",
-    "beelden": [
-      "img/screenagers/t01.webp",
-      "img/screenagers/t02.webp",
-      "img/screenagers/t03.webp",
-      "img/screenagers/t04.webp",
-      "img/screenagers/t05.webp"
-    ],
-    "groep": "Interieurvormgeving",
-    "no": "16"
   }
 ]
 </script>
@@ -1342,7 +1431,8 @@ start().catch(e => console.warn(e));
    3,75 – 4,45 de druppel springt op en valt in het raster
    4,45 – 5,8 rimpels; vanuit het midden poppen de projecten op
    6 →       projecten één voor één (6 × 1 scherm), daarna contact            */
-const P = JSON.parse(document.getElementById('projecten').textContent);   /* projectkaarten: bewerkbaar via /edit */
+const P = JSON.parse(document.getElementById('projecten').textContent);
+const beeld = i => 'img/h-' + String(P[i].href || ('p' + (i + 1))).replace(/\.html$/, '');   // de beelden heten naar het project, niet naar de plek: herschikken kan zonder dat ze verspringen   /* projectkaarten: bewerkbaar via /edit */
 const GSM0 = matchMedia('(max-width: 820px)').matches;
 const N = P.length, PS = 6.0, OVER = 2.75, KLOK = .6;   /* KLOK: extra scrollruimte waarin de cirkel rond je hoofd getekend wordt */
 if (P.length < 2) document.getElementById('dock').style.display = 'none';
@@ -1370,7 +1460,7 @@ COLS.forEach((col, c) => { let y0 = 0; col.forEach((h, r) => {
     const b = document.createElement('button'); b.className = 'thumb'; b.tabIndex = -1;
     b.setAttribute('aria-label', 'Project ' + P[p].no + ' openen');
     b.style.width = CW + 'px'; b.style.height = h + 'px';
-    const lijst = P[p].beelden && P[p].beelden.length ? P[p].beelden : [`img/p${p + 1}-t.webp`];
+    const lijst = P[p].beelden && P[p].beelden.length ? P[p].beelden : [`${beeld(p)}-t.webp`];
     const bron = lijst[(7 * c + 3 * r + j * 5) % lijst.length];
     b.innerHTML = `<img data-src="${bron}" alt="" decoding="async">`;
     b.addEventListener('click', () => goU(PS + KLOK + p + .15));
@@ -1378,8 +1468,8 @@ COLS.forEach((col, c) => { let y0 = 0; col.forEach((h, r) => {
   }
   y0 += h + G; }); });
 const heroes = P.map((x, i) => { const d = document.createElement('div'); d.className = 'hero';
-  d.innerHTML = `<img alt="${x.alt}" decoding="async" data-src="img/p${i + 1}${GSM ? '-m.webp' : '.jpg'}"><div class="sheen"></div><span class="tag">${x.no} · ${x.cat}</span>`; heroesEl.append(d); return d; });
-const ambs = P.map((x, i) => { const im = new Image(); im.dataset.src = `img/p${i + 1}-a.jpg`; im.alt = ''; amb.append(im); return im; });
+  d.innerHTML = `<img alt="${x.alt}" decoding="async" data-src="${beeld(i)}${GSM ? '-m.webp' : '.jpg'}"><div class="sheen"></div><span class="tag">${x.no} · ${x.cat}</span>`; heroesEl.append(d); return d; });
+const ambs = P.map((x, i) => { const im = new Image(); im.dataset.src = `${beeld(i)}-a.jpg`; im.alt = ''; amb.append(im); return im; });
 const projs = P.map(x => { const d = document.createElement('article'); d.className = 'proj';
   d.innerHTML = `<span class="mono">${x.no} — ${x.cat}</span><h3>${x.title}</h3><p>${x.desc}</p><span class="meta">${x.meta || '[JAAR] · [ROL] · [SOFTWARE]'}</span><a class="btn" href="${x.href || '#'}">${x.knop || 'Bekijk het project'} →</a>`; info.append(d); return d; });
 /* gsm: alle projecten op één scherm, op een vaste collage, links/rechts vegen */
@@ -1392,7 +1482,7 @@ const gwOver = document.createElement('article'); gwOver.className = 'gs gs-over
   const lab = k.querySelector('.label'), h2 = k.querySelector('h2'); const tk = document.createElement('div'); tk.append(lab, h2); kop.append(tk);
   k.prepend(kop); gwOver.append(k); }
 const gwSlides = [gwOver].concat(P.map((x, i) => { const d = document.createElement('article'); d.className = 'gs';
-  d.innerHTML = `<a class="gs-beeld" href="${x.href || '#'}" tabindex="-1"><img alt="${x.alt}" decoding="async" data-src="img/p${i + 1}-m.webp"><span class="tag">${x.no} · ${x.cat}</span></a><span class="mono">${x.groep || x.cat}</span><h3>${x.title}</h3><p>${x.desc}</p><span class="meta">${x.meta || ''}</span><a class="btn" href="${x.href || '#'}">${x.knop || 'Bekijk het project'} →</a>`;
+  d.innerHTML = `<a class="gs-beeld" href="${x.href || '#'}" tabindex="-1"><img alt="${x.alt}" decoding="async" data-src="${beeld(i)}-m.webp"><span class="tag">${x.no} · ${x.cat}</span></a><span class="mono">${x.groep || x.cat}</span><h3>${x.title}</h3><p>${x.desc}</p><span class="meta">${x.meta || ''}</span><a class="btn" href="${x.href || '#'}">${x.knop || 'Bekijk het project'} →</a>`;
   gwRail.append(d); return d; }));
 gwRail.prepend(gwOver);
 gwSlides.forEach((d, i) => { const k = document.createElement('button'); k.type = 'button'; k.setAttribute('aria-label', i ? 'Project ' + P[i - 1].no : 'Over mij'); k.addEventListener('click', () => gwNaar(i)); gwDots.append(k); });
@@ -1428,7 +1518,7 @@ const jumps = P.map((x, i) => { if (x.groep && (i === 0 || P[i - 1].groep !== x.
   const teken = () => { kaarten.innerHTML = ''; let vorige = null;
     P.forEach((x, i) => { if (actief !== 'Alles' && x.groep !== actief) return;
       if (actief === 'Alles' && x.groep !== vorige) { const h = document.createElement('div'); h.className = 'gkop'; h.textContent = x.groep; kaarten.append(h); vorige = x.groep; }
-      const a = document.createElement('a'); a.className = 'lk'; a.href = x.href; a.innerHTML = `<img src="img/p${i + 1}-t.webp" alt="" loading="lazy"><div><small>${x.no} · ${x.cat}</small><b>${x.title}</b><span>${x.meta || ''}</span></div>`;
+      const a = document.createElement('a'); a.className = 'lk'; a.href = x.href; a.innerHTML = `<img src="${beeld(i)}-t.webp" alt="" loading="lazy"><div><small>${x.no} · ${x.cat}</small><b>${x.title}</b><span>${x.meta || ''}</span></div>`;
       a.addEventListener('click', () => { try { sessionStorage.setItem('kd-project', i); } catch (e) {} }); kaarten.append(a); }); };
   ['Alles', ...groepen].forEach(g => { const b = document.createElement('button'); b.textContent = g; b.classList.toggle('on', g === actief); b.addEventListener('click', () => { actief = g; try { localStorage.setItem('kd-lijstfilter', g); } catch (e) {} filt.querySelectorAll('button').forEach(k => k.classList.toggle('on', k === b)); teken(); }); filt.append(b); });
   teken();
@@ -1729,7 +1819,8 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   .tl-pad button:disabled { visibility: hidden; } .tl-pad button:active { background: rgba(255,255,255,.18); }
   #tl-greep { position: fixed; z-index: 39; left: 0; top: 0; bottom: 0; width: 18px; }
   @media (pointer: coarse) { #tl-greep { display: none; } }   /* gsm: geen lipje, de lens tegen de linkerkant tikken of slepen opent het paneel */
-  body.aod #tellers, body.aod #tl-greep, body.aod #pins { display: none !important; }
+  body.aod #tellers, body.aod #tl-greep, body.aod #pins, body.aod #dagnacht { display: none !important; }
+  body.stil #dagnacht { opacity: 0; }   /* zon/maan rechtsboven verdwijnt mee met de muis */
   .tl-item { touch-action: pan-y; user-select: none; -webkit-user-select: none; } .tl-item.gepind { border-color: rgba(243,197,143,.45); }
   #pins { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
   .pin { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; text-align: center; color: #efebe4; cursor: grab !important; touch-action: none; user-select: none; -webkit-user-select: none;
