@@ -411,14 +411,14 @@
 <style id="idle">
   html, body { overflow: hidden !important; height: 100%; overscroll-behavior: none; }
   #top, #cta, #dock, #info, #heroes, #gwerk, #druppel, #klok, #lijst, #contact, footer, #over, .over, #flow > :not(#stage) { display: none !important; }
-  #stage { position: fixed !important; inset: 0 !important; height: 100% !important; }
+  #stage { position: fixed !important; inset: 0 !important; height: 100% !important; min-height: 0 !important; }
   body.stil #stage, body.stil #stage * { cursor: none !important; }
   body.stil #ring, body.stil #dot { opacity: 0 !important; transition: opacity 1.2s; }
   h1.naam span { font-variant-numeric: lining-nums; }
   /* always-on: aan de lader op de gsm */
   body.aod #stage { background: #000 !important; }
   body.aod #gl, body.aod #lqip, body.aod #achtergsm, body.aod .grain, body.aod #ring, body.aod #dot, body.aod #amb, body.aod #donker, body.aod .vig { visibility: hidden !important; }
-  body.aod #stage .naam { opacity: .62 !important; color: #d9d3c9; text-shadow: none; font-size: 27vw; letter-spacing: -.02em; transition: opacity 1.2s, transform 2s;
+  body.aod #stage .naam { opacity: .62 !important; color: #d9d3c9; text-shadow: none; font-size: min(27vw, 38vh); letter-spacing: -.02em; transition: opacity 1.2s, transform 2s;
     transform: translate(var(--aodx, 0px), var(--aody, 0px)); }
   body.aod #stage .naam span:last-child { font-size: .15em; margin: 1.1em 0 0; letter-spacing: .01em; line-height: 1; }
 </style>
@@ -876,10 +876,11 @@ function maat() {
 function plaatsNaam() {
   /* zo breed als ~70 % van het beeld op die afstand (smal scherm: 92 %), net onder het midden */
   const a = W / H, zichtB = 2 * NAAM_Z * Math.min(TX, TY * a) / 1.08;
-  const b = zichtB * (a < .8 ? .76 : .62) / naamBreedte, h = b * nc.height / nc.width;
+  const zichtH0 = 2 * NAAM_Z * (a > FOTO_A ? TX / a : TY) / 1.08;
+  const b = Math.min(zichtB * (a < .8 ? .76 : .62) / naamBreedte, zichtH0 * 1.2 * nc.width / nc.height), h = b * nc.height / nc.width;
   naam.scale.set(b, h, 1);
   const zichtH = 2 * NAAM_Z * (a > FOTO_A ? TX / a : TY) / 1.08;
-  naam.position.set(0, -zichtH * (a < .8 ? 0 : .05), -NAAM_Z);
+  naam.position.set(0, -zichtH * (a < .8 || a > 1.95 ? 0 : .05), -NAAM_Z);
   gedeeld.uNaamC.value.copy(naam.position); gedeeld.uNaamH.value.set(b / 2, h / 2);
 }
 addEventListener('resize', maat);
@@ -964,7 +965,7 @@ renderer.setAnimationLoop(() => {
   cam.position.set(par.x * .32 + zwaai, -par.y * .18, intro * 1.35 - Math.max(s, sk) * NAAM_Z * .38);
   doel.set(par.x * .05, -par.y * .03, -NAAM_Z * 2.2);
   cam.lookAt(doel);
-  if (naam) naam.position.y = -(2 * NAAM_Z * (W / H > FOTO_A ? TX / (W / H) : TY) / 1.08) * (W / H < .8 ? 0 : .05) + (rust ? 0 : Math.sin((nu - t0) * .8) * .025);
+  if (naam) naam.position.y = -(2 * NAAM_Z * (W / H > FOTO_A ? TX / (W / H) : TY) / 1.08) * (W / H < .8 || W / H > 1.95 ? 0 : .05) + (rust ? 0 : Math.sin((nu - t0) * .8) * .025);
   gedeeld.uNaamC.value.copy(naam.position);
   { /* Kwinten vliegt van boven in, Diddens van onder, allebei uit de diepte van de hal */
     const t = nu - t0, uit = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
@@ -1715,6 +1716,13 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   .tl-ok { border: 0; border-radius: 10px; padding: 9px; background: #efebe4; color: #1d1b18; font: 600 13px "Montserrat", sans-serif; }
   .tl-hint { margin: 0; font-size: 11px; color: rgba(239,235,228,.45); }
   #tl-greep { position: fixed; z-index: 39; left: 0; top: 0; bottom: 0; width: 18px; }
+  /* gsm: van de rand vegen is daar 'terug', dus een klein lipje om het paneel te openen */
+  @media (pointer: coarse) {
+    #tl-greep { top: 50%; bottom: auto; width: 26px; height: 72px; margin-top: -36px; border-radius: 0 14px 14px 0; background: rgba(28,30,33,.45);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.14); border-left: 0; display: grid; place-items: center; color: rgba(239,235,228,.8); font: 18px/1 "Montserrat", sans-serif; }
+    #tl-greep::after { content: '›'; }
+    #tellers.open ~ #tl-greep, body.stil #tl-greep { opacity: .35; }
+  }
   body.aod #tellers, body.aod #tl-greep, body.aod #pins { display: none !important; }
   .tl-item { touch-action: pan-y; user-select: none; -webkit-user-select: none; } .tl-item.gepind { border-color: rgba(243,197,143,.45); }
   #pins { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
@@ -1797,7 +1805,17 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
     };
     /* tellers in beeld slepen: ze blijven op de klok staan (op dit toestel). Terug naar links slepen haalt ze weg. */
     let pins = []; try { pins = JSON.parse(localStorage.getItem('kd-klok-pins') || '[]'); } catch {}
-    const bewaarPins = () => { try { localStorage.setItem('kd-klok-pins', JSON.stringify(pins)); } catch {} };
+    // welke tellers in beeld staan, en waar: ook in je Drive (log 'klok'), zodat je pc en gsm hetzelfde tonen
+    let pinsT = ''; try { pinsT = localStorage.getItem('kd-klok-pins-t') || ''; } catch {}
+    const bewaarPins = () => {
+      pinsT = new Date().toISOString();
+      try { localStorage.setItem('kd-klok-pins', JSON.stringify(pins)); localStorage.setItem('kd-klok-pins-t', pinsT); } catch {}
+      vraag('log=klok', { log: { items: [{ id: 'pins', pins, updated: pinsT }], pages: [] } }).catch(() => {});
+    };
+    const haalPins = () => vraag('log=klok&t=' + Date.now()).then(d => {
+      const x = d && Array.isArray(d.items) && d.items.find(i => i.id === 'pins');
+      if (x && Array.isArray(x.pins) && (x.updated || '') > pinsT) { pins = x.pins; pinsT = x.updated; try { localStorage.setItem('kd-klok-pins', JSON.stringify(pins)); localStorage.setItem('kd-klok-pins-t', pinsT); } catch {} teken(); }
+    }).catch(() => {});
     const pinLaag = document.createElement('div'); pinLaag.id = 'pins'; document.body.append(pinLaag);
     const wegZone = x => x < 60 || (pan.classList.contains('open') && x < pan.getBoundingClientRect().right);
     function slepen(e, start, beweeg, los, lang) {   // muis: meteen; vinger: eerst even vasthouden
@@ -1844,6 +1862,7 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
     }
     const laad = () => vraag('log=projects&t=' + Date.now()).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken(); } }).catch(() => {});
     laad(); setInterval(() => { if (pan.classList.contains('open')) laad(); else teken(); }, 5 * 60 * 1000);
+    setTimeout(haalPins, 1500); setInterval(haalPins, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { laad(); haalPins(); } });
     setInterval(() => { if (pan.classList.contains('open')) teken(); else tekenPins(); }, 15000);   // uren en minuten lopen mee
     let soort = 'af';
     pan.querySelectorAll('.tl-soort button').forEach(b => b.addEventListener('click', () => { soort = b.dataset.s; pan.querySelectorAll('.tl-soort button').forEach(x => x.classList.toggle('on', x === b)); }));
