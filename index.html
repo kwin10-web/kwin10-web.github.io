@@ -411,6 +411,8 @@
     .gs-overkop h2 em { color: #9db4ff; }
     .gs-overtekst .acties { display: flex; gap: 8px; flex-wrap: wrap; margin-top: .3em; }
   }
+  @media (max-width: 820px) { .gs-overtekst .acties { display: none !important; } }
+  @media (max-width: 420px) { .gw-dots { visibility: hidden; } }
 </style>
 </head>
 <body>
@@ -422,7 +424,7 @@
     <button class="pill" data-go="about">Over mij</button>
     <button class="pill" data-go="work">Werk</button>
     <button class="pill" data-open-cv>CV</button>
-    <button class="pill acc" data-go="contact">Contact</button>
+    <button class="pill" data-go="contact">Contact</button>
   </nav>
 </header>
 <div id="lijst" role="dialog" aria-modal="true" aria-label="Alle projecten">
@@ -992,7 +994,7 @@ start().catch(e => console.warn(e));
   {
     "no": "03",
     "cat": "Grafisch",
-    "title": "AZ Sint-Maarten <em>gangkunst<\/em>",
+    "title": "AZ Sint-Maarten <em>wandprints<\/em>",
     "desc": "Zes grote wandprints voor de gangen van het ziekenhuis, opgebouwd uit wat je er elke dag ziet: naalden, pillen, ampullen en pleisters.",
     "alt": "Groene wandprint met 72 bpm in een ziekenhuisgang",
     "meta": "2022 · PG21 · Thomas More",
