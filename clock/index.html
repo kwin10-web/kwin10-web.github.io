@@ -1684,7 +1684,8 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   <div class="tl-lijst"></div>
   <form class="tl-nieuw">
     <input name="naam" placeholder="Nieuwe teller, bv. Reis naar Japan" required maxlength="60" autocomplete="off">
-    <div class="tl-rij"><div class="tl-soort"><button type="button" data-s="af" class="on">aftellen tot</button><button type="button" data-s="op">optellen sinds</button></div><input name="datum" type="date" required></div>
+    <div class="tl-soort"><button type="button" data-s="af" class="on">aftellen tot</button><button type="button" data-s="op">optellen sinds</button></div>
+    <div class="tl-rij"><input name="datum" type="date" required><input name="tijd" type="time" title="Uur (mag leeg)"></div>
     <button type="submit" class="tl-ok">Toevoegen</button>
     <p class="tl-hint">Komt als project in je journal.</p>
   </form>
@@ -1703,18 +1704,30 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
   .tl-item em { font: italic 500 26px "Bodoni Moda", Georgia, serif; grid-row: span 2; align-self: center; text-align: right; white-space: nowrap; }
   .tl-item em small { font-size: 13px; margin-left: 3px; color: rgba(239,235,228,.6); }
   .tl-item span { font-size: 11px; color: rgba(239,235,228,.5); }
-  .tl-item.soon em { color: #f3c58f; } .tl-item.late em { color: #ef8f7d; }
+  .tl-item.soon em { color: #f3c58f; } .tl-item.late em { color: #ef8f7d; } .tl-item.nu em { color: #ffd9a8; text-shadow: 0 0 18px rgba(255,190,120,.45); }
   .tl-leeg { color: rgba(239,235,228,.55); font-size: 12px; line-height: 1.5; padding: 6px 2px; }
   .tl-nieuw { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
   .tl-nieuw input { width: 100%; box-sizing: border-box; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #efebe4; border-radius: 10px; padding: 9px 11px; font: 13px "Montserrat", sans-serif; color-scheme: dark; }
   .tl-rij { display: flex; gap: 8px; } .tl-rij input { flex: 1; min-width: 0; }
-  .tl-soort { display: flex; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; overflow: hidden; flex: 0 0 auto; }
+  .tl-soort { display: flex; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; overflow: hidden; } .tl-soort button { flex: 1; padding: 8px 9px !important; } .tl-rij input[name=tijd] { flex: 0 0 104px; }
   .tl-soort button { border: 0; background: none; color: rgba(239,235,228,.6); font: 12px "Montserrat", sans-serif; padding: 0 9px; white-space: nowrap; }
   .tl-soort button.on { background: rgba(255,255,255,.14); color: #efebe4; }
   .tl-ok { border: 0; border-radius: 10px; padding: 9px; background: #efebe4; color: #1d1b18; font: 600 13px "Montserrat", sans-serif; }
   .tl-hint { margin: 0; font-size: 11px; color: rgba(239,235,228,.45); }
   #tl-greep { position: fixed; z-index: 39; left: 0; top: 0; bottom: 0; width: 18px; }
-  body.aod #tellers, body.aod #tl-greep { display: none !important; }
+  body.aod #tellers, body.aod #tl-greep, body.aod #pins { display: none !important; }
+  .tl-item { touch-action: pan-y; user-select: none; -webkit-user-select: none; } .tl-item.gepind { border-color: rgba(243,197,143,.45); }
+  #pins { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+  .pin { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; text-align: center; color: #efebe4; cursor: grab !important; touch-action: none; user-select: none; -webkit-user-select: none;
+    text-shadow: 0 2px 18px rgba(0,0,0,.55); transition: opacity .3s; padding: 6px 10px; border-radius: 14px; }
+  .pin:hover { background: rgba(28,30,33,.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .pin em { display: block; font: italic 500 clamp(28px, 3.4vw, 54px) "Bodoni Moda", Georgia, serif; line-height: 1; white-space: nowrap; }
+  .pin em small { font-size: .42em; margin-left: 4px; color: rgba(239,235,228,.7); }
+  .pin b { display: block; margin-top: 4px; font: 600 10px "Montserrat", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgba(239,235,228,.7); white-space: nowrap; }
+  .pin.soon em { color: #f3c58f; } .pin.late em { color: #ef8f7d; } .pin.nu em { color: #ffd9a8; text-shadow: 0 0 22px rgba(255,190,120,.5); }
+  .pin.sleep { cursor: grabbing !important; opacity: .85; } .pin.weg { opacity: .3; }
+  .tl-geest { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -50%); padding: 8px 12px; border-radius: 12px; background: rgba(28,30,33,.7); color: #efebe4; font: 500 13px "Montserrat", sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  body.stil .pin:hover { background: none; }
 </style>
 <script>
 /* Tellers: beweeg de lens helemaal naar links (of veeg van de linkerrand) en een paneel schuift open met je aftellers.
@@ -1732,8 +1745,18 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
     const vandaag = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
     const fmt = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return d + ' ' + ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'][m - 1] + ' ' + y; };
     let items = [];
+    const duur = ms => { const m = Math.round(Math.abs(ms) / 6e4), u = Math.floor(m / 60); return m < 60 ? { n: String(m), u: 'min' } : { n: u + ':' + String(m % 60).padStart(2, '0'), u: 'uur' }; };
+    const opUur = (d, tijd) => { const [y, mo, da] = d.slice(0, 10).split('-').map(Number), [h, mi] = tijd.split(':').map(Number); return new Date(y, mo - 1, da, h, mi).getTime(); };
     const teller = p => {   // zelfde logica als in je journal (pjWhen), plus optellen sinds een start zonder einde
       const t = vandaag();
+      if (p.tijd && (p.deadline || (p.start && !p.end))) {   // met een uur: de laatste 2 dagen in uren en minuten
+        const op = !p.deadline, doel = opUur(p.deadline || p.start, p.tijd), dt = doel - Date.now(), dag2 = 2 * 864e5;
+        const wanneer = fmt(p.deadline || p.start) + ' om ' + p.tijd;
+        if (!op && dt > 0 && dt < dag2) { const d = duur(dt); return { ...d, s: 'tot ' + wanneer, k: dt < 36e5 ? 'nu' : 'soon', o: dt / 864e5 }; }
+        if (!op && dt <= 0 && -dt < dag2) { const d = duur(dt); return { n: d.n, u: d.u + ' te laat', s: wanneer, k: 'late', o: -2 }; }
+        if (op && dt <= 0 && -dt < dag2) { const d = duur(dt); return { ...d, s: 'sinds ' + wanneer, k: '', o: 1e5 }; }
+        if (op && dt > 0 && dt < dag2) { const d = duur(dt); return { ...d, s: 'tot ' + wanneer, k: dt < 36e5 ? 'nu' : 'soon', o: dt / 864e5 }; }
+      }
       if (p.start && p.end) { const a = dag(p.start), e = dag(p.end);
         if (t < a) return { n: a - t, u: a - t === 1 ? 'dag' : 'dagen', s: 'tot ' + fmt(p.start), k: a - t <= 7 ? 'soon' : '', o: a - t };
         if (t <= e) return { n: t - a + 1, u: '/' + (e - a + 1), s: 'dag ' + (t - a + 1) + ' van ' + (e - a + 1), k: 'soon', o: -1 };
@@ -1754,10 +1777,59 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
         const em = document.createElement('em'); em.textContent = t.n; const sm = document.createElement('small'); sm.textContent = t.u; em.append(sm);
         const sp = document.createElement('span'); sp.textContent = t.s;
         d.append(b, em, sp); lijst.append(d);
+        d.classList.toggle('gepind', pins.some(x => x.id === p.id));
+        sleepbaar(d, p);
       }
+      tekenPins();
     };
+    /* tellers in beeld slepen: ze blijven op de klok staan (op dit toestel). Terug naar links slepen haalt ze weg. */
+    let pins = []; try { pins = JSON.parse(localStorage.getItem('kd-klok-pins') || '[]'); } catch {}
+    const bewaarPins = () => { try { localStorage.setItem('kd-klok-pins', JSON.stringify(pins)); } catch {} };
+    const pinLaag = document.createElement('div'); pinLaag.id = 'pins'; document.body.append(pinLaag);
+    const wegZone = x => x < 60 || (pan.classList.contains('open') && x < pan.getBoundingClientRect().right);
+    function slepen(e, start, beweeg, los, lang) {   // muis: meteen; vinger: eerst even vasthouden
+      const x0 = e.clientX, y0 = e.clientY, aanraak = e.pointerType !== 'mouse'; let bezig = false, lp = 0;
+      const ga = () => { bezig = true; start(); if (navigator.vibrate && aanraak) navigator.vibrate(10); };
+      if (aanraak && lang) lp = setTimeout(ga, 330);
+      const mv = ev => { if (!bezig) { if (aanraak && lang) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) stop(); return; } if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6) ga(); else return; }
+        ev.preventDefault(); beweeg(ev.clientX, ev.clientY); };
+      const op = ev => { stop(); if (bezig) los(ev.clientX, ev.clientY); };
+      const stop = ev => { clearTimeout(lp); removeEventListener('pointermove', mv); removeEventListener('pointerup', op); removeEventListener('pointercancel', stop); if (ev && ev.type === 'pointercancel' && bezig) los(ev.clientX || x0, ev.clientY || y0); };
+      const blok = ev => { if (bezig && ev.cancelable) ev.preventDefault(); };   // vinger: na het vasthouden niet meer scrollen
+      addEventListener('touchmove', blok, { passive: false }); addEventListener('touchend', () => removeEventListener('touchmove', blok), { once: true });
+      addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', op); addEventListener('pointercancel', stop);
+    }
+    function sleepbaar(d, p) {
+      d.addEventListener('pointerdown', e => {
+        if (e.button) return; if (e.pointerType === 'mouse') e.preventDefault();
+        let g = null;
+        slepen(e, () => { g = document.createElement('div'); g.className = 'tl-geest'; g.textContent = p.name || 'Teller'; document.body.append(g); },
+          (x, y) => { Object.assign(g.style, { left: x + 'px', top: y + 'px' }); g.style.opacity = wegZone(x) ? .5 : 1; },
+          (x, y) => { g.remove(); if (wegZone(x)) return;
+            pins = pins.filter(q => q.id !== p.id).concat({ id: p.id, x: x / innerWidth, y: y / innerHeight }); bewaarPins(); teken(); if (matchMedia('(pointer: coarse)').matches) pan.classList.remove('open'); }, true);
+      });
+    }
+    function tekenPins() {
+      pinLaag.replaceChildren();
+      for (const q of pins) {
+        const p = items.find(x => x.id === q.id && !x.del); if (!p) continue;
+        const t = teller(p); if (!t) continue;
+        const el = document.createElement('div'); el.className = 'pin ' + t.k; el.title = p.name + ' · ' + t.s + '\nSleep naar links om weg te halen';
+        el.style.left = (q.x * 100) + '%'; el.style.top = (q.y * 100) + '%';
+        const em = document.createElement('em'); em.textContent = t.n; const sm = document.createElement('small'); sm.textContent = t.u; em.append(sm);
+        const b = document.createElement('b'); b.textContent = p.name || 'Teller';
+        el.append(em, b); pinLaag.append(el);
+        el.addEventListener('pointerdown', e => {
+          if (e.button) return; e.stopPropagation(); if (e.pointerType === 'mouse') e.preventDefault();   // geen tekst selecteren of meeslepen
+          slepen(e, () => el.classList.add('sleep'),
+            (x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.toggle('weg', wegZone(x)); },
+            (x, y) => { if (wegZone(x)) pins = pins.filter(z => z.id !== q.id); else { q.x = x / innerWidth; q.y = y / innerHeight; } bewaarPins(); tekenPins(); teken(); }, false);
+        });
+      }
+    }
     const laad = () => vraag('log=projects&t=' + Date.now()).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken(); } }).catch(() => {});
     laad(); setInterval(() => { if (pan.classList.contains('open')) laad(); else teken(); }, 5 * 60 * 1000);
+    setInterval(() => { if (pan.classList.contains('open')) teken(); else tekenPins(); }, 15000);   // uren en minuten lopen mee
     let soort = 'af';
     pan.querySelectorAll('.tl-soort button').forEach(b => b.addEventListener('click', () => { soort = b.dataset.s; pan.querySelectorAll('.tl-soort button').forEach(x => x.classList.toggle('on', x === b)); }));
     form.addEventListener('submit', e => {
@@ -1766,6 +1838,7 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
       const nu = new Date().toISOString(), id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       const p = { id, name: naam, tags: ['teller'], status: 'lopend', todos: [], days: [], created: nu, updated: nu };
       if (soort === 'af') p.deadline = datum; else p.start = datum;
+      if (form.tijd.value) p.tijd = form.tijd.value;
       items.push(p); teken(); form.reset();
       vraag('log=projects', { log: { items: [p], pages: [] } }).then(d => { if (d && Array.isArray(d.items)) { items = d.items; teken(); } }).catch(() => {});
     });
@@ -1777,13 +1850,13 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       if (e.clientX < 16) { if (!t0) t0 = performance.now(); else if (performance.now() - t0 > 250) open(); }
-      else { t0 = 0; if (pan.classList.contains('open') && e.clientX > pan.getBoundingClientRect().right + 120 && !pan.contains(document.activeElement)) dicht(); }
+      else t0 = 0;   // dicht met ×, Escape of een klik ernaast (niet bij wegbewegen: dan kan je rustig tellers in beeld slepen)
     });
     greep.addEventListener('click', open);
     let tx = null;   // vegen van de linkerrand
     addEventListener('touchstart', e => { const x = e.touches[0].clientX; tx = x < 28 || pan.classList.contains('open') ? x : null; }, { passive: true });
     addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (dx > 50) open(); else if (dx < -50) dicht(); tx = null; }, { passive: true });
-    addEventListener('pointerdown', e => { if (pan.classList.contains('open') && !pan.contains(e.target)) dicht(); });
+    addEventListener('pointerdown', e => { if (pan.classList.contains('open') && !pan.contains(e.target) && !e.target.closest('.pin')) dicht(); });
   }
 }
 </script>
