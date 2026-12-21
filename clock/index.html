@@ -1836,10 +1836,10 @@ document.addEventListener('error', e => { const im = e.target; if (!(im instance
       d.addEventListener('pointerdown', e => {
         if (e.button) return; if (e.pointerType === 'mouse') e.preventDefault();
         let g = null;
-        slepen(e, () => { g = document.createElement('div'); g.className = 'tl-geest'; g.textContent = p.name || 'Teller'; document.body.append(g); },
+        slepen(e, () => { g = document.createElement('div'); g.className = 'tl-geest'; g.textContent = p.name || 'Teller'; document.body.append(g); pan.classList.remove('open'); },   // het paneel klapt dicht zodra je een teller vastneemt
           (x, y) => { Object.assign(g.style, { left: x + 'px', top: y + 'px' }); g.style.opacity = wegZone(x) ? .5 : 1; },
           (x, y) => { g.remove(); if (wegZone(x)) return;
-            pins = pins.filter(q => q.id !== p.id).concat({ id: p.id, x: x / innerWidth, y: y / innerHeight }); bewaarPins(); teken(); if (matchMedia('(pointer: coarse)').matches) pan.classList.remove('open'); }, true);
+            pins = pins.filter(q => q.id !== p.id).concat({ id: p.id, x: x / innerWidth, y: y / innerHeight }); bewaarPins(); teken(); }, true);
       });
     }
     function tekenPins() {
