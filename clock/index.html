@@ -1128,8 +1128,7 @@ renderer.setAnimationLoop(() => {
   const v = rust ? 1 : 1 - Math.pow(.0015, dt);
   lens.x += (tx - lens.x) * v; lens.y += (ty - lens.y) * v;
   const pv = rust ? 0 : 1 - Math.pow(.08, dt);
-  const kt = window.kdKantel || { x: 0, y: 0 };
-  par.x += ((lens.x - .5) * 2 + kt.x * .9 - par.x) * pv; par.y += ((lens.y - .5) * 2 + kt.y * .7 - par.y) * pv;
+  par.x += ((lens.x - .5) * 2 - par.x) * pv; par.y += ((lens.y - .5) * 2 - par.y) * pv;
   const intro = rust ? 0 : Math.max(0, 1 - (nu - t0) / 3.4) ** 3;
   const open = rust ? 1 : 1 - Math.max(0, 1 - (nu - t0) / 1.4) ** 3;
   const groei = s * s * (3 - 2 * s);
@@ -1895,14 +1894,6 @@ if (matchMedia('(hover: none)').matches) {
   $('#stage').addEventListener('touchend', e => { if (scrollY > 8) return; const dy = y0 - e.changedTouches[0].clientY; if (dy > 70 && performance.now() - t0 < 400) ga(1); }, { passive: true });
   // tussenin vastgelopen (bv. na het toetsenbord of draaien): rustig naar de dichtstbijzijnde stap
   let rustT = 0; addEventListener('scroll', () => { if (tween) return; clearTimeout(rustT); rustT = setTimeout(() => { if (!tween && inFlow() && scrollY > 8) { const st = stappen(), i = huidig(); if (Math.abs(st[i] * VH() - scrollY) > 6) naarY(st[i] * VH(), 500); } }, 260); }, { passive: true });
-}
-/* Android: de hal beweegt mee als je de gsm kantelt (iPhone vraagt toestemming, daar laten we het weg) */
-if (/Android/i.test(navigator.userAgent) && !RM && 'DeviceOrientationEvent' in window) {
-  let b0 = null;
-  addEventListener('deviceorientation', e => { if (e.beta == null || e.gamma == null) return;
-    if (b0 === null) b0 = e.beta;
-    b0 += (e.beta - b0) * .004;            // neutrale houding schuift langzaam mee met hoe je de gsm vasthoudt
-    window.kdKantel = { x: Math.max(-1, Math.min(1, e.gamma / 22)), y: Math.max(-1, Math.min(1, (e.beta - b0) / 18)) }; });
 }
 requestAnimationFrame(lus);
 }
