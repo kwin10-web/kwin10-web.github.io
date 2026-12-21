@@ -266,5 +266,8 @@
   lb.addEventListener('click', () => lb.classList.remove('open'));
   addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
 </script>
+<script>/* een foto die niet laadt (netwerkhapering): nog twee keer opnieuw proberen */
+document.addEventListener('error', e => { const im = e.target; if (!(im instanceof HTMLImageElement)) return; const n = +(im.dataset.opnieuw || 0); if (n >= 2) return;
+  im.dataset.opnieuw = n + 1; const src = im.getAttribute('src').split('?')[0]; setTimeout(() => { im.src = src + '?r=' + (n + 1); }, 700 + n * 1500); }, true);</script>
 </body>
 </html>
