@@ -117,7 +117,7 @@
   .pill { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #edeff1; cursor: pointer;
           display: inline-flex; align-items: center; text-decoration: none; font: 500 13px "Montserrat", system-ui, sans-serif; }
   .pill:hover { background: rgba(255,255,255,.16); }
-  a.pill { display: inline-flex; align-items: center; text-decoration: none; } .fotolink { display: inline-block; margin-top: .8em; color: #ffb08f; font-weight: 600; text-decoration: none; white-space: nowrap; } @media (max-width: 420px) { .pill.foto { display: none; } } .fotolink:hover { text-decoration: underline; }
+  a.pill { display: inline-flex; align-items: center; text-decoration: none; } .fotolink { display: inline-block; margin-top: .8em; color: #ffb08f; font-weight: 600; text-decoration: none; white-space: nowrap; } @media (max-width: 420px) { .pill.foto { display: none; } } .filters .kort { display: none; } @media (max-width: 440px) { .filters .kort { display: inline; } .filters .kort + .lang { display: none; } } .fotolink:hover { text-decoration: underline; }
   .pill.acc { background: var(--acc); border-color: var(--acc); color: #1b2026; }
   #amb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
   #donker { position: absolute; inset: 0; background: rgba(20,24,28,.5); opacity: 0; pointer-events: none; }
@@ -187,6 +187,9 @@
   .lk span { font: 400 12.5px/1.4 "Montserrat", sans-serif; color: rgba(237,239,241,.65); }
   @media (max-width: 640px) {
     #lijst .lkop { padding-right: 0; } #lijst h2 { width: calc(100% - 56px); }
+    /* filterknoppen altijd naast elkaar op één lijn, ook op smalle gsm's */
+    .filters { width: 100%; flex-wrap: nowrap; gap: 5px; }
+    .filters button { flex: 1 1 auto; min-width: 0; padding: 0 clamp(6px, 2.4vw, 15px); font-size: clamp(11px, 3.3vw, 13px); white-space: nowrap; }
     #lijst .kaarten { grid-template-columns: 1fr; gap: 10px; }
     .lk { display: grid; grid-template-columns: 112px 1fr; align-items: center; border-radius: 12px; }
     .lk img { height: 100%; aspect-ratio: auto; min-height: 76px; } .lk div { padding: 10px 12px; } .lk b { font-size: 18px; }
@@ -1581,7 +1584,7 @@ const jumps = P.map((x, i) => { if (x.groep && (i === 0 || P[i - 1].groep !== x.
       if (actief === 'Alles' && x.groep !== vorige) { const h = document.createElement('div'); h.className = 'gkop'; h.textContent = x.groep; kaarten.append(h); vorige = x.groep; }
       const a = document.createElement('a'); a.className = 'lk'; a.href = x.href; a.innerHTML = `<img src="${beeld(i)}-t.webp" alt="" loading="lazy"><div><small>${x.no} · ${x.cat}</small><b>${x.title}</b><span>${x.meta || ''}</span></div>`;
       a.addEventListener('click', () => { try { sessionStorage.setItem('kd-project', i); } catch (e) {} }); kaarten.append(a); }); };
-  ['Alles', ...groepen].forEach(g => { const b = document.createElement('button'); b.textContent = g; b.classList.toggle('on', g === actief); b.addEventListener('click', () => { actief = g; try { localStorage.setItem('kd-lijstfilter', g); } catch (e) {} filt.querySelectorAll('button').forEach(k => k.classList.toggle('on', k === b)); teken(); }); filt.append(b); });
+  ['Alles', ...groepen].forEach(g => { const b = document.createElement('button'); const kort = { Interieurvormgeving: 'Interieur' }[g]; b.innerHTML = kort ? `<span class="kort">${kort}</span><span class="lang">${g}</span>` : g; b.title = g; b.classList.toggle('on', g === actief); b.addEventListener('click', () => { actief = g; try { localStorage.setItem('kd-lijstfilter', g); } catch (e) {} filt.querySelectorAll('button').forEach(k => k.classList.toggle('on', k === b)); teken(); }); filt.append(b); });
   teken();
   const open = () => { L.classList.add('open'); document.documentElement.style.overflow = 'hidden'; L.querySelector('.sluit').focus({ preventScroll: true }); };
   const dicht = () => { L.classList.remove('open'); document.documentElement.style.overflow = ''; };
