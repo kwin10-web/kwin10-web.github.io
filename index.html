@@ -206,6 +206,11 @@
     .proj { inset: auto 20px 20px 20px; gap: 10px; justify-content: flex-end; } .proj h3 { font-size: 28px; } .proj p { font-size: 14px; }
     #top { padding-left: 14px; } .pill { padding: 0 12px; min-height: 36px; }
   }
+  /* menuknoppen op kleine gsm's altijd samen op één rij, mee verschaald met het scherm */
+  @media (max-width: 440px) {
+    #top nav { width: 100%; flex-wrap: nowrap; gap: 5px; }
+    #top nav .pill { flex: 1 1 auto; justify-content: center; min-width: 0; padding: 0 clamp(6px, 2.4vw, 12px); font-size: clamp(11.5px, 3.5vw, 13px); white-space: nowrap; }
+  }
   footer { min-height: 80vh; padding: 96px 9vw; background: #f4f2ee; color: var(--ink); display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 48px 6vw; font-family: "Montserrat", system-ui, sans-serif; }
   footer .label { font: 600 11px "Montserrat", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #c2552a; display: flex; align-items: center; gap: 12px; }
   footer .label::before { content: ''; width: 34px; height: 1.5px; background: currentColor; }
@@ -626,8 +631,8 @@
 {
   /* niveaus zoals in je cv.json: 1 basis · 2 redelijk · 3 goed · 4 zeer goed · 5 expert */
   const LV = ['', 'basis', 'redelijk', 'goed', 'zeer goed', 'expert'];
-  /* per vakgebied, zonder titels: 3D en visualisatie · plannen en BIM · grafisch · kantoor (null = kleine witruimte) */
-  const SOFTWARE = [['Blender', 5], ['Twinmotion', 5], ['3ds Max', 3], null, ['Revit', 4], ['AutoCAD', 4], ['SketchUp', 4], null, ['Photoshop', 5], ['Illustrator', 4], null, ['Word · Excel · PowerPoint', 4, 'ook Google Docs, Sheets en Slides']];
+  /* gesorteerd van expert naar goed; tussen elk niveau een kleine witruimte (null) */
+  const SOFTWARE = [['Blender', 5], ['Twinmotion', 5], ['Photoshop', 5], null, ['Revit', 4], ['AutoCAD', 4], ['SketchUp', 4], ['Illustrator', 4], ['Word · Excel · PowerPoint', 4, 'ook Google Docs, Sheets en Slides'], null, ['3ds Max', 3]];
   const sk = document.getElementById('skills');
   for (const item of SOFTWARE) {
     if (!item) { const g = document.createElement('div'); g.className = 'sk-groep'; sk.append(g); continue; }
