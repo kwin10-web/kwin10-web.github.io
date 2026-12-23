@@ -274,6 +274,7 @@
   #cv ul.tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   #cv ul.tags li { padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); font-size: 13px; }
   #cv .talen { display: grid; grid-template-columns: 118px 1fr; gap: 8px 16px; font-size: 15px; margin: 0; } #cv .talen dt { color: #9aa3ab; } #cv .talen dd { margin: 0; }
+  @media screen and (max-width: 600px) { #cv .talen { grid-template-columns: 88px 1fr; gap: 8px 10px; font-size: 14.5px; } }
   #cv .tekst { margin: 0; font-size: 15px; color: #dde2e6; }
   /* vaardigheden: een fijne lijn met vijf streepjes, gevuld in betonlicht, oranje punt op het niveau */
   .skills { display: grid; gap: 14px; }
@@ -332,7 +333,7 @@
     #cv .rij { grid-template-columns: 26mm 1fr; padding: 2mm 0; border-top: .2mm solid #ddd; font-size: 10pt; break-inside: avoid; }
     #cv .wanneer { color: #6b7178; font-size: 8.5pt; } #cv .wat span { color: #5b6168; font-size: 9pt; }
     #cv ul.tags li { background: none; border: .25mm solid #bbb; color: #1b1d20; font-size: 8.5pt; padding: 1mm 2.6mm; }
-    #cv .talen { grid-template-columns: 26mm 1fr; font-size: 10pt; gap: 1.5mm 4mm; } #cv .talen dt { color: #6b7178; }
+    #cv .talen { grid-template-columns: 18mm 1fr; font-size: 8.5pt; gap: 1.5mm 1.5mm; } #cv .talen dt { color: #6b7178; }
     #cv .tekst { color: #1b1d20; font-size: 10pt; }
     .skills { gap: 2.6mm; } .sk .n { font-size: 9.5pt; } .sk .lv { opacity: 1 !important; color: #6b7178; font-size: 8pt; }
     /* lijnen: fijn en grijs, de vulling enkel een dunne donkere lijn (weinig inkt) */
@@ -614,7 +615,7 @@
         <h3>Software</h3>
         <div class="skills" id="skills"></div>
         <h3>Talen</h3>
-        <dl class="talen"><dt>Nederlands</dt><dd>C2</dd><dt>Engels</dt><dd>C1</dd><dt>Frans</dt><dd>A2</dd></dl>
+        <dl class="talen"><dt>Nederlands</dt><dd>C2 (moedertaal)</dd><dt>Engels</dt><dd>C1 (professionele vaardigheden)</dd><dt>Frans</dt><dd>A2 (basisvaardigheden)</dd></dl>
         <h3>Interesses</h3>
         <ul class="tags"><li>fotografie</li><li>reizen</li><li>architectuur</li><li>cultuur</li></ul>
       </div>
