@@ -231,9 +231,14 @@
   .kernwoorden b { font: 500 21px/1.15 "Bodoni Moda", Georgia, serif; letter-spacing: -.01em; color: #f1ede6; }
   .kernwoorden li:nth-child(2) b { font-style: italic; color: #8fb0ff; }
   .kernwoorden span { font: 400 13px/1.5 "Montserrat", system-ui, sans-serif; color: #aeb5bc; }
-  @media (max-height: 800px) and (min-width: 761px) {
+  @media (max-height: 920px) and (min-width: 761px) {
     .over .kaart { padding: 28px 32px 26px; } .kaart h2 { font-size: 40px; margin-bottom: 14px; } .kaart p { font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
     .kernwoorden { margin-top: 12px; padding-top: 12px; gap: 6px; } .kernwoorden span { display: none; } .kernwoorden b { font-size: 18px; } .acties { margin-top: 16px !important; }
+  }
+  @media (min-width: 761px) and (max-width: 1180px) and (max-height: 920px) { .over .kaart { width: min(540px, 48vw); } }
+  @media (min-width: 761px) and (max-height: 700px) {
+    .over .kaart { width: min(580px, 48vw); padding: 20px 28px 18px; } .kaart .label { margin-bottom: 10px; } .kaart h2 { font-size: 32px; margin-bottom: 10px; }
+    .kaart p { font-size: 13px; line-height: 1.5; margin-bottom: 8px; } .acties { margin-top: 12px !important; }
   }
   .acties { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
   .knop { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #edeff1; cursor: pointer; font: 600 14px "Montserrat", system-ui, sans-serif; }
@@ -558,8 +563,8 @@
         <h2>Van passie<br><em>naar beroep.</em></h2>
         <p>Ik ben Kwinten, een 3D artist en interieurvormgever uit Mechelen. Momenteel werk ik als 3D-ontwikkelaar bij Scanbie en gebruik ik mijn skills om <em>digital twins</em> te maken.</p>
         <p>Als interieurvormgever bekijk ik onze projecten vanuit een ander standpunt en probeer ik <em>warmte en ruimtelijkheid</em> te brengen in de 3D-visualisaties die we maken.</p>
-        <p>Al van jongs af aan is 3D-tekenen mijn passie. Ik leerde mezelf Blender aan uit interesse en kon die vaardigheid verder ontplooien tijdens mijn opleiding interieurvormgeving aan Thomas More. Mijn leraars noemden me een <em>digitale duizendpoot</em>, omdat ik nieuwe software snel onder de knie had. Intussen is die hobby mijn werk geworden.</p>
-        <p>Ik werk niet alleen graag met digitale camera's: af en toe trek ik er ook graag op uit om zelf architectuur te beleven en te fotograferen.</p>
+        <p>Al van jongs af aan is 3D-tekenen mijn passie. Uit interesse leerde ik mezelf 3D-software zoals Blender en CAD-software aan, en die vaardigheden kon ik verder ontplooien tijdens mijn opleiding interieurvormgeving aan Thomas More. Mijn leraars noemden me een <em>digitale duizendpoot</em>, omdat ik nieuwe software snel onder de knie had. Intussen is die hobby mijn werk geworden.</p>
+        <p>Niet alleen digitaal werk ik met camera's. In mijn vrije tijd trek ik er graag op uit om architectuur te beleven en te fotograferen.</p>
         <div class="acties"><button class="knop licht" id="open-cv" data-open-cv>Bekijk mijn cv</button><button class="knop" data-go="contact">Contact</button></div>
       </article>
     </div>
