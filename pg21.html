@@ -172,9 +172,10 @@
   .pgkop .logo img { width: 100%; filter: drop-shadow(0 30px 60px rgba(30,34,208,.35)); }
   .pgkop .blauw { position: relative; padding: clamp(28px, 4vw, 48px); border-radius: 26px; background: linear-gradient(140deg, #1e22d0, #1a1d9e); color: #fff; box-shadow: 0 40px 90px rgba(0,0,0,.35); }
   .pgkop .blauw .mono { color: #c9cbff; }
-  .pgkop h1 { margin: 14px 0 20px; font-size: clamp(40px, 6.2vw, 96px); overflow-wrap: anywhere; }
-  .pgkop .blauw { min-width: 0; } .pgkop > * { min-width: 0; }
-  .pgkop h1 em { color: #c9cbff; }
+  .pgkop h1 { margin: 14px 0 20px; font-size: clamp(40px, 6.2vw, 96px); white-space: nowrap; }
+  .pgkop .blauw { min-width: 0; container-type: inline-size; } .pgkop > * { min-width: 0; }
+  /* altijd twee regels: PG21 groot, en Projectmanagement in een maat die net in de breedte van de kaart past */
+  .pgkop h1 em { color: #c9cbff; margin-left: .25em; font-size: min(3.7vw, 58px); font-size: min(11.5cqi, max(40px, 5.6vw), 84px); line-height: 1.05; }
   .pgkop .blauw p { font-size: 17px; line-height: 1.6; color: #eef0ff; }
   .knop { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 22px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 14px; margin-top: 24px; background: #fff; color: #1a1d9e; }
   .knop:hover { background: #eef0ff; }
