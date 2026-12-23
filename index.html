@@ -195,6 +195,25 @@
     .lk img { height: 100%; aspect-ratio: auto; min-height: 76px; } .lk div { padding: 10px 12px; } .lk b { font-size: 18px; }
   }
   #dock.sleep { cursor: grabbing; } #dock.sleep .jump { pointer-events: none; }
+  #dock .groep { border: 0; background: none; cursor: pointer; } #dock .groep i { font-style: normal; } #dock .lijstknop b { display: none; }
+  /* pc: zijbalk links. Alle categorieën staan er, enkel de categorie waar je in zit is opengeklapt */
+  @media (min-width: 821px) {
+    #dock { --dt: max(100px, calc(50% - 240px)); left: 24px; top: var(--dt); bottom: auto; width: var(--zij, 262px); max-width: none; max-height: calc(100% - var(--dt) - 24px); box-sizing: border-box; flex-direction: column; gap: 0; overflow: hidden auto; overscroll-behavior: contain; transform: none; }
+    #dock .lijstknop { position: sticky; top: 0; left: auto; display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 44px; padding: 0 14px; margin-bottom: 6px; box-shadow: none; font: 600 13px "Montserrat", sans-serif; }
+    #dock .lijstknop b { display: inline; font-weight: 600; }
+    #dock .groep { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 38px; padding: 0 12px 0 14px; border-radius: 10px; font-size: 11px; letter-spacing: .1em; color: rgba(237,239,241,.72); transition: color .25s, background .25s; }
+    #dock .groep:hover { background: rgba(255,255,255,.1); color: #fff; }
+    #dock .groep.nu { color: #ffb08f; }
+    #dock .groep i { font-size: 11px; letter-spacing: 0; opacity: .7; }
+    #dock .jump { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; box-sizing: border-box; width: 100%; min-width: 0; height: 34px; min-height: 0; padding: 0 12px 0 14px; border-color: transparent; border-radius: 10px; background: none; overflow: hidden;
+      transition: height .32s cubic-bezier(.3,.8,.3,1), opacity .25s, background .2s, visibility 0s; }
+    #dock .jump:hover { background: rgba(255,255,255,.12); } #dock .jump.on { background: var(--acc); }
+    #dock .jump.dicht { height: 0; opacity: 0; visibility: hidden; border-width: 0; transition: height .32s cubic-bezier(.3,.8,.3,1), opacity .2s, visibility 0s .32s; }
+    #dock .jump small { flex: none; width: 18px; } #dock .jump small i { display: none; } #dock .jump span { max-width: none; font-weight: 500; } #dock .jump.on span { font-weight: 600; }
+  }
+  #dock .jump small i { font-style: normal; }
+  @media (min-width: 821px) and (max-width: 1180px) { #dock { --zij: 212px; left: 16px; } #dock .groep { font-size: 10px; letter-spacing: .06em; } #dock .jump { gap: 7px; padding: 0 8px 0 14px; } #dock .jump span { font-size: 12px; } #info { width: min(400px, 28vw); padding: 20px; } .proj { inset: 20px; gap: 11px; } .proj h3 { font-size: 30px; } .proj p { font-size: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; } .proj .btn { padding: 0 16px; font-size: 13px; white-space: nowrap; } }
+  @media (min-width: 821px) and (prefers-reduced-motion: reduce) { #dock .jump, #dock .jump.dicht { transition: none; } }
   @media (max-width: 820px) { #dock { scrollbar-width: none; bottom: calc(12px + env(safe-area-inset-bottom)); } #dock::-webkit-scrollbar { display: none; } #dock .jump { min-width: 0; flex: 0 0 auto; white-space: nowrap; padding: 6px 12px; } }
   .jump { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 48px; min-width: 104px; padding: 6px 14px; border-radius: 14px; cursor: pointer;
           background: rgba(255,255,255,.06); color: #edeff1; border: 1px solid rgba(255,255,255,.18); font-family: "Montserrat", system-ui, sans-serif; }
@@ -1577,9 +1596,10 @@ function gwGlas() { /* het glas: dezelfde collage, vooraf vervaagd, exact op zij
 if (GSM0) { gwNaar(0, false); addEventListener('resize', () => requestAnimationFrame(() => { gwGlas(); gwPas(); })); }
 gwerk.querySelector('.gw-lijst').addEventListener('click', () => lijstKnop.click());
 const lijstKnop = document.createElement('button'); lijstKnop.className = 'lijstknop'; lijstKnop.title = 'Alle projecten als lijst'; lijstKnop.setAttribute('aria-label', 'Alle projecten als lijst');
-lijstKnop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+lijstKnop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><b>Alle projecten</b>';
 dock.append(lijstKnop);
-const jumps = P.map((x, i) => { if (x.groep && (i === 0 || P[i - 1].groep !== x.groep)) { const g = document.createElement('span'); g.className = 'groep'; g.textContent = x.groep; dock.append(g); } const b = document.createElement('button'); b.className = 'jump'; b.innerHTML = `<small>${x.no} · ${x.cat}</small><span>${x.title.replace(/<[^>]+>/g, '')}</span>`; b.title = x.title.replace(/<[^>]+>/g, ''); b.addEventListener('click', () => goU(PS + KLOK + i + .15)); dock.append(b); return b; });
+const groepKop = [];
+const jumps = P.map((x, i) => { if (x.groep && (i === 0 || P[i - 1].groep !== x.groep)) { const g = document.createElement('button'); g.className = 'groep'; g.innerHTML = `<span>${x.groep}</span>${matchMedia('(min-width: 821px)').matches ? `<i>${P.filter(y => y.groep === x.groep).length}</i>` : ''}`; g.title = `Naar ${x.groep}`; g.dataset.g = x.groep; g.addEventListener('click', () => goU(PS + KLOK + i + .15)); groepKop.push(g); dock.append(g); } const b = document.createElement('button'); b.className = 'jump'; b.innerHTML = `<small>${x.no}<i> · ${x.cat}</i></small><span>${x.title.replace(/<[^>]+>/g, '')}</span>`; b.title = x.title.replace(/<[^>]+>/g, ''); b.addEventListener('click', () => goU(PS + KLOK + i + .15)); dock.append(b); return b; });
 // lijstweergave met filters
 { const L = document.getElementById('lijst'), kaarten = L.querySelector('.kaarten'), filt = L.querySelector('.filters');
   const groepen = [...new Set(P.map(x => x.groep).filter(Boolean))]; let actief = 'Alles';
@@ -1596,12 +1616,15 @@ const jumps = P.map((x, i) => { if (x.groep && (i === 0 || P[i - 1].groep !== x.
   lijstKnop.addEventListener('click', open); L.querySelector('.sluit').addEventListener('click', dicht);
   addEventListener('keydown', e => { if (e.key === 'Escape' && L.classList.contains('open')) dicht(); });
   if (location.hash === '#lijst') open(); }
-// projectlijst onderaan: scrollen met muiswiel, slepen, en vervaagde randen als er meer is
+// zijbalk (pc): past niet alles op het scherm, dan schuift het huidige project in beeld (na het openklappen)
+let dockT = 0;
+function dockToon() { clearTimeout(dockT); dockT = setTimeout(() => { const b = jumps[act]; if (!b || dock.scrollHeight <= dock.clientHeight + 2) return; dock.scrollTo({ top: b.offsetTop - (dock.clientHeight - b.offsetHeight) / 2, behavior: RM ? 'auto' : 'smooth' }); }, 360); }
+// projectlijst onderaan (gsm): scrollen met muiswiel, slepen, en vervaagde randen als er meer is
 const dockRand = () => { const m = dock.scrollWidth - dock.clientWidth; dock.classList.toggle('rand-l', dock.scrollLeft > 4); dock.classList.toggle('rand-r', m > 4 && dock.scrollLeft < m - 4); };
 dock.addEventListener('scroll', dockRand, { passive: true }); addEventListener('resize', dockRand); requestAnimationFrame(dockRand);
 dock.addEventListener('wheel', e => { if (dock.scrollWidth <= dock.clientWidth + 2) return; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; e.preventDefault(); e.stopPropagation(); dock.scrollLeft += d; }, { passive: false });
 { let x0 = 0, s0 = 0, sleept = false, neer = false;
-  dock.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; neer = true; sleept = false; x0 = e.clientX; s0 = dock.scrollLeft; });
+  dock.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || W > 820) return; neer = true; sleept = false; x0 = e.clientX; s0 = dock.scrollLeft; });
   addEventListener('pointermove', e => { if (!neer) return; const dx = e.clientX - x0; if (!sleept && Math.abs(dx) > 6) { sleept = true; dock.classList.add('sleep'); } if (sleept) dock.scrollLeft = s0 - dx; });
   addEventListener('pointerup', () => { neer = false; if (sleept) setTimeout(() => dock.classList.remove('sleep'), 0); }); }
 
@@ -1735,13 +1758,14 @@ function update(u) {
   const ce = Math.min(N - 1, a + sm(cl((loc - .5) / .5)));
   const nAct = Math.min(N - 1, Math.round(ce));
   const f = pu > .5; if (f !== focusOn) { focusOn = f; plane.classList.toggle('focus', f); thumbs.forEach(t => t.el.tabIndex = f ? 0 : -1); }
-  if (nAct !== act) { act = nAct; thumbs.forEach(t => t.el.classList.toggle('on', N > 1 && t.p === act)); jumps.forEach((b, i) => b.classList.toggle('on', i === act)); const jb = jumps[act]; if (jb && dock.scrollWidth > dock.clientWidth + 2) dock.scrollTo({ left: jb.offsetLeft - (dock.clientWidth - jb.offsetWidth) / 2, behavior: 'smooth' }); }
+  if (nAct !== act) { act = nAct; thumbs.forEach(t => t.el.classList.toggle('on', N > 1 && t.p === act)); jumps.forEach((b, i) => { b.classList.toggle('on', i === act); b.classList.toggle('dicht', P[i].groep !== P[act].groep); }); groepKop.forEach(g => { const nu = g.dataset.g === P[act].groep; g.classList.toggle('nu', nu); g.setAttribute('aria-expanded', nu); }); if (W > 820) dockToon(); const jb = jumps[act]; if (jb && W <= 820 && dock.scrollWidth > dock.clientWidth + 2) dock.scrollTo({ left: jb.offsetLeft - (dock.clientWidth - jb.offsetWidth) / 2, behavior: 'smooth' }); }
   const mob = W <= 820; if (mob && !gsmMaat) meetGsm();
-  const HW = mob ? gsmMaat.hw : Math.min(660, W * .46), HH = HW * .625;
+  const iw = mob ? 0 : (info.offsetWidth || 400), zij = mob ? 0 : dock.offsetLeft + dock.offsetWidth + 28, tussen = W > 1180 ? 48 : 28;   // rechts van de zijbalk
+  const HW = mob ? gsmMaat.hw : Math.min(660, W * .46, W - zij - iw - tussen - 76), HH = HW * .625;
   /* pc: de tekst en het beeld als een paar in het midden, met een vaste ruimte ertussen (ook op een ultrabreed scherm) */
-  const iw = mob ? 0 : (info.offsetWidth || 400), paarL = mob ? 0 : Math.max(32, (W - (iw + 48 + HW)) / 2);
+  const paarL = mob ? 0 : Math.max(zij, Math.min((W - (iw + tussen + HW)) / 2 + zij / 2, W - 76 - HW - tussen - iw));
   info.style.left = mob ? '' : paarL.toFixed(0) + 'px';
-  const TX = mob ? W / 2 : paarL + iw + 48 + HW / 2, TY = mob ? gsmMaat.ty : H * .5;
+  const TX = mob ? W / 2 : paarL + iw + tussen + HW / 2, TY = mob ? gsmMaat.ty : H * .5;
   heroesEl.style.setProperty('--hw', HW + 'px');
   heroes.forEach((d, i) => {
     const dist = Math.abs(ce - i);
@@ -1775,7 +1799,7 @@ function update(u) {
   projs.forEach((d, i) => { const dd = i - ce, gsm = W <= 820; d.style.opacity = (gsm ? sm(cl(1 - Math.abs(dd) * 2.4)) : cl(1 - Math.abs(dd) * 2.2)).toFixed(3); d.style.transform = `translateY(${(dd * (gsm ? 16 : 40)).toFixed(1)}px)`; d.style.pointerEvents = i === act ? 'auto' : 'none'; });
   info.style.opacity = pu.toFixed(3); info.classList.toggle('on', pu > .5);
   if (W > 820) info.style.transform = `translateY(calc(-50% + ${((1 - pu) * 40).toFixed(1)}px))`;
-  dock.style.opacity = pu.toFixed(3); dock.style.transform = `translateX(-50%) translateY(${((1 - pu) * 30).toFixed(1)}px)`; dock.classList.toggle('on', pu > .5);
+  dock.style.opacity = pu.toFixed(3); dock.style.transform = W > 820 ? `translateX(${((1 - pu) * -40).toFixed(1)}px)` : `translateX(-50%) translateY(${((1 - pu) * 30).toFixed(1)}px)`; dock.classList.toggle('on', pu > .5);
 }
 /* pc: het muiswiel gaat op elke pc even snel. Elke pc stuurt andere sprongen door (muisinstelling, vrijlopend wiel, trackpad);
    hier krijgt een tik een vaste maximumgrootte, loopt de pagina er vloeiend naartoe en nooit sneller dan MAXV schermen per seconde. */
