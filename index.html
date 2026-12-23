@@ -1647,11 +1647,22 @@ function goU(u) { if (GSM0 && u >= OVER - .01) { gwNaar(u >= PS ? Math.round(u -
 let reis = null, rk = 1;
 const VAL = 340, OP = 560;
 function naarProject(i) {
-  if (GSM0 || RM || puNu < .5 || (!reis && Math.abs(i - act) <= 1)) return goU(PS + KLOK + i + .15);
-  const nu = performance.now(), y1 = (PS + KLOK + i + .15) * VH();
+  if (GSM0 || RM || puNu < .5 || (!reis && scrollY < $('#contact').offsetTop - VH() / 2 && Math.abs(i - act) <= 1)) return goU(PS + KLOK + i + .15);
+  reisNaar((PS + KLOK + i + .15) * VH(), i);
+}
+/* y1 = waar we naartoe gaan; i = het project daar (niet ingevuld bij over mij, contact en start) */
+function reisNaar(y1, i) {
+  const nu = performance.now();
   if (reis && reis.fase < 2) { if (reis.fase === 1) Object.assign(reis, { t: nu, y0: scrollY }); reis.naar = i; reis.y1 = y1; }   // onderweg van gedacht veranderd
-  else reis = { van: reis ? reis.naar : act, naar: i, fase: 0, t: nu, rk0: rk, y0: scrollY, y1 };
+  else { const kaartWeg = puNu < .01 || scrollY > $('#contact').offsetTop - VH() * .3;   // er staat geen kaart in beeld: meteen vertrekken
+    reis = { van: act, naar: i, fase: 0, t: nu, rk0: kaartWeg ? 0 : rk, y0: scrollY, y1 }; }
   dirty = true;
+}
+/* menuknoppen: alleen een sprong als er projecten tussen liggen, anders gewoon scrollen */
+function naarPlek(y1) {
+  const langs = Math.max(scrollY, y1) > (PS + KLOK - .3) * VH() && Math.abs(y1 - scrollY) > VH() * 1.2;
+  if (GSM0 || RM || !(langs || (reis && reis.fase < 2))) return scrollTo({ top: y1, behavior: RM ? 'auto' : 'smooth' });
+  reisNaar(y1);
 }
 function reisStap(n) {
   const q = reis; dirty = true;
@@ -1659,7 +1670,7 @@ function reisStap(n) {
   else if (q.fase === 1) {
     const ms = Math.min(1100, 420 + Math.abs(q.y1 - q.y0) / VH() * 75), k = cl((n - q.t) / ms);
     scrollTo({ top: q.y0 + (q.y1 - q.y0) * (.5 - Math.cos(Math.PI * k) / 2), behavior: 'instant' });
-    if (k >= 1) { q.fase = 2; q.t = n; document.documentElement.classList.remove('reist'); }
+    if (k >= 1) { q.fase = 2; q.t = n; if (q.y1 < 5.3 * VH()) puNu = puDoel = 0;   /* voor de projecten uitgekomen: geen kaart */ document.documentElement.classList.remove('reist'); }
   } else { rk = cl((n - q.t) / OP); if (rk >= 1) reis = null; }
 }
 /* terug van een projectpagina: meteen naar de projecten */
@@ -1680,7 +1691,8 @@ if (location.hash.startsWith('#werk')) {
 /* onthouden welk project je opende */
 document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; const i = P.findIndex(x => x.href && a.getAttribute('href') === x.href); if (i >= 0) try { sessionStorage.setItem('kd-project', i); } catch (er) {} });
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); const g = b.dataset.go;
-  if (g === 'about') goU(OVER); else if (g === 'work') goU(PS + KLOK + .15); else if (g === 'contact') scrollTo({ top: $('#contact').offsetTop, behavior: RM ? 'auto' : 'smooth' }); else goU(0); }));
+  if (GSM0 && g !== 'contact') return goU(g === 'about' ? OVER : g === 'work' ? PS + KLOK + .15 : 0);
+  if (g === 'about') naarPlek(OVER * VH()); else if (g === 'work') { if (puNu < .5) goU(PS + KLOK + .15); else naarProject(0); } else if (g === 'contact') naarPlek($('#contact').offsetTop); else naarPlek(0); }));
 $('#cta').addEventListener('click', () => goU(OVER));
 window.kdOverDoel = () => (GSM0 ? WERK : OVER) * VH();
 
@@ -1788,7 +1800,7 @@ function update(u) {
   const pu = sm(puNu);
   const v = Math.max(0, Math.min(N - .0001, u - PS)), a = Math.floor(v), loc = v - a;
   const ce = reis && reis.fase < 2 ? reis.van : Math.min(N - 1, a + sm(cl((loc - .5) / .5)));
-  const nAct = reis && reis.fase < 2 ? reis.naar : Math.min(N - 1, Math.round(ce));   // de zijbalk toont meteen waar je heen gaat
+  const nAct = reis && reis.fase < 2 ? reis.naar ?? reis.van : Math.min(N - 1, Math.round(ce));   // de zijbalk toont meteen waar je heen gaat
   const puk = pu * (reis ? sm(rk) : 1);
   const f = pu > .5; if (f !== focusOn) { focusOn = f; plane.classList.toggle('focus', f); thumbs.forEach(t => t.el.tabIndex = f ? 0 : -1); }
   if (nAct !== act) { act = nAct; thumbs.forEach(t => t.el.classList.toggle('on', N > 1 && t.p === act)); jumps.forEach((b, i) => { b.classList.toggle('on', i === act); b.classList.toggle('dicht', P[i].groep !== P[act].groep); }); groepKop.forEach(g => { const nu = g.dataset.g === P[act].groep; g.classList.toggle('nu', nu); g.setAttribute('aria-expanded', nu); }); if (W > 820) dockToon(); const jb = jumps[act]; if (jb && W <= 820 && dock.scrollWidth > dock.clientWidth + 2) dock.scrollTo({ left: jb.offsetLeft - (dock.clientWidth - jb.offsetWidth) / 2, behavior: 'smooth' }); }
