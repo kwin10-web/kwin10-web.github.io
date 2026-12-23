@@ -1777,6 +1777,35 @@ function update(u) {
   if (W > 820) info.style.transform = `translateY(calc(-50% + ${((1 - pu) * 40).toFixed(1)}px))`;
   dock.style.opacity = pu.toFixed(3); dock.style.transform = `translateX(-50%) translateY(${((1 - pu) * 30).toFixed(1)}px)`; dock.classList.toggle('on', pu > .5);
 }
+/* pc: het muiswiel gaat op elke pc even snel. Elke pc stuurt andere sprongen door (muisinstelling, vrijlopend wiel, trackpad);
+   hier krijgt een tik een vaste maximumgrootte, loopt de pagina er vloeiend naartoe en nooit sneller dan MAXV schermen per seconde. */
+if (!GSM0 && !RM && !matchMedia('(hover: none)').matches && !/^\/clock/.test(location.pathname)) {
+  const MAXV = 1.25, TIK = .12, VOORUIT = .5, flow = $('#flow');   // max. snelheid, max. per tik en max. opgespaarde afstand, in schermhoogtes
+  let raf = 0, doel = 0, pos = 0, tv = 0, gezet = 0;
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const stap = n => {
+    if (Math.abs(scrollY - gezet) > 4) { raf = 0; return; }   // iets anders scrolt (balk, toets, menu): loslaten
+    const dt = Math.min(.05, (n - tv) / 1000), rest = doel - pos, max = MAXV * VH() * dt; tv = n;
+    pos += Math.max(-max, Math.min(max, rest * (1 - Math.exp(-dt / .11))));
+    if (Math.abs(doel - pos) < .6) pos = doel;
+    scrollTo({ top: pos, behavior: 'instant' }); gezet = scrollY;
+    raf = pos === doel ? 0 : requestAnimationFrame(stap);
+  };
+  const eigenScroll = t => { for (; t && t !== document.body && t.nodeType === 1; t = t.parentElement) if (t.scrollHeight > t.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(t).overflowY)) return true; return false; };
+  addEventListener('wheel', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+    if (document.querySelector('dialog[open]') || getComputedStyle(document.body).overflowY === 'hidden' || getComputedStyle(document.documentElement).overflowY === 'hidden' || eigenScroll(e.target)) return;
+    const h = VH(), eind = flow.offsetTop + flow.offsetHeight;
+    if (!raf && (scrollY > eind || (scrollY >= eind - 1 && e.deltaY > 0))) return;   // onder de projecten: gewoon scrollen
+    e.preventDefault();
+    const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? h : 1), g = Math.max(-TIK * h, Math.min(TIK * h, d));
+    if (!raf) { pos = gezet = scrollY; doel = pos; tv = performance.now() - 16; }
+    if ((doel - pos) * g < 0) doel = pos;   // van richting veranderd: meteen omkeren
+    doel = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.max(pos - VOORUIT * h, Math.min(pos + VOORUIT * h, doel + g))));
+    if (!raf) raf = requestAnimationFrame(stap);
+  }, { passive: false });
+  addEventListener('pointerdown', stop, { passive: true }); addEventListener('keydown', stop);
+}
 /* gsm: elke veeg is één stap. Start → over mij → elk project → contact. De pagina scrollt niet vrij. */
 if (matchMedia('(hover: none)').matches) {
   let tween = 0, doelStap = -1, y0 = 0, x0 = 0, t0 = 0, actief = false, horizontaal = null;
