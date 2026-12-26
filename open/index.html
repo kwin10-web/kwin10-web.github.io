@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Openen</title>
+<!-- Tussenpagina voor de widget op je startscherm. De widget opent links in een eigen venster, waar je telkens opnieuw
+     moet inloggen. Deze pagina stuurt je door naar Chrome (?c=1), en vandaar naar de app: Chrome opent dan de
+     geïnstalleerde app, of anders een gewoon tabblad waar je al ingelogd bent.
+     Bewust buiten /journal/ en /uitgaven/: enkel een link van buiten de app kan de app openen. -->
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:22px;background:#efe8dc;color:#2d2a26;font:16px/1.4 Roboto,system-ui,sans-serif;text-align:center}
+a{color:#5f564c}
+#ga{display:grid;place-items:center;min-width:220px;height:60px;padding:0 28px;border-radius:30px;background:#fbf8f1;box-shadow:0 3px 0 #cdc1ae,0 14px 30px -12px #3c2d1980;color:#b02a20;font-weight:600;font-size:18px;text-decoration:none}
+#ga:active{transform:translateY(3px);box-shadow:none}
+#hier{padding:12px;font-size:15px}
+@media (prefers-color-scheme:dark){body{background:#182131;color:#e8ecf3}a{color:#a5b0c1}#ga{background:#2a364c;box-shadow:0 3px 0 #0b101a;color:#ff9a85}}
+</style></head>
+<body>
+<a id="ga" href="/journal/">Open Journal</a>
+<a id="hier" href="/journal/" hidden>of blijf in dit venster</a>
+<script>
+{
+const DOEL = { journal: ['/journal/', 'Journal'], agenda: ['/journal/?open=agenda', 'agenda'], fieldnotes: ['/journal/?open=fieldnotes', 'fieldnotes'], uitgaven: ['/uitgaven/', 'Uitgaven'], klok: ['/klok/', 'klok'] };
+const q = new URLSearchParams(location.search), n = Object.hasOwn(DOEL, q.get('n')) ? q.get('n') : 'journal', [pad, naam] = DOEL[n];
+const ga = document.getElementById('ga'), hier = document.getElementById('hier'), ua = navigator.userAgent;
+ga.textContent = 'Open ' + naam; ga.href = hier.href = pad;
+if (/Android/.test(ua) && !q.has('c')) {
+  const intent = `intent://${location.host}/open/?n=${n}&c=1#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.chrome;end`;
+  ga.href = intent; hier.hidden = false;
+  if (!/; wv\)/.test(ua)) addEventListener('load', () => { location.href = intent; });   // in een kaal venster zou dit een foutpagina geven: daar wacht de knop
+} else location.replace(pad);
+}
+</script>
+</body></html>
