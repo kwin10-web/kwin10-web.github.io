@@ -48,6 +48,7 @@
   html[data-hal="dag"] #dagnacht .maan, html[data-hal="avond"] #dagnacht .zon { opacity: 0; transform: rotate(-90deg) scale(.4); }
   #dagnacht.weg { opacity: 0; pointer-events: none; }
   @media (hover: none) { #dagnacht { cursor: pointer; } }
+  #waas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; visibility: hidden; pointer-events: none; }   /* pc: de hal als ingebakken wazig beeld, achter over mij en de projecten */
   #gl { will-change: filter; } #stage.on #lqip { opacity: 0; }
   .naam { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .82; letter-spacing: -.035em;
           font: 500 clamp(64px, 15vw, 290px) "Bodoni Moda", Georgia, serif; color: #efebe4; text-align: center; pointer-events: none; text-shadow: 0 12px 60px rgba(0,0,0,.45); transition: opacity .8s; }
@@ -130,8 +131,9 @@
   .rimpel { position: absolute; width: 2400px; height: 2400px; margin: -1200px 0 0 -1200px; border-radius: 50%; border: 6px solid var(--acc); opacity: 0; transform: translateZ(2px) scale(0); pointer-events: none; }
   .thumb { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 14px; overflow: hidden; cursor: pointer; background: #3e4852; box-shadow: 0 10px 24px rgba(0,0,0,.3); transition: filter .3s, box-shadow .3s; will-change: transform, opacity; opacity: 0; }
   .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  #plane.focus .thumb { filter: brightness(.5); }
-  #plane.focus .thumb.on { filter: none; box-shadow: 0 0 0 3px var(--acc), 0 10px 24px rgba(0,0,0,.3); }
+  .thumb::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .3s; pointer-events: none; }   /* dimmen met zwart op halve kracht: zelfde beeld als brightness(.5), maar veel lichter voor de pc */
+  #plane.focus .thumb::after { opacity: .5; } #plane.focus .thumb.on::after { opacity: 0; }
+  #plane.focus .thumb.on { box-shadow: 0 0 0 3px var(--acc), 0 10px 24px rgba(0,0,0,.3); }
   .thumb:hover { filter: brightness(1.1) !important; }
   .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 95% at 55% 50%, transparent 45%, rgba(18,22,27,.92) 100%); opacity: 0; }
   #druppel { position: absolute; left: 0; top: 0; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; opacity: 0; pointer-events: none; will-change: transform, opacity;
@@ -412,7 +414,7 @@
     .over .kaart { background: rgba(28,32,37,.94) !important; }
     .over .me { filter: none !important; }
     .thumb { will-change: auto; box-shadow: none; transition: none; }
-    #plane.focus .thumb, #plane.focus .thumb.on { filter: none; box-shadow: none; }
+    #plane.focus .thumb, #plane.focus .thumb.on { box-shadow: none; }
     #plane.focus #thumbs { opacity: .45; }
     #thumbs { transition: opacity .4s; }
     #gl { will-change: auto; }
@@ -489,7 +491,7 @@
   <section id="stage" aria-label="Kwinten Diddens">
     <img id="achtergsm" alt="" aria-hidden="true">
     <img id="lqip" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAbADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDjbdw68AH2JxXRaTNZkG3lj8tmMZzng7WJ6/jiseHSLiWQFHjVCADmtvSLW0jhSdCJuxeTna3pjoP1rCSLVzqtR/0iJFSEEsCC44rm3tpZJnt7xNzKQR7jvg/jVi88QxxKy22JZBwTngUzTbq51eQSMiq0YIyOh/OocbosxNVsDbuXjU+STwTyR6ZrHdMdzXYate2tvbSR3J3FwRt7muLkus5whx65qop2EzcS7k8gptRcjrhh+uaz7S6e1kkjfDo42yJnh1/x96fp5Mlzsbgf7Pyn8xVXUyVvFC9j+P51dhFyOJEu820gnhfBAJAYexHr9K1k1JbeExw3CQSj7oK/n9K5c85+hpif61fx/lSauK5f1K2uTctLIwmZ+d4fIP41nXMcqjDxla0tPlcT+VuPltuJXt92pb1RlTjnC/yojfqJn//Z" alt="" aria-hidden="true">
-    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="gl" aria-hidden="true"></canvas><canvas id="waas" aria-hidden="true"></canvas>
     <button type="button" id="dagnacht" aria-label="Wissel tussen dag en avond">
       <svg class="zon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="8.5"/><g><line x1="24" y1="6" x2="24" y2="11" transform="rotate(0 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(45 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(90 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(135 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(180 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(225 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(270 24 24)"/><line x1="24" y1="6" x2="24" y2="11" transform="rotate(315 24 24)"/></g></svg>
       <svg class="maan" viewBox="0 0 48 48" aria-hidden="true"><path d="M30.5 8.5a16 16 0 1 0 9 26.5A13 13 0 0 1 30.5 8.5z"/></svg>
@@ -987,10 +989,32 @@ const gedeeld = { uScherm: { value: new THREE.Vector2() }, uLens: { value: new T
                   uRegen: { value: 0 }, uSneeuw: { value: 0 }, uGrijs: { value: 0 }, uZon: { value: 1 }, uPar: { value: new THREE.Vector2() } };
 let naam, klaar = false, ctaIn = 0;
 
+/* pc: niet meer tekenen dan je ziet.
+   grof = achter de waas volstaat de helft van de beeldpunten; scherpte = zakt enkel op een pc die de hal niet vlot getekend krijgt;
+   bak = eens de waas volledig is, wordt de hal één keer klein en wazig ingebakken en stopt het tekenen. */
+let scherpte = 1, grof = false, bakSleutel = '', leeg = true;   // leeg = net van maat veranderd, er staat nog geen beeld op
+const waas = document.getElementById('waas'), waasX = waas.getContext('2d'), kanBakken = !GSM_GL && 'filter' in waasX;
+function bak() {
+  const k = 4; waas.width = Math.ceil(W / k); waas.height = Math.ceil(H / k);
+  const m = 1.06, w = waas.width * m, h = waas.height * m;   // zelfde waas, donkerte en vergroting als op het einde van de overgang
+  waasX.filter = `blur(${14 * m / k}px) brightness(.45) saturate(.7)`;
+  waasX.drawImage(cv, (waas.width - w) / 2, (waas.height - h) / 2, w, h);
+}
+const meet = { t: [], vorig: 0, voor: 0, klaar: GSM_GL || rust };
+function meetScherpte(ms) {   // de middelste van 40 beelden; onder 45 per seconde een stap lager, en terug als dat niets uithaalt
+  if (meet.klaar) return;
+  meet.t.push(ms); if (meet.t.length < 40) return;
+  const mid = meet.t.sort((a, b) => a - b)[20]; meet.t = [];
+  if (meet.voor && mid > meet.voor * .9) { scherpte = meet.vorig; meet.klaar = true; maat(); return; }
+  if (mid < 22 || DPR * .75 < .7) { meet.klaar = true; return; }
+  meet.vorig = scherpte; meet.voor = mid; scherpte *= .75; maat();
+}
+
 function maat() {
   W = st.clientWidth; H = st.clientHeight;
   R0 = .135 * Math.sqrt(W * H);   // lens schaalt mee met de oppervlakte van het scherm (1440×860 → 150 px)
-  DPR = Math.min(devicePixelRatio || 1, W > 1400 ? 1.5 : GSM_GL ? 1.5 : 2);
+  DPR = Math.min(devicePixelRatio || 1, W > 1400 ? 1.5 : GSM_GL ? 1.5 : 2) * scherpte * (grof ? .5 : 1);
+  bakSleutel = ''; leeg = true;
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
   const a = W / H, zoom = 1.08;      // iets inzoomen zodat de randen van de foto nooit in beeld komen
   cam.aspect = a;
@@ -1019,7 +1043,7 @@ const halLagen = k => ['achter', 'midden', 'voor'].map(l => `img/hal-${k}-${l}.w
 const halTex = {}; let halMesh = [], halBezig = false, halNabij = 0, halGroei = null, halTerug = 0;
 const halHaal = async k => { if (!halTex[k]) { const t = await Promise.all(halLagen(k).map(laad)); t.forEach(x => { x.anisotropy = 4; }); halTex[k] = t; } return halTex[k]; };
 async function halVoorladen() {   // de andere versie alvast klaarzetten, voor de lens
-  const k = anderKey(); await halHaal(k);
+  const k = anderKey(); for (const t of await halHaal(k)) { renderer.initTexture(t); await new Promise(ok => setTimeout(ok, 60)); }   // één per keer naar de grafische kaart: geen hapering
   if (!halBezig && !halGroei && k === anderKey()) halMesh.forEach((m, i) => { m.material.uniforms.uFotoB.value = halTex[k][i]; });
 }
 /* klik op de zon/maan: de lens zwelt open over het hele scherm, en daarmee is de andere versie er */
@@ -1067,12 +1091,12 @@ async function start() {
   document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { tekenNaam(); plaatsNaam(); });
 }
 
-let t0 = tel(), vorige = tel(), zichtbaar = true;
+let t0 = tel(), vorige = tel(), zichtbaar = true, bakNu = '';
 new IntersectionObserver(([e]) => { zichtbaar = e.isIntersecting; }).observe(st);
 const doel = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
-  if (!zichtbaar) return;
-  const nu = tel(), dt = Math.min(.05, nu - vorige); vorige = nu;
+  if (!zichtbaar) { vorige = 0; return; }
+  const nu = tel(), sinds = vorige ? nu - vorige : 0, dt = Math.min(.05, sinds); vorige = nu;
   const s = Math.max(0, Math.min(1, scrollY / (VH() * 1.5)));
   /* sprong: de lens krimpt even (aanloop), barst dan open vanaf waar ze staat, en de camera duikt de hal in */
   let sk = 0, sR = null;
@@ -1148,9 +1172,18 @@ renderer.setAnimationLoop(() => {
   gedeeld.uRust.value = Math.min(1, o * 3);
   if (GSM_GL && scrollY >= VH() * 1.84) { cv.style.visibility = 'hidden'; return; }
   if (GSM_GL) { const ag = cl01(o * 1.7); achterGsm.style.opacity = ag.toFixed(3); cv.style.filter = ''; cv.style.opacity = (1 - o * .5).toFixed(3); cv.style.visibility = ag >= 1 ? 'hidden' : ''; if (ag >= 1) return; } else
+  {
+    const g = !GSM_GL && o > .4; if (g !== grof) { grof = g; maat(); }
+    /* volledig wazig en niets dat nog verandert (dag, avond, weer): het ingebakken beeld is genoeg */
+    const w = window.kdHal.weer, stil = kanBakken && klaar && o >= 1 && !halBezig && !halGroei && nu - t0 > 3.5 && Math.abs(gedeeld.uGrijs.value - (w === 'bewolkt' ? 1 : 0)) < .02;
+    const sl = stil ? nuKey() + '|' + (w || '') : '';
+    if (stil && bakSleutel === sl) { cv.style.visibility = 'hidden'; waas.style.visibility = 'visible'; return; }
+    cv.style.visibility = waas.style.visibility = ''; bakNu = sl;
+  }
   cv.style.filter = o > 0 ? `blur(${(o * 14).toFixed(1)}px) brightness(${(1 - o * .55).toFixed(3)}) saturate(${(1 - o * .3).toFixed(3)})` : '';
   cv.style.transform = o > 0 ? `scale(${1 + o * .06})` : '';
-  if (!klaar || scrollY > VH() * 3.8) return;     // verder is de hal enkel nog wazige achtergrond: niet meer tekenen
+  if (!klaar || (scrollY > VH() * 3.8 && !bakNu && !leeg)) return;     // verder is de hal enkel nog wazige achtergrond: niet meer tekenen
+  if (sinds && o === 0 && nu - t0 > 4 && !halBezig && !halGroei && !document.hidden) meetScherpte(sinds * 1000);
   /* de camera schuift wat mee met de muis en kijkt naar een vast punt achter de naam: echte parallax */
   const zwaai = rust ? 0 : Math.sin((nu - t0) * .35) * .04;
   cam.position.set(par.x * .32 + zwaai, -par.y * .18, intro * 1.35 - Math.max(s, sk) * NAAM_Z * .38);
@@ -1173,7 +1206,8 @@ renderer.setAnimationLoop(() => {
     ctaIn = ci;
   }
   gedeeld.uLens.value.set(lens.x, lens.y); gedeeld.uR.value = R; gedeeld.uT.value = nu - t0;
-  renderer.render(scene, cam);
+  renderer.render(scene, cam); leeg = false;
+  if (bakNu) { bak(); bakSleutel = bakNu; }
 });
 
 start().catch(e => console.warn(e));
