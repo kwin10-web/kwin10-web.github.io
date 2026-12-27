@@ -246,7 +246,8 @@
   .visitekaart a { color: var(--ink); text-decoration: none; overflow-wrap: anywhere; } .visitekaart a:hover { color: #2563eb; }
   .visitekaart span { color: #4a5057; }
   .visitekaart .regel { display: flex; align-items: center; gap: 10px; } .visitekaart .regel svg { width: 19px; height: 19px; flex: none; color: #c2552a; }
-  .socials { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; } @media (min-width: 861px) { .socials { flex-wrap: nowrap; } .visitekaart { width: max-content; max-width: 100%; justify-self: end; } }
+  .socials { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; } @media (min-width: 861px) and (max-width: 1180px) { .visitekaart { flex-direction: column; align-items: flex-start; gap: 18px; padding: 26px; } .visitekaart img { width: 88px; height: 88px; } .visitekaart > div { font-size: 16px; width: 100%; } .visitekaart .functie { font-size: 12.5px; letter-spacing: .12em; } .socials { gap: 8px; } }
+  @media (min-width: 1181px) { .socials { flex-wrap: nowrap; } .visitekaart { width: max-content; max-width: 100%; justify-self: end; } }
   .socials a { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(23,25,28,.16); font-weight: 500; font-size: 15.5px; }
   .socials a:hover { border-color: #2563eb; }
   .socials svg { width: 20px; height: 20px; } .socials a span { color: inherit; }
