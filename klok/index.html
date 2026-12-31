@@ -1632,7 +1632,7 @@ const gwSlides = [gwOver].concat(P.map((x, i) => { const d = document.createElem
 gwRail.prepend(gwOver);
 gwSlides.forEach((d, i) => { const k = document.createElement('button'); k.type = 'button'; k.setAttribute('aria-label', i ? 'Project ' + P[i - 1].no : 'Over mij'); k.addEventListener('click', () => gwNaar(i)); gwDots.append(k); });
 const NS = gwSlides.length;
-function gwLaad(i) { [i - 1, i, i + 1].forEach(j => { const im = gwSlides[j] && gwSlides[j].querySelector('img'); if (im && !im.getAttribute('src')) im.src = im.dataset.src; }); }
+function gwLaad(i) { return;   /* de klok toont geen projecten */ [i - 1, i, i + 1].forEach(j => { const im = gwSlides[j] && gwSlides[j].querySelector('img'); if (im && !im.getAttribute('src')) im.src = im.dataset.src; }); }
 function gwNaar(i, anim) { gwI = Math.max(0, Math.min(NS - 1, i)); gwLaad(gwI);
   gwRail.style.transition = anim === false ? 'none' : ''; gwRail.style.transform = `translateX(${-gwI * 100}%)`;
   if (anim === false) { gwRail.offsetWidth; gwRail.style.transition = ''; }
@@ -1715,9 +1715,7 @@ let act = -1, focusOn = null, poppedAll = false, hoofd = null;
 let voorgeladen = false;
 function laadVooraf() {
   if (voorgeladen || GSM) return; voorgeladen = true;   /* gsm: geen raster, de carrousel laadt zelf */
-  thumbs.forEach(t => { const im = t.el.firstChild; if (!im.getAttribute('src')) im.src = im.dataset.src; });
-  heroes.forEach(d => { const im = d.firstChild; if (!im.getAttribute('src')) im.src = im.dataset.src; });
-  ambs.forEach(im => { if (!im.getAttribute('src')) im.src = im.dataset.src; });
+  /* de projectbeelden (4 MB) laden hier niet: de klok toont geen projecten */
 }
 addEventListener('load', () => setTimeout(laadVooraf, 1500));
 addEventListener('scroll', () => { if (scrollY > VH() * .5) laadVooraf(); }, { passive: true });
